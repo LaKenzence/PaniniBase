@@ -276,15 +276,32 @@ export const StarFlares: React.FC = () => SPARKLES_IMG ? (
 );
 
 // ── Carte Panini flottante (holographique) ───────────────────────────────
+// Coupe générique à deux anses (volontairement différente du trophée officiel de la FIFA)
 const TrophyArt = () => (
-  <svg viewBox="0 0 60 80" width="62%" aria-hidden="true">
+  <svg viewBox="0 0 80 100" width="86%" aria-hidden="true" style={{ filter: 'drop-shadow(0 0 10px rgba(255,197,49,0.55))' }}>
     <defs>
-      <linearGradient id="tro" x1="0" x2="1"><stop offset="0" stopColor="#8a5d10" /><stop offset="0.45" stopColor="#ffe08a" /><stop offset="1" stopColor="#9c6b14" /></linearGradient>
+      <linearGradient id="tro" x1="0" x2="1">
+        <stop offset="0" stopColor="#8a5d10" /><stop offset="0.38" stopColor="#ffe9a0" /><stop offset="0.55" stopColor="#ffc531" /><stop offset="1" stopColor="#8f600f" />
+      </linearGradient>
+      <linearGradient id="tro-base" x1="0" x2="1">
+        <stop offset="0" stopColor="#1b2350" /><stop offset="0.5" stopColor="#3a4796" /><stop offset="1" stopColor="#141a3e" />
+      </linearGradient>
     </defs>
-    <path d="M18 6h24c0 10 6 14 6 24 0 9-7 15-12 19v9h5v6H19v-6h5v-9c-5-4-12-10-12-19 0-10 6-14 6-24z" fill="url(#tro)" />
-    <circle cx="30" cy="22" r="9" fill="#ffe9a8" opacity="0.5" />
-    <rect x="14" y="64" width="32" height="10" rx="2" fill="#2d6b3c" />
-    <rect x="14" y="66" width="32" height="2" fill="url(#tro)" />
+    {/* anses */}
+    <path d="M20 22c-12 0-14 18 2 24M60 22c12 0 14 18-2 24" fill="none" stroke="url(#tro)" strokeWidth="4.5" strokeLinecap="round" />
+    {/* vasque */}
+    <path d="M18 16h44v6c0 16-9 27-22 29C27 49 18 38 18 22z" fill="url(#tro)" />
+    <ellipse cx="40" cy="16" rx="22" ry="3.2" fill="#fff3c4" opacity="0.85" />
+    <path d="M27 22c0 10 4 18 9 21" fill="none" stroke="#fff8dc" strokeWidth="2.2" strokeLinecap="round" opacity="0.6" />
+    {/* étoile gravée */}
+    <path d="M40 24l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" fill="#9c6b14" opacity="0.75" />
+    {/* pied */}
+    <path d="M36 51h8l-1 12h-6z" fill="url(#tro)" />
+    <path d="M28 63h24l3 6H25z" fill="url(#tro)" />
+    {/* socle */}
+    <rect x="22" y="69" width="36" height="16" rx="2" fill="url(#tro-base)" />
+    <rect x="22" y="72" width="36" height="1.6" fill="url(#tro)" />
+    <rect x="22" y="81" width="36" height="1.6" fill="url(#tro)" />
   </svg>
 );
 const PlayerArt = () => (
@@ -310,7 +327,9 @@ export const HoloCard: React.FC<{ kind: 'trophy' | 'player'; image?: string; ton
   </div>
 ) : (
   <div className={`holo-card ${className ?? ''}`} aria-hidden="true" style={style}>
-    <div className="holo-card-inner" style={{ background: `radial-gradient(circle at 50% 35%, ${tone}cc, #0a0f2e 75%)` }}>
+    <div className="holo-card-inner" style={{
+      background: `radial-gradient(circle at 50% 40%, ${tone}99, transparent 62%), radial-gradient(circle at 50% 42%, rgba(255,197,49,0.35), transparent 40%)${GALAXY_IMG ? `, url(${GALAXY_IMG}) 30% 40% / 420% auto` : ''}, #070b24`,
+    }}>
       {kind === 'trophy' ? <TrophyArt /> : <PlayerArt />}
       <div className="holo-card-sheen" />
     </div>

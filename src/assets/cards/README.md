@@ -3,8 +3,11 @@
 Les cartes autour du titre de l'accueil viennent de ce dossier (`card-hero.webp`, `card-trophy.webp`, `card-2.webp`…).
 Leur placement est réglé dans `HeroScene` (`src/views/HomeView.tsx`).
 
-`card-hero.webp` est en haute définition. `card-2`, `card-5`, `card-7` et `card-trophy` viennent d'anciennes planches
+`card-hero.webp` est en haute définition. `card-2`, `card-5` et `card-7` viennent d'anciennes planches
 basse résolution : à remplacer en gardant le **même nom de fichier**.
+
+La carte trophée est dessinée en code (une coupe générique, `TrophyArt` dans `src/components/Cosmic.tsx`) :
+l'ancienne image reprenait la forme du trophée officiel de la FIFA. Déposer un `card-trophy.webp` la remplace.
 
 ## Règles
 
