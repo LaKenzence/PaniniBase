@@ -14,6 +14,13 @@
  */
 
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { plausiblePhoto } from './photo-check.mjs';
+
+// Les listes de footballeurs téléchargées sont gardées ici (`--refresh` pour les retélécharger)
+const CACHE = join(tmpdir(), 'paninibase-wikidata-cache');
+await mkdir(CACHE, { recursive: true });
 
 const ROOT = new URL('../src/data/', import.meta.url);
 const HEADERS = { 'User-Agent': 'PaniniBase/1.0 (projet de fan non commercial)', Accept: 'application/sparql-results+json' };
@@ -78,21 +85,42 @@ if (missing.length) console.log('Équipes sans pays :', missing.join(', '));
 const LANGS = '"fr","en","es","pt","de","it","nl","mul"';
 const candidates = {}; // section → [{ id, birth, img, names: Set }]
 // `node scripts/fetch-squad-photos.mjs Italie Écosse` : ne refait que ces équipes (les autres photos sont gardées)
-const ONLY = process.argv.slice(2);
-for (const section of sections) {
+// `node scripts/fetch-squad-photos.mjs --complete` : garde les photos déjà trouvées et cherche seulement
+// les joueurs restants, un par un, par leur nom (plus lent, mais trouve ceux mal reliés à leur pays)
+const COMPLETE = process.argv.includes('--complete');
+const ONLY = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const existing = {}; // album → photos déjà dans src/data/squad-photos/
+for (const id of Object.keys(editions)) {
+  try {
+    const prev = await readFile(new URL(`squad-photos/${id}.ts`, ROOT), 'utf8');
+    existing[id] = JSON.parse(prev.slice(prev.indexOf('= {') + 2, prev.lastIndexOf('};') + 1));
+  } catch { existing[id] = {}; }
+}
+for (const section of COMPLETE ? [] : sections) {
   const qids = COUNTRY[section];
   if (!qids || (ONLY.length && !ONLY.includes(section))) continue;
   const years = Object.values(editions).flat().filter((p) => p.section === section).map((p) => p.year);
   const [from, to] = [Math.min(...years) - 44, Math.max(...years) - 15];
   // Une requête par pays et par lien (nationalité, pays sportif, équipe nationale) : sinon les grosses
   // nations dépassent la taille de réponse de Wikidata et la réponse arrive coupée
+  const cacheFile = join(CACHE, `${section}.json`);
+  if (!process.argv.includes('--refresh')) {
+    try {
+      candidates[section] = JSON.parse(await readFile(cacheFile, 'utf8')).map((c) => ({ ...c, names: new Set(c.names) }));
+      console.log(`${section} : ${candidates[section].length} footballeurs avec photo (cache)`);
+      continue;
+    } catch { /* pas en cache */ }
+  }
   const byId = new Map();
   let failed = false;
-  for (const q of qids) for (const link of ['wdt:P27 wd:Q', 'wdt:P1532 wd:Q', 'wdt:P54 ?t . ?t wdt:P31 wd:Q6979593 ; wdt:P17 wd:Q']) {
+  // … et par tranche de 10 ans de naissance (la France ou l'Angleterre ont des milliers de footballeurs)
+  const decades = [];
+  for (let a = from; a <= to; a += 10) decades.push([a, Math.min(a + 9, to)]);
+  for (const q of qids) for (const link of ['wdt:P27 wd:Q', 'wdt:P1532 wd:Q', 'wdt:P54 ?t . ?t wdt:P31 wd:Q6979593 ; wdt:P17 wd:Q']) for (const [a, b] of decades) {
   const query = `SELECT ?p ?img ?birth ?name WHERE {
     ?p ${link}${q.slice(1)} .
     ?p wdt:P106 wd:Q937857 ; wdt:P18 ?img ; wdt:P569 ?birth .
-    FILTER(YEAR(?birth) >= ${from} && YEAR(?birth) <= ${to})
+    FILTER(YEAR(?birth) >= ${a} && YEAR(?birth) <= ${b})
     { ?p rdfs:label ?name } UNION { ?p skos:altLabel ?name }
     FILTER(LANG(?name) IN (${LANGS}))
   }`;
@@ -108,9 +136,12 @@ for (const section of sections) {
     failed = true;
     console.log(`⚠  ${section} (${q}) : ${err.message}`);
   }
-  await sleep(1000);
+  await sleep(300);
   }
-  if (!failed) candidates[section] = [...byId.values()];
+  if (!failed) {
+    candidates[section] = [...byId.values()];
+    await writeFile(cacheFile, JSON.stringify(candidates[section].map((c) => ({ ...c, names: [...c.names] }))));
+  }
   console.log(`${section} : ${byId.size} footballeurs avec photo${failed ? ' (incomplet, ignoré)' : ''}`);
 }
 
@@ -123,26 +154,87 @@ function findPerson({ section, name, year }) {
   if (exact.length) return unique(exact);
   // « P. Schmeichel », « Juan Alvarado » vs « Juan Manuel Alvarado » : même nom de famille + même prénom (ou initiale)
   const w = words(name);
-  if (w.length < 2) return undefined;
+  // Surnom (« Pelé », « Didi ») : un seul footballeur de ce pays et de cet âge qui porte ce nom
+  if (w.length < 2) return unique(pool.filter((c) => [...c.names].some((cn) => cn.split(' ').includes(w[0]))));
   const last = w.at(-1), first = w[0];
   const loose = pool.filter((c) => [...c.names].some((cn) => {
     const cw = cn.split(' ');
     return cw.at(-1) === last && (first.length === 1 ? cw[0][0] === first : cw[0] === first);
   }));
-  return unique(loose);
+  if (loose.length) return unique(loose);
+  // « Juan Manuel Alejandrez » vs « Juan Alejándrez » : tous les mots de l'un se retrouvent dans l'autre
+  const subset = pool.filter((c) => [...c.names].some((cn) => {
+    const cw = cn.split(' ');
+    return cw.length >= 2 && (w.every((x) => cw.includes(x)) || cw.every((x) => w.includes(x)));
+  }));
+  if (subset.length) return unique(subset);
+  // Dernier recours : nom de famille seul, s'il n'y a qu'un footballeur de ce nom, de ce pays et de cet âge
+  return unique(pool.filter((c) => [...c.names].some((cn) => cn.split(' ').slice(1).includes(last))));
 }
 
+const toSearch = []; // [album, joueur] sans photo, à chercher par nom (--complete)
 const matches = {}; // edition → { "section|name": qid }
 const people = new Map(); // qid → candidate
 for (const [id, list] of Object.entries(editions)) {
   matches[id] = {};
   for (const p of list) {
     const c = findPerson(p);
-    if (!c) continue;
+    if (!c) { if (COMPLETE && !existing[id][`${p.section}|${p.name}`]) toSearch.push([id, p]); continue; }
     matches[id][`${p.section}|${p.name}`] = c.id;
     people.set(c.id, c);
   }
 }
+
+// ─── 3 bis. Recherche par nom des joueurs restants (--complete) ───────────
+// La recherche Wikidata filtre directement : footballeur + photo + bon pays. Accepté seulement si
+// un seul résultat a aussi le bon âge (15 à 44 ans pendant la Coupe du monde).
+const uniqueSearch = new Map(); // "équipe|nom|année" → { p, hits: [qid] }
+for (const [, p] of toSearch) uniqueSearch.set(`${p.section}|${p.name}|${p.year}`, { p, hits: [] });
+const queue = [...uniqueSearch.values()].filter(({ p }) => COUNTRY[p.section]);
+let done = 0;
+async function searchWorker() {
+  for (let job = queue.shift(); job; job = queue.shift()) {
+    const { p } = job;
+    const qids = COUNTRY[p.section];
+    const country = [...qids.map((q) => `P27=${q}`), ...qids.map((q) => `P1532=${q}`)].join('|');
+    const srsearch = `${p.name.replace(/["~*?]/g, ' ')} haswbstatement:P106=Q937857 haswbstatement:P18 haswbstatement:${country}`;
+    try {
+      const json = await get(`https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: 'query', list: 'search', format: 'json', srsearch, srlimit: '5', srnamespace: '0', srprop: '' })}`);
+      job.hits = json.query.search.map((r) => r.title);
+    } catch (err) {
+      console.log(`\n⚠  ${p.name} : ${err.message}`);
+    }
+    process.stdout.write(`\rRecherche par nom : ${++done}/${uniqueSearch.size}`);
+    await sleep(900);
+  }
+}
+await searchWorker(); // une requête à la fois : la recherche Wikidata limite fortement le débit (429)
+console.log();
+
+// Date de naissance et photo des personnes trouvées (par lots de 50)
+const hitIds = [...new Set([...uniqueSearch.values()].flatMap((j) => j.hits))];
+const info = new Map(); // qid → { birth, file }
+for (let i = 0; i < hitIds.length; i += 50) {
+  try {
+    const { entities } = await get(`https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: 'wbgetentities', format: 'json', ids: hitIds.slice(i, i + 50).join('|'), props: 'claims' })}`);
+    for (const e of Object.values(entities)) {
+      const file = e.claims?.P18?.[0]?.mainsnak?.datavalue?.value;
+      if (file) info.set(e.id, { birth: Number(e.claims.P569?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1, 5)) || 0, file });
+    }
+  } catch (err) {
+    console.log(`⚠  lot ${i} : ${err.message}`);
+  }
+  await sleep(300);
+}
+for (const [id, p] of toSearch) {
+  const job = uniqueSearch.get(`${p.section}|${p.name}|${p.year}`);
+  const ok = job.hits.filter((q) => info.has(q) && (!info.get(q).birth || (info.get(q).birth >= p.year - 44 && info.get(q).birth <= p.year - 15)));
+  if (ok.length !== 1) continue;
+  const { file } = info.get(ok[0]);
+  matches[id][`${p.section}|${p.name}`] = ok[0];
+  people.set(ok[0], { id: ok[0], img: `http://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file.replace(/ /g, '_'))}` });
+}
+console.log(`Recherche par nom : ${toSearch.filter(([id, p]) => matches[id][`${p.section}|${p.name}`]).length}/${toSearch.length} joueurs retrouvés`);
 
 // ─── 4. Crédits Commons (par lots de 50 fichiers) ──────────────────────────
 const titleOf = (img) => `File:${decodeURIComponent(img.split('/Special:FilePath/').pop()).replace(/_/g, ' ')}`;
@@ -178,16 +270,14 @@ for (const [id, map] of Object.entries(matches)) {
   // Relance partielle : on repart du fichier existant et on ne remplace que les équipes refaites
   const file = new URL(`squad-photos/${id}.ts`, ROOT);
   let out = {};
-  if (ONLY.length) {
-    try {
-      const prev = await readFile(file, 'utf8');
-      out = JSON.parse(prev.slice(prev.indexOf('= {') + 2, prev.lastIndexOf('};') + 1));
-      for (const k of Object.keys(out)) if (ONLY.includes(k.split('|')[0])) delete out[k];
-    } catch { /* pas encore de fichier */ }
+  {
+    out = { ...existing[id] }; // on garde toujours les photos déjà trouvées
+    for (const k of Object.keys(out)) if (ONLY.includes(k.split('|')[0])) delete out[k];
   }
   for (const [key, qid] of Object.entries(map)) {
     const credit = credits.get(titleOf(people.get(qid).img));
-    if (credit) out[key] = credit;
+    // Nouvelle photo : le nom du fichier doit correspondre au joueur (sinon c'est souvent un homonyme)
+    if (credit && (existing[id][key] || plausiblePhoto(key.split('|')[1], credit[0]))) out[key] = credit;
   }
   total += Object.keys(out).length;
   players += editions[id].length;
