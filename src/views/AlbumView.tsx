@@ -73,7 +73,7 @@ export const AlbumView: React.FC = () => {
     : null;
 
   const selectedIndex = selectedSticker ? filtered.findIndex((s) => s.id === selectedSticker.id) : -1;
-  const progressColor = pct === 100 ? C.gold : pct > 75 ? C.green : pct > 40 ? C.blue : C.red;
+  const progressColor = pct === 100 ? C.gold : pct > 75 ? C.green : pct > 40 ? C.blue : pct > 0 ? C.orange : C.textTertiary; // 0 % : neutre, pas une erreur
 
   const activeFilterCount = (albumFilter !== 'all' ? 1 : 0) + (posFilter !== 'all' ? 1 : 0) + (albumTeamFilter ? 1 : 0);
 
@@ -566,6 +566,7 @@ export const AlbumView: React.FC = () => {
                 selectedStickerNumber={selectedStickerNumber}
                 onCardClick={handleCardClick}
                 onLongPress={handleLongPress}
+                onQuickAdd={handleLongPress}
                 groupByTeam
                 teamTotals={teamTotals}
               />

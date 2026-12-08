@@ -354,7 +354,7 @@ export const en: Record<string, string> = {
   'Suivant': 'Next',
   "C'est parti !": 'Let’s go!',
   'Bienvenue sur PaniniBase !': 'Welcome to PaniniBase!',
-  'Gère ta collection de stickers Panini Coupe du Monde, de 1970 à 2026. Clique sur un sticker pour le marquer comme possédé, ajoute des doublons, et suis ta progression album par album.': 'Manage your Panini World Cup sticker collection, from 1970 to 2026. Click a sticker to mark it as owned, add duplicates, and track your progress album by album.',
+  "Gère ta collection de stickers Panini Coupe du Monde, de 1970 à 2026. Clique sur ✓ au survol d'un sticker pour le coller (appui long sur mobile), ajoute des doublons, et suis ta progression album par album.": "Manage your Panini World Cup sticker collection, from 1970 to 2026. Click ✓ when hovering a sticker to stick it (long press on mobile), add duplicates, and track your progress album by album.",
   'Recherche & filtres': 'Search & filters',
   "Cherche un joueur ou un numéro avec Ctrl+K. Dans un album, le bouton « Filtres » regroupe le statut, le poste et l'équipe en un seul endroit.": 'Search for a player or number with Ctrl+K. In an album, the “Filters” button brings status, position and team together in one place.',
   "Dans le menu ⋯ d'un album (ou touche S), la sélection multiple coche plusieurs stickers d'un coup. Tu peux aussi coller une liste de numéros (ex : 1,5,12-18) pour les ajouter en masse.": 'In an album’s ⋯ menu (or the S key), multi-select ticks several stickers at once. You can also paste a list of numbers (e.g. 1,5,12-18) to add them in bulk.',
@@ -415,4 +415,14 @@ export const en: Record<string, string> = {
   "{name} → toi": "{name} → you",
   "{n} échange en attente|{n} échanges en attente": "{n} pending trade|{n} pending trades",
   "Échange terminé": "Trade complete",
+  // ── Collection vide ──
+  "Ta collection est vide": "Your collection is empty",
+  "Ouvre un album et colle ton premier sticker : tes statistiques apparaîtront ici.": "Open an album and stick your first sticker: your stats will show up here.",
+  "Colle tes stickers": "Stick your stickers",
+  "Survole un sticker et clique sur ✓ (appui long sur mobile).": "Hover a sticker and click ✓ (long press on mobile).",
+  "Note tes doublons": "Track your duplicates",
+  "Ajoute tes doublons depuis la fiche du sticker.": "Add duplicates from the sticker details.",
+  "Débloque des badges": "Unlock badges",
+  "Suis ta progression album par album.": "Follow your progress album by album.",
+  "Coller le sticker": "Stick the sticker",
 };

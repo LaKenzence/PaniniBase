@@ -9,6 +9,7 @@ import { TrophyShelf } from '../components/TrophyShelf';
 import { Earth, LightTrails, HoloCard, StarFlares, cardImage } from '../components/Cosmic';
 import { C } from '../theme';
 import { clickable } from '../lib/a11y';
+import { prefetchAlbum, whenIdle } from '../lib/prefetch';
 import { useT, useLangStore, albumName } from '../i18n';
 
 // Les albums du plus récent au plus ancien : 2026 en premier
@@ -65,6 +66,8 @@ const AlbumTile: React.FC<{ editionId: string }> = ({ editionId }) => {
   return (
     <div
       className="album-tile"
+      onPointerEnter={() => prefetchAlbum(editionId)}
+      onFocus={() => prefetchAlbum(editionId)}
       {...clickable(() => goAlbum(editionId), t("Ouvrir l'album {album}", { album: albumName(edition.label, t) }) + (pct > 0 ? t(', {pct} % complété', { pct }) : ''))}
       style={{ background: edition.bgGradient }}
     >
@@ -278,6 +281,9 @@ export const HomeView: React.FC<{ loading?: boolean }> = ({ loading }) => {
   const lang = useLangStore((s) => s.lang);
   const hasCollection = totalOwned > 0;
   const railRef = React.useRef<HTMLDivElement>(null);
+
+  // Une fois l'accueil affiché, on prépare l'écran d'album et l'album 2026 (le bouton principal)
+  React.useEffect(() => { whenIdle(() => prefetchAlbum('26')); }, []);
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', position: 'relative' }}>

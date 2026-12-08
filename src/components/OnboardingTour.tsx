@@ -9,7 +9,7 @@ const STEPS = [
   {
     Icon: Sparkles,
     title: 'Bienvenue sur PaniniBase !',
-    desc: "Gère ta collection de stickers Panini Coupe du Monde, de 1970 à 2026. Clique sur un sticker pour le marquer comme possédé, ajoute des doublons, et suis ta progression album par album.",
+    desc: "Gère ta collection de stickers Panini Coupe du Monde, de 1970 à 2026. Clique sur ✓ au survol d'un sticker pour le coller (appui long sur mobile), ajoute des doublons, et suis ta progression album par album.",
   },
   {
     Icon: Search,

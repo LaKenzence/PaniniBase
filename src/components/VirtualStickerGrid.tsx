@@ -19,6 +19,8 @@ interface Props {
   onCardClick: (s: Sticker) => void;
   /** Appui long (mobile) : ajoute le sticker ou un doublon. */
   onLongPress?: (s: Sticker) => void;
+  /** Bouton rapide au survol (souris) : ajoute le sticker ou un doublon, sans passer par le panneau de détail. */
+  onQuickAdd?: (s: Sticker) => void;
   /** Range les stickers par équipe, avec une "page" et sa progression par équipe. */
   groupByTeam?: boolean;
   /** Progression réelle par équipe (tout l'album, pas seulement les stickers filtrés). */
@@ -41,7 +43,7 @@ const teamOf = (s: Sticker) => s.teamName ?? s.player?.nationality ?? 'Autres';
  * Ne monte dans le DOM que les lignes visibles + une marge. Indispensable pour
  * l'album 2026 (980 stickers) afin de garder un scroll fluide, surtout sur mobile.
  */
-export const VirtualStickerGrid = forwardRef<VirtualStickerGridHandle, Props>(({ stickers, selectMode, selected, selectedStickerNumber, onCardClick, onLongPress, groupByTeam, teamTotals }, ref) => {
+export const VirtualStickerGrid = forwardRef<VirtualStickerGridHandle, Props>(({ stickers, selectMode, selected, selectedStickerNumber, onCardClick, onLongPress, onQuickAdd, groupByTeam, teamTotals }, ref) => {
   const parentRef = useRef<HTMLDivElement>(null);
   const t = useT();
   const [width, setWidth] = useState(0);
@@ -160,6 +162,7 @@ export const VirtualStickerGrid = forwardRef<VirtualStickerGridHandle, Props>(({
               {row.stickers.map((s) => (
                 <div
                   key={s.id}
+                  className="sticker-cell"
                   style={{ width: `${columnWidth - GAP}px`, flexShrink: 0, position: 'relative', touchAction: 'manipulation', WebkitUserSelect: 'none', userSelect: 'none' }}
                   onPointerDown={(e) => startPress(e, s)}
                   onPointerMove={movePress}
@@ -174,6 +177,21 @@ export const VirtualStickerGrid = forwardRef<VirtualStickerGridHandle, Props>(({
                     selected={selectMode ? selected.has(s.id) : String(s.number) === String(selectedStickerNumber)}
                     onClick={() => {}}
                   />
+                  {onQuickAdd && !selectMode && (() => {
+                    const owned = !!collection[`${s.editionId}-${s.number}`]?.owned;
+                    return (
+                      <button
+                        type="button"
+                        className={'quick-add' + (owned ? ' quick-add--dupe' : '')}
+                        aria-label={owned ? t('Ajouter un doublon') : t('Coller le sticker')}
+                        title={owned ? t('Ajouter un doublon') : t('Coller le sticker')}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => { e.stopPropagation(); onQuickAdd(s); }}
+                      >
+                        {owned ? '+1' : '✓'}
+                      </button>
+                    );
+                  })()}
                   {selectMode && (
                     <div style={{
                       position: 'absolute', top: '5px', left: '5px', zIndex: 10,

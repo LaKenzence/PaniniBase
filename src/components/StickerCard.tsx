@@ -120,9 +120,17 @@ export const StickerCard: React.FC<Props> = ({ sticker, selected, onClick }) => 
         onMouseEnter={(e) => { if (!selected) e.currentTarget.style.borderColor = 'rgba(255,197,49,0.55)'; }}
         onMouseLeave={(e) => { if (!selected) e.currentTarget.style.borderColor = 'rgba(255,255,255,0.14)'; }}
       >
+        {hasImage && (
+          // Aperçu du joueur en noir et blanc atténué : il passe en couleur une fois le sticker collé
+          <>
+            <img src={sticker.imageUrl} alt="" aria-hidden loading="lazy" decoding="async" referrerPolicy="no-referrer"
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 18%', filter: 'grayscale(1) contrast(0.9)', opacity: 0.3, pointerEvents: 'none' }} />
+            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(10,14,38,0.15) 30%, rgba(10,14,38,0.75) 100%)', pointerEvents: 'none' }} />
+          </>
+        )}
         <span style={{ position: 'absolute', top: '6px', left: '7px', fontSize: '11px', filter: 'grayscale(0.5)', opacity: 0.85 }}>{sticker.player?.flag}</span>
         {sticker.isShiny && <span style={{ position: 'absolute', top: '5px', right: '7px', fontSize: '11px', color: 'rgba(255,215,0,0.7)' }}>★</span>}
-        <span style={{ fontSize: sticker.code ? 'clamp(13px, 18%, 20px)' : 'clamp(20px, 30%, 34px)', fontWeight: 900, color: 'rgba(255,255,255,0.3)', letterSpacing: sticker.code ? '0' : '-1px', lineHeight: 1, whiteSpace: 'nowrap' }}>
+        <span style={{ position: 'relative', fontSize: sticker.code ? 'clamp(13px, 18%, 20px)' : 'clamp(20px, 30%, 34px)', fontWeight: 900, color: hasImage ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.3)', textShadow: hasImage ? '0 1px 4px rgba(0,0,0,0.8)' : 'none', letterSpacing: sticker.code ? '0' : '-1px', lineHeight: 1, whiteSpace: 'nowrap' }}>
           {sticker.code ?? sticker.number}
         </span>
         <span style={{ position: 'absolute', bottom: '7px', left: '6px', right: '6px', textAlign: 'center', fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.62)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -229,13 +237,14 @@ export const StickerCard: React.FC<Props> = ({ sticker, selected, onClick }) => 
 
         {/* Holographique shiny : toujours un peu visible (et animé), fort au survol */}
         {sticker.isShiny && (
-          <div className="sticker-holo-layer sticker-holo-layer--live" style={{
-            position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 4,
-            background: `linear-gradient(${110 + glareX}deg, rgba(255,0,150,0.28), rgba(0,200,255,0.25) 30%, rgba(255,215,0,0.32) 55%, rgba(150,0,255,0.25) 80%)`,
-            backgroundSize: '200% 200%',
-            opacity: hovering ? 0.85 : 0.35,
-            transition: 'opacity 0.25s', mixBlendMode: 'color-dodge',
-          }} />
+          // Le dégradé, deux fois plus large que la carte, glisse en `transform` : animé par la carte graphique,
+          // sans redessiner le sticker à chaque image (contrairement à une animation de background-position)
+          <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 4, overflow: 'hidden', borderRadius: 'inherit', mixBlendMode: 'color-dodge', opacity: hovering ? 0.85 : 0.35, transition: 'opacity 0.25s' }}>
+            <div className="sticker-holo-layer sticker-holo-layer--live" style={{
+              position: 'absolute', top: 0, bottom: 0, left: '-50%', width: '200%',
+              background: 'linear-gradient(110deg, rgba(255,0,150,0.28), rgba(0,200,255,0.25) 30%, rgba(255,215,0,0.32) 55%, rgba(150,0,255,0.25) 80%)',
+            }} />
+          </div>
         )}
       </div>
 

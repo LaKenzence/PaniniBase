@@ -19,6 +19,11 @@ import { LanguageMenu } from './components/LanguageMenu';
 import { GalaxyBackdrop } from './components/Cosmic';
 import { useT, useLangStore } from './i18n';
 const StatsView = lazy(() => import('./views/StatsView').then(m => ({ default: m.StatsView })));
+/** Précharge le code d'un onglet au survol (ou au toucher) : il s'ouvre ensuite sans attente. */
+const prefetchTab = (key: string) => {
+  const load = key === 'collection' ? () => import('./views/StatsView') : key === 'trade' ? () => import('./views/TradeView') : null;
+  load?.().catch(() => { /* hors ligne : chargé à l'ouverture */ });
+};
 
 export default function App() {
   const { view, activeTab, setActiveTab, goHome, goTrade } = useUIStore();
@@ -228,7 +233,7 @@ export default function App() {
 
         <nav className="desktop-nav" style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
           {navItems.map(({ key, Icon, label }) => (
-            <button key={key} className={`btn-tactile nav-tab${isNavActive(key) ? ' nav-tab--active' : ''}`} aria-current={isNavActive(key) ? 'page' : undefined} onClick={() => handleNav(key)} style={{ display: 'flex', alignItems: 'center', gap: '7px', padding: '8px 14px', borderRadius: '10px', fontSize: '13px', fontWeight: isNavActive(key) ? 700 : 500, color: isNavActive(key) ? '#fff' : C.textSecondary, background: 'transparent', border: '1px solid transparent', cursor: 'pointer', transition: 'color 0.12s' }}>
+            <button key={key} className={`btn-tactile nav-tab${isNavActive(key) ? ' nav-tab--active' : ''}`} aria-current={isNavActive(key) ? 'page' : undefined} onPointerEnter={() => prefetchTab(key)} onFocus={() => prefetchTab(key)} onClick={() => handleNav(key)} style={{ display: 'flex', alignItems: 'center', gap: '7px', padding: '8px 14px', borderRadius: '10px', fontSize: '13px', fontWeight: isNavActive(key) ? 700 : 500, color: isNavActive(key) ? '#fff' : C.textSecondary, background: 'transparent', border: '1px solid transparent', cursor: 'pointer', transition: 'color 0.12s' }}>
               <Icon size={16} color={isNavActive(key) ? '#ffc531' : 'currentColor'} />{label}<NavBadge navKey={key} />
             </button>
           ))}
@@ -294,7 +299,7 @@ export default function App() {
       {/* ── Mobile bottom nav ── */}
       <nav className="mobile-nav" style={{ flexShrink: 0, display: 'flex', background: C.glassStrong, backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', borderTop: '1px solid rgba(255,255,255,0.07)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
         {navItems.map(({ key, Icon, label }) => (
-          <button key={key} onClick={() => handleNav(key)} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: isNavActive(key) ? C.gold : C.textSecondary, transition: 'color 0.15s' }}>
+          <button key={key} onPointerDown={() => prefetchTab(key)} onClick={() => handleNav(key)} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: isNavActive(key) ? C.gold : C.textSecondary, transition: 'color 0.15s' }}>
             <span style={{ position: 'relative', display: 'flex' }}>
               <Icon size={19} />
               <span style={{ position: 'absolute', top: '-6px', right: '-12px' }}><NavBadge navKey={key} /></span>

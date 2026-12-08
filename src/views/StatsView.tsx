@@ -77,6 +77,42 @@ const CustomTooltip: React.FC<any> = ({ active, payload, label }) => {
   );
 };
 
+// Collection vide : plutôt que des graphiques à zéro, on explique comment démarrer
+const EmptyCollection: React.FC = () => {
+  const { goAlbum, goHome, setActiveTab } = useUIStore();
+  const t = useT();
+  const open = (fn: () => void) => { setActiveTab('home'); fn(); };
+  const steps = [
+    { Icon: Check, color: GREEN, title: t('Colle tes stickers'), text: t('Survole un sticker et clique sur ✓ (appui long sur mobile).') },
+    { Icon: Sparkles, color: GOLD, title: t('Note tes doublons'), text: t('Ajoute tes doublons depuis la fiche du sticker.') },
+    { Icon: Award, color: PURPLE, title: t('Débloque des badges'), text: t('Suis ta progression album par album.') },
+  ];
+  return (
+    <div className="glass-card" style={{ maxWidth: '720px', margin: '24px auto 0', padding: '36px 28px', textAlign: 'center' }}>
+      <div style={{ width: '64px', height: '64px', borderRadius: '20px', margin: '0 auto 16px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,197,49,0.12)', border: '1px solid rgba(255,197,49,0.35)', color: GOLD, boxShadow: '0 0 28px rgba(255,197,49,0.25)' }}>
+        <Heart size={30} fill="currentColor" />
+      </div>
+      <h2 className="title-gold" style={{ fontSize: '24px', marginBottom: '8px' }}>{t('Ta collection est vide')}</h2>
+      <p style={{ fontSize: '14px', color: C.textSecondary, marginBottom: '24px' }}>{t('Ouvre un album et colle ton premier sticker : tes statistiques apparaîtront ici.')}</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px', marginBottom: '26px', textAlign: 'left' }}>
+        {steps.map(({ Icon, color, title, text }) => (
+          <div key={title} style={{ display: 'flex', gap: '10px', padding: '12px', borderRadius: '14px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+            <div style={{ width: '32px', height: '32px', flexShrink: 0, borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: `${color}18`, color }}><Icon size={16} /></div>
+            <div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: C.textPrimary }}>{title}</div>
+              <div style={{ fontSize: '12px', color: C.textTertiary, marginTop: '2px' }}>{text}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+        <button className="btn-tactile btn-gold" onClick={() => open(() => goAlbum('26'))} style={{ padding: '11px 22px', borderRadius: '12px', border: 'none', fontSize: '14px', cursor: 'pointer' }}>{t("Commencer l'album 2026")}</button>
+        <button className="btn-tactile" onClick={() => open(goHome)} style={{ padding: '11px 22px', borderRadius: '12px', fontSize: '14px', cursor: 'pointer', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', color: C.textPrimary }}>{t('Choisir un album')}</button>
+      </div>
+    </div>
+  );
+};
+
 export const StatsView: React.FC = () => {
   const { totalOwned, totalCatalogued, totalDupes } = useGlobalStats();
   const badges = useBadges();
@@ -238,7 +274,9 @@ export const StatsView: React.FC = () => {
 
       <div style={{ flex: 1, overflowY: 'auto', padding: '20px' }}>
 
-        {activeTab === 'overview' && (
+        {activeTab === 'overview' && totalOwned === 0 && <EmptyCollection />}
+
+        {activeTab === 'overview' && totalOwned > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '10px' }}>
               {[{ val: totalOwned, lbl: t('Possédés'), color: GREEN, Icon: Check }, { val: totalDupes, lbl: t('Doublons'), color: GOLD, Icon: Sparkles }, { val: `${globalPct}%`, lbl: t('Complétion'), color: BLUE, Icon: BarChart3 }, { val: EDITIONS.length, lbl: t('Albums'), color: PURPLE, Icon: Layers }].map(({ val, lbl, color, Icon }) => (

@@ -25,7 +25,12 @@ function rng(seed: number) {
 }
 
 // ── Champ d'étoiles scintillantes (fixe, derrière toute l'appli) ─────────
-export const Starfield: React.FC = () => {
+/**
+ * `animated` : scintillement (accueil). Sinon les étoiles sont dessinées une fois et figées : sur les écrans
+ * de travail, une toile animée sous les panneaux en verre (backdrop-filter) forcerait à recalculer leur flou
+ * à chaque image.
+ */
+export const Starfield: React.FC<{ animated?: boolean }> = ({ animated = true }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -64,12 +69,19 @@ export const Starfield: React.FC = () => {
       }
       ctx.globalAlpha = 1;
     };
-    const loop = (t: number) => { if (!document.hidden) draw(t); raf = requestAnimationFrame(loop); };
+    // Le scintillement est lent : 24 images/s suffisent et laissent le processeur au reste de l'appli
+    let lastDraw = -Infinity;
+    const loop = (t: number) => {
+      if (!document.hidden && t - lastDraw >= 1000 / 24) { draw(t); lastDraw = t; }
+      raf = requestAnimationFrame(loop);
+    };
+    const still = !animated || reducedMotion();
+    const onResize = () => { resize(); if (still) draw(0); };
     resize();
-    window.addEventListener('resize', resize);
-    if (reducedMotion()) draw(0); else raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
-  }, []);
+    window.addEventListener('resize', onResize);
+    if (still) draw(0); else raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
+  }, [animated]);
   return <canvas ref={ref} aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />;
 };
 
@@ -93,7 +105,7 @@ export const GalaxyBackdrop: React.FC<{ calm?: boolean }> = ({ calm }) => (
           <div className="nebula nebula--magenta" />
           <div className="nebula nebula--milky" />
         </>}
-    <Starfield />
+    <Starfield animated={!calm} />
   </div>
 );
 

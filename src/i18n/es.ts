@@ -354,7 +354,7 @@ export const es: Record<string, string> = {
   'Suivant': 'Siguiente',
   "C'est parti !": '¡Vamos!',
   'Bienvenue sur PaniniBase !': '¡Bienvenido a PaniniBase!',
-  'Gère ta collection de stickers Panini Coupe du Monde, de 1970 à 2026. Clique sur un sticker pour le marquer comme possédé, ajoute des doublons, et suis ta progression album par album.': 'Gestiona tu colección de cromos Panini del Mundial, de 1970 a 2026. Haz clic en un cromo para marcarlo como conseguido, añade repetidos y sigue tu progreso álbum a álbum.',
+  "Gère ta collection de stickers Panini Coupe du Monde, de 1970 à 2026. Clique sur ✓ au survol d'un sticker pour le coller (appui long sur mobile), ajoute des doublons, et suis ta progression album par album.": "Gestiona tu colección de cromos Panini del Mundial, de 1970 a 2026. Haz clic en ✓ al pasar por un cromo para pegarlo (pulsación larga en el móvil), añade repetidos y sigue tu progreso álbum a álbum.",
   'Recherche & filtres': 'Búsqueda y filtros',
   "Cherche un joueur ou un numéro avec Ctrl+K. Dans un album, le bouton « Filtres » regroupe le statut, le poste et l'équipe en un seul endroit.": 'Busca un jugador o un número con Ctrl+K. En un álbum, el botón «Filtros» reúne el estado, la posición y el equipo en un solo sitio.',
   "Dans le menu ⋯ d'un album (ou touche S), la sélection multiple coche plusieurs stickers d'un coup. Tu peux aussi coller une liste de numéros (ex : 1,5,12-18) pour les ajouter en masse.": 'En el menú ⋯ de un álbum (o con la tecla S), la selección múltiple marca varios cromos a la vez. También puedes pegar una lista de números (ej.: 1,5,12-18) para añadirlos en bloque.',
@@ -415,4 +415,14 @@ export const es: Record<string, string> = {
   "{name} → toi": "{name} → tú",
   "{n} échange en attente|{n} échanges en attente": "{n} intercambio pendiente|{n} intercambios pendientes",
   "Échange terminé": "Intercambio terminado",
+  // ── Collection vide ──
+  "Ta collection est vide": "Tu colección está vacía",
+  "Ouvre un album et colle ton premier sticker : tes statistiques apparaîtront ici.": "Abre un álbum y pega tu primer cromo: tus estadísticas aparecerán aquí.",
+  "Colle tes stickers": "Pega tus cromos",
+  "Survole un sticker et clique sur ✓ (appui long sur mobile).": "Pasa el ratón por un cromo y haz clic en ✓ (pulsación larga en el móvil).",
+  "Note tes doublons": "Anota tus repetidos",
+  "Ajoute tes doublons depuis la fiche du sticker.": "Añade tus repetidos desde la ficha del cromo.",
+  "Débloque des badges": "Desbloquea insignias",
+  "Suis ta progression album par album.": "Sigue tu progreso álbum por álbum.",
+  "Coller le sticker": "Pegar el cromo",
 };
