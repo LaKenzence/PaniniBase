@@ -1,21 +1,41 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { useUIStore, useAuthStore, useCollectionStore, useTradesStore } from './store/index';
+import React, { Suspense, lazy, useEffect, useState, useRef } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useAuthStore, useCollectionStore } from './store/index';
 import { GlobalSearch } from './components/GlobalSearch';
 import { HomeView } from './views/HomeView';
-import { AlbumView } from './views/AlbumView';
-import { PlayerView } from './views/PlayerView';
-import { TradeView } from './views/TradeView';
 import { AuthModal } from './components/AuthModal';
-import { StatsView } from './views/StatsView';
+import { NotFound } from './components/NotFound';
+import { paths } from './hooks/useNav';
+
+// Vues secondaires chargées à la demande (recharts n'est chargé qu'avec la page Collection)
+const AlbumView  = lazy(() => import('./views/AlbumView').then((m) => ({ default: m.AlbumView })));
+const PlayerView = lazy(() => import('./views/PlayerView').then((m) => ({ default: m.PlayerView })));
+const TradeView  = lazy(() => import('./views/TradeView').then((m) => ({ default: m.TradeView })));
+const StatsView  = lazy(() => import('./views/StatsView').then((m) => ({ default: m.StatsView })));
+
+const Loading = () => (
+  <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-tertiary)' }}>Chargement…</div>
+);
+
+/** Ancien format de lien ?trade=CODE → /echanges?code=CODE */
+function LegacyTradeRedirect() {
+  const { search } = useLocation();
+  const code = new URLSearchParams(search).get('trade');
+  return code ? <Navigate to={paths.trade(code)} replace /> : <HomeView />;
+}
 
 type NavTab = 'home' | 'collection' | 'trade';
 
 export default function App() {
-  const { view, goHome, goTrade } = useUIStore();
+  const location = useLocation();
+  const navigate = useNavigate();
   const { user, loading, init, signOut } = useAuthStore();
   const username = user?.user_metadata?.username ?? user?.email?.split('@')[0] ?? 'Moi';
 
-  const [navActive, setNavActive]         = useState<NavTab>('home');
+  const navActive: NavTab =
+    location.pathname.startsWith('/echanges') ? 'trade'
+    : location.pathname.startsWith('/collection') ? 'collection'
+    : 'home';
   const [showAuth, setShowAuth]           = useState(false);
   const [showUserMenu, setShowUserMenu]   = useState(false);
   const [showMobileSheet, setShowMobileSheet] = useState(false);
@@ -23,22 +43,8 @@ export default function App() {
 
   const syncError = useCollectionStore((s) => s.syncError);
   const dismissSyncError = useCollectionStore((s) => s.dismissSyncError);
-  const setPendingToken = useTradesStore((s) => s.setPendingToken);
 
   useEffect(() => { init(); }, [init]);
-
-  // Lien partagé ?trade=CODE : ouvre l'onglet Échanges avec le code pré-rempli
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get('trade');
-    if (!token) return;
-    setPendingToken(token);
-    setNavActive('trade');
-    goTrade();
-    params.delete('trade');
-    const qs = params.toString();
-    window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash);
-  }, [setPendingToken, goTrade]);
 
   // Ferme le menu desktop si clic extérieur
   useEffect(() => {
@@ -52,33 +58,16 @@ export default function App() {
   }, [showUserMenu]);
 
   const handleNav = (target: NavTab) => {
-    setNavActive(target);
-    // Réinitialise la vue store selon l'onglet
-    if (target === 'home')       goHome();
-    if (target === 'trade')      goTrade();
-    if (target === 'collection') goHome(); // reset view sans changer navActive
+    if (target === 'home')       navigate(paths.home());
+    if (target === 'trade')      navigate(paths.trade());
+    if (target === 'collection') navigate(paths.collection());
   };
+
 
   const handleSignOut = async () => {
     setShowUserMenu(false);
     setShowMobileSheet(false);
     await signOut();
-  };
-
-  // Quelle vue afficher ?
-  const renderMain = () => {
-    // Échanges — priorité absolue si navActive = trade
-    if (navActive === 'trade') return <TradeView />;
-    // Collection — affiche StatsView sauf si on a navigué vers un album/joueur depuis là
-    if (navActive === 'collection') {
-      if (view === 'album')  return <AlbumView />;
-      if (view === 'player') return <PlayerView />;
-      return <StatsView />;
-    }
-    // Home — Albums
-    if (view === 'album')  return <AlbumView />;
-    if (view === 'player') return <PlayerView />;
-    return <HomeView />;
   };
 
   // Quel onglet est actif visuellement ?
@@ -190,7 +179,16 @@ export default function App() {
 
       {/* ── Main ── */}
       <main style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden' }}>
-        {renderMain()}
+        <Suspense fallback={<Loading />}>
+          <Routes>
+            <Route path="/" element={<LegacyTradeRedirect />} />
+            <Route path="/album/:editionId" element={<AlbumView />} />
+            <Route path="/joueur/:playerKey" element={<PlayerView />} />
+            <Route path="/collection" element={<StatsView />} />
+            <Route path="/echanges" element={<TradeView />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </main>
 
       {/* ── Mobile bottom nav ── */}

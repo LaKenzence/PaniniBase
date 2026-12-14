@@ -1,10 +1,10 @@
 import React from 'react';
 import { PLAYERS, STICKERS_BY_EDITION, EDITIONS, BG } from '../data/stickers';
-import { useUIStore } from '../store';
 import { useCollectionStore } from '../store';
+import { useNav } from '../hooks/useNav';
 
 export const PlayerView: React.FC = () => {
-  const { selectedPlayerKey, goBack, goAlbum, selectSticker } = useUIStore();
+  const { playerKey: selectedPlayerKey, goBack, goAlbum } = useNav();
   const { isOwned } = useCollectionStore();
 
   const player = selectedPlayerKey ? PLAYERS[selectedPlayerKey] : null;
@@ -55,7 +55,7 @@ export const PlayerView: React.FC = () => {
             return (
               <div
                 key={edition.id}
-                onClick={() => { goAlbum(edition.id); setTimeout(() => selectSticker(sticker.number), 50); }}
+                onClick={() => goAlbum(edition.id, sticker.number)}
                 className={`bg-[var(--color-background-primary)] border rounded-xl overflow-hidden cursor-pointer hover:shadow-md transition-all ${owned ? 'border-[var(--green)]' : 'border-[var(--color-border-tertiary)] hover:border-[var(--color-border-secondary)]'}`}
               >
                 <div className="w-full aspect-[3/4] relative flex flex-col items-center justify-center overflow-hidden" style={{ background: bg }}>

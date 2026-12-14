@@ -1,10 +1,10 @@
 import React from 'react';
 import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
-import { useUIStore } from '../store';
+import { useNav } from '../hooks/useNav';
 import { useGlobalStats, useEditionStats } from '../hooks';
 
 const AlbumCard: React.FC<{ editionId: string }> = ({ editionId }) => {
-  const { goAlbum } = useUIStore();
+  const { goAlbum } = useNav();
   const edition = EDITIONS.find((e) => e.id === editionId)!;
   const { owned, pct, total } = useEditionStats(editionId);
   const catalogued = (STICKERS_BY_EDITION[editionId] ?? []).length;

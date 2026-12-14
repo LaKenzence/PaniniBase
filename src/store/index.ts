@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { supabase } from '../lib/supabase';
 import { collectionKey, parseCollectionJson, toRow } from '../lib/collection';
-import type { CollectionMap, CollectionEntry, AlbumFilter, View, StickerNumber } from '../types';
+import type { CollectionMap, CollectionEntry, AlbumFilter, StickerNumber } from '../types';
 import type { User } from '@supabase/supabase-js';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
@@ -217,9 +217,6 @@ export const useCollectionStore = create<CollectionState>()(
 export interface TradeEntry { editionId: string; number: StickerNumber; }
 interface TradesState {
   myTrade: { have: TradeEntry[]; want: TradeEntry[] } | null;
-  /** Code reçu via ?trade=xxx, ouvert automatiquement dans l'onglet Échanges. */
-  pendingToken: string | null;
-  setPendingToken: (t: string | null) => void;
   shareToken: string | null;
   loading: boolean;
   loadMyTrade: () => Promise<void>;
@@ -229,8 +226,6 @@ interface TradesState {
 
 export const useTradesStore = create<TradesState>((set) => ({
   myTrade: null,
-  pendingToken: null,
-  setPendingToken: (t) => set({ pendingToken: t }),
   shareToken: null,
   loading: false,
 
@@ -279,54 +274,25 @@ export const useTradesStore = create<TradesState>((set) => ({
 }));
 
 // ─── UI Store ─────────────────────────────────────────────────────────────────
-export type AppView = View | 'trade';
+// La navigation (album, joueur, sticker sélectionné) vit dans l'URL : voir hooks/useNav.
+// Ce store ne garde que les filtres de l'album, conservés entre deux visites.
 
 interface UIState {
-  view: AppView;
-  selectedEditionId: string | null;
-  selectedStickerNumber: StickerNumber | null;
-  selectedPlayerKey: string | null;
   albumFilter: AlbumFilter;
   albumSearch: string;
   albumTeamFilter: string | null;
-  albumViewMode: 'grid' | 'list';
-  previousView: AppView | null;
-
-  goHome: () => void;
-  goAlbum: (editionId: string) => void;
-  goPlayer: (playerKey: string) => void;
-  goTrade: () => void;
-  goBack: () => void;
-  selectSticker: (number: StickerNumber | null) => void;
   setAlbumFilter: (f: AlbumFilter) => void;
   setAlbumSearch: (q: string) => void;
   setAlbumTeamFilter: (team: string | null) => void;
-  setAlbumViewMode: (m: 'grid' | 'list') => void;
+  resetAlbumFilters: () => void;
 }
 
-export const useUIStore = create<UIState>((set, get) => ({
-  view: 'home',
-  selectedEditionId: null,
-  selectedStickerNumber: null,
-  selectedPlayerKey: null,
+export const useUIStore = create<UIState>((set) => ({
   albumFilter: 'all',
   albumSearch: '',
   albumTeamFilter: null,
-  albumViewMode: 'grid',
-  previousView: null,
-
-  goHome: () => set({ view: 'home', selectedEditionId: null, selectedStickerNumber: null }),
-  goAlbum: (editionId) => set((s) => ({ view: 'album', selectedEditionId: editionId, selectedStickerNumber: null, previousView: s.view })),
-  goPlayer: (playerKey) => set((s) => ({ view: 'player', selectedPlayerKey: playerKey, previousView: s.view })),
-  goTrade: () => set((s) => ({ view: 'trade', previousView: s.view })),
-  goBack: () => {
-    const { previousView, selectedEditionId } = get();
-    if (previousView === 'album' && selectedEditionId) set({ view: 'album', selectedPlayerKey: null });
-    else set({ view: 'home', selectedEditionId: null, selectedPlayerKey: null });
-  },
-  selectSticker: (number) => set({ selectedStickerNumber: number }),
   setAlbumFilter: (f) => set({ albumFilter: f }),
   setAlbumSearch: (q) => set({ albumSearch: q }),
   setAlbumTeamFilter: (team) => set({ albumTeamFilter: team }),
-  setAlbumViewMode: (m) => set({ albumViewMode: m }),
+  resetAlbumFilters: () => set({ albumFilter: 'all', albumSearch: '', albumTeamFilter: null }),
 }));

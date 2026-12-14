@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { Sticker } from '../types';
-import { useCollectionStore, useUIStore } from '../store/index';
+import { useCollectionStore } from '../store/index';
+import { useNav } from '../hooks/useNav';
 import { BG } from '../data/stickers';
 import { useNeighborStickers } from '../hooks';
 
@@ -12,7 +13,7 @@ interface Props {
 
 export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) => {
   const { isOwned, setOwned, getDuplicates, setDuplicates } = useCollectionStore();
-  const { goPlayer, selectSticker } = useUIStore();
+  const { goPlayer, selectSticker } = useNav();
   const neighbors = useNeighborStickers(editionId, sticker?.number ?? null, 5);
   const [lightbox, setLightbox] = useState(false);
 

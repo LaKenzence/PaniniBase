@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
 import { useUIStore, useCollectionStore } from '../store/index';
+import { useNav } from '../hooks/useNav';
+import { NotFound } from '../components/NotFound';
 import { useEditionStats, useTeamStats, useFilteredStickers } from '../hooks';
 import { StickerCard } from '../components/StickerCard';
 import { DetailPanel } from '../components/DetailPanel';
@@ -11,11 +13,10 @@ type ViewMode = 'grid' | 'list';
 
 export const AlbumView: React.FC = () => {
   const {
-    selectedEditionId, selectedStickerNumber,
     albumFilter, albumSearch, albumTeamFilter,
-    goHome, selectSticker,
-    setAlbumFilter, setAlbumSearch, setAlbumTeamFilter,
+    setAlbumFilter, setAlbumSearch, setAlbumTeamFilter, resetAlbumFilters,
   } = useUIStore();
+  const { editionId: routeEditionId, selectedSticker: selectedCode, goHome, selectSticker } = useNav();
   const { isOwned, setOwned, setManyOwned } = useCollectionStore();
 
   const [viewMode, setViewMode]       = useState<ViewMode>('grid');
@@ -24,19 +25,24 @@ export const AlbumView: React.FC = () => {
   const [selectMode, setSelectMode]   = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
 
-  const editionId = selectedEditionId!;
-  const edition   = EDITIONS.find((e) => e.id === editionId)!;
+  const editionId = routeEditionId ?? '';
+  const edition   = EDITIONS.find((e) => e.id === editionId);
   const { owned, missing, dupes, pct, total } = useEditionStats(editionId);
   const teamStats  = useTeamStats(editionId);
   const allStickers = STICKERS_BY_EDITION[editionId] ?? [];
   const filtered   = useFilteredStickers(editionId, albumFilter, albumSearch, albumTeamFilter)
     .filter((s) => posFilter === 'all' || s.player?.position === posFilter);
 
-  const selectedSticker = selectedStickerNumber != null
-    ? (allStickers.find((s) => s.number === selectedStickerNumber) ?? null)
+  const selectedSticker = selectedCode != null
+    ? (allStickers.find((s) => String(s.number) === selectedCode) ?? null)
     : null;
+  // Code réel du sticker sélectionné (number ou string selon l'album)
+  const selectedStickerNumber = selectedSticker?.number ?? null;
 
   const progressColor = pct === 100 ? '#C9A227' : pct > 75 ? '#2ECC71' : pct > 40 ? '#3498DB' : '#E74C3C';
+
+  // Les filtres (équipe, recherche…) sont propres à un album
+  useEffect(() => { resetAlbumFilters(); setPosFilter('all'); setSelected(new Set()); setSelectMode(false); }, [editionId, resetAlbumFilters]);
 
   // ── Notification helper ──────────────────────────────────────────────────────
   const notify = (msg: string) => {
@@ -48,6 +54,9 @@ export const AlbumView: React.FC = () => {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       // Espace = toggle owned sur le sticker sélectionné
+      const tag = (e.target as HTMLElement).tagName;
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement).isContentEditable;
+      if (typing && e.code !== 'Escape') return;
       if (e.code === 'Space' && selectedStickerNumber != null && !selectMode) {
         e.preventDefault();
         const cur = isOwned(editionId, selectedStickerNumber);
@@ -61,13 +70,12 @@ export const AlbumView: React.FC = () => {
       }
       // S = activer mode sélection multiple
       if (e.code === 'KeyS' && !e.ctrlKey && !e.metaKey) {
-        const tag = (e.target as HTMLElement).tagName;
-        if (tag !== 'INPUT') setSelectMode((v) => !v);
+        setSelectMode((v) => !v);
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [selectedStickerNumber, selectMode, editionId, isOwned, setOwned]);
+  }, [selectedStickerNumber, selectMode, editionId, isOwned, setOwned, selectSticker]);
 
   // ── Sélection multiple ───────────────────────────────────────────────────────
   const toggleSelect = useCallback((id: string) => {
@@ -123,6 +131,8 @@ export const AlbumView: React.FC = () => {
     { key: 'Milieu',    label: 'Milieux',    icon: '⚡' },
     { key: 'Attaquant', label: 'Attaquants', icon: '🎯' },
   ];
+
+  if (!edition) return <NotFound message="Cet album n'existe pas." />;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden', position: 'relative' }}>

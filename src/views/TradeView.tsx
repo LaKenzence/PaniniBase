@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useTradesStore, useCollectionStore, useAuthStore, useUIStore } from '../store/index';
+import { useTradesStore, useCollectionStore, useAuthStore } from '../store/index';
+import { useNav, paths } from '../hooks/useNav';
+import { useSearchParams } from 'react-router-dom';
 import type { TradeEntry } from '../store/index';
 import { getSticker } from '../lib/stickerIndex';
 import { collectionKey } from '../lib/collection';
@@ -40,9 +42,11 @@ const StickerChip: React.FC<{ sticker: Sticker; tag?: string; tagColor?: string;
 
 export const TradeView: React.FC = () => {
   const { user } = useAuthStore();
-  const { myTrade, shareToken, loading, loadMyTrade, saveTrade, fetchTradeByToken, pendingToken, setPendingToken } = useTradesStore();
+  const { myTrade, shareToken, loading, loadMyTrade, saveTrade, fetchTradeByToken } = useTradesStore();
+  const [searchParams] = useSearchParams();
+  const urlCode = searchParams.get('code');
   const { collection } = useCollectionStore();
-  const { goHome } = useUIStore();
+  const { goHome } = useNav();
 
   const [tokenInput, setTokenInput]   = useState('');
   const [fetchedTrade, setFetchedTrade] = useState<{ have: TradeEntry[]; want: TradeEntry[]; username?: string } | null>(null);
@@ -93,7 +97,7 @@ export const TradeView: React.FC = () => {
   };
 
   const handleCopyLink = async () => {
-    const url = `${window.location.origin}/?trade=${encodeURIComponent(shareToken ?? '')}`;
+    const url = `${window.location.origin}${paths.trade(shareToken)}`;
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -115,14 +119,14 @@ export const TradeView: React.FC = () => {
   };
   const handleFetch = () => fetchToken(tokenInput);
 
-  // Code reçu via un lien partagé (?trade=CODE)
+  // Code reçu via un lien partagé (/echanges?code=CODE)
   useEffect(() => {
-    if (!user || !pendingToken) return;
+    if (!user || !urlCode) return;
     setActiveTab('find');
-    setTokenInput(pendingToken);
-    setPendingToken(null);
-    fetchToken(pendingToken);
-  }, [user, pendingToken]);
+    setTokenInput(urlCode);
+    fetchToken(urlCode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, urlCode]);
 
   // Not logged in
   if (!user) {
@@ -131,7 +135,7 @@ export const TradeView: React.FC = () => {
         <div style={{ width: '72px', height: '72px', borderRadius: '50%', background: 'rgba(201,162,39,0.1)', border: '2px solid rgba(201,162,39,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '32px', margin: '0 auto 20px' }}>🔄</div>
         <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#F0F4FF', marginBottom: '10px' }}>Mode Échange</h2>
         <p style={{ fontSize: '13px', color: '#4A5A7A', lineHeight: 1.7, marginBottom: '24px', maxWidth: '280px' }}>
-          {pendingToken
+          {urlCode
             ? 'Connecte-toi pour voir l\'annonce d\'échange qu\'on t\'a partagée.'
             : 'Connecte-toi pour partager tes doublons et trouver les stickers qu\'il te manque.'}
         </p>

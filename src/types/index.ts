@@ -65,4 +65,3 @@ export type CollectionMap = Record<string, CollectionEntry>;
 // ─── UI helpers ──────────────────────────────────────────────────────────────
 
 export type AlbumFilter = 'all' | 'owned' | 'missing' | 'dupes';
-export type View = 'home' | 'album' | 'player';

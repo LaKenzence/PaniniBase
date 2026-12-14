@@ -1,11 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { STICKERS_BY_EDITION, EDITIONS } from '../data/stickers';
-import { useUIStore } from '../store/index';
+import { useNav } from '../hooks/useNav';
 
 export const GlobalSearch: React.FC = () => {
   const [query, setQuery] = useState('');
   const [open, setOpen]   = useState(false);
-  const { goAlbum, selectSticker } = useUIStore();
+  const { goAlbum } = useNav();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -53,8 +53,7 @@ export const GlobalSearch: React.FC = () => {
   }, [query]);
 
   const handleSelect = (editionId: string, stickerNumber: string | number) => {
-    goAlbum(editionId);
-    setTimeout(() => selectSticker(stickerNumber), 50);
+    goAlbum(editionId, stickerNumber);
     setOpen(false);
     setQuery('');
   };

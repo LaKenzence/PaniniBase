@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
-import { useCollectionStore, useUIStore } from '../store/index';
+import { useCollectionStore } from '../store/index';
+import { useNav } from '../hooks/useNav';
 import { useEditionStats, useGlobalStats } from '../hooks';
 
 const GOLD = '#C9A227', GREEN = '#2ECC71', RED = '#E74C3C', BLUE = '#3498DB', ORANGE = '#E67E22', PURPLE = '#9B59B6';
@@ -22,7 +23,7 @@ const MiniDonut: React.FC<{ pct: number; color: string; size?: number }> = ({ pc
 const EditionRow: React.FC<{ editionId: string }> = ({ editionId }) => {
   const edition = EDITIONS.find((e) => e.id === editionId)!;
   const { owned, pct, total, dupes } = useEditionStats(editionId);
-  const { goAlbum } = useUIStore();
+  const { goAlbum } = useNav();
   const catalogued = (STICKERS_BY_EDITION[editionId] ?? []).length;
   const color = pct === 100 ? GOLD : pct > 75 ? GREEN : pct > 40 ? BLUE : pct > 10 ? ORANGE : RED;
   return (
