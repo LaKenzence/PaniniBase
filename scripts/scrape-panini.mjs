@@ -4,13 +4,13 @@
  * et génère du TypeScript prêt à coller dans stickers.ts
  *
  * Usage :
- *   node scrape-panini.mjs 22     → Qatar 2022
- *   node scrape-panini.mjs 18     → Russie 2018
- *   node scrape-panini.mjs 14     → Brésil 2014
- *   node scrape-panini.mjs 10     → Afrique du Sud 2010
- *   node scrape-panini.mjs 06     → Allemagne 2006
- *   node scrape-panini.mjs 02     → Corée/Japon 2002
- *   node scrape-panini.mjs 98     → France 1998
+ *   node scripts/scrape-panini.mjs 22     → Qatar 2022
+ *   node scripts/scrape-panini.mjs 18     → Russie 2018
+ *   node scripts/scrape-panini.mjs 14     → Brésil 2014
+ *   node scripts/scrape-panini.mjs 10     → Afrique du Sud 2010
+ *   node scripts/scrape-panini.mjs 06     → Allemagne 2006
+ *   node scripts/scrape-panini.mjs 02     → Corée/Japon 2002
+ *   node scripts/scrape-panini.mjs 98     → France 1998
  *
  * Prérequis : Node 18+ (fetch natif). Aucun npm install nécessaire.
  */

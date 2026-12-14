@@ -21,9 +21,20 @@ Gestion de collection, échanges, auth Supabase, PWA.
 ## Démarrage
 
 ```bash
-cd paninibase && npm install && npm run dev
+npm install && npm run dev
 # http://localhost:5173
 ```
+
+| Commande            | Rôle                                   |
+|---------------------|----------------------------------------|
+| `npm run dev`       | Serveur de dev                          |
+| `npm run build`     | Vérif TypeScript + build de production  |
+| `npm run typecheck` | Vérif TypeScript seule                  |
+| `npm run lint`      | ESLint                                  |
+| `npm test`          | Tests Vitest                            |
+
+Pour pointer vers un autre projet Supabase, copier `.env.example` en `.env.local`.
+La CI GitHub (`.github/workflows/ci.yml`) lance typecheck, lint, tests et build sur chaque PR.
 
 ---
 
@@ -35,7 +46,10 @@ src/
 ├── data/stickers.ts           # 15 albums, 2026 complet (1034 stickers codes officiels)
 ├── store/index.ts             # useAuthStore, useCollectionStore, useTradesStore, useUIStore
 ├── hooks/index.ts             # useGlobalStats, useEditionStats, useTeamStats, useFilteredStickers
-├── lib/supabase.ts            # Client Supabase
+├── lib/supabase.ts            # Client Supabase (env VITE_SUPABASE_*)
+├── lib/collection.ts          # Clés de collection, validation import, conversion en ligne SQL
+├── lib/stickerIndex.ts        # Index editionId-code → Sticker
+├── __tests__/                 # Tests Vitest
 ├── components/
 │   ├── AuthModal.tsx          # Login/signup dark theme toggle
 │   ├── StickerCard.tsx        # Carte holo + imageUrl + fallback drapeau
@@ -50,6 +64,10 @@ src/
 ├── App.tsx                    # Layout + auth + nav desktop/mobile
 ├── main.tsx
 └── index.css                  # Dark theme vars + animations holo
+scripts/
+├── scrape-panini.mjs          # Génère les checklists depuis cardboardconnection.com
+└── stickers_22.generated.ts   # Sortie brute pour 2022 (à intégrer à data/stickers.ts)
+supabase/migrations/           # Schéma SQL
 public/
 ├── logo.svg / logo-192.png / logo-512.png
 └── manifest.json              # PWA
@@ -111,7 +129,10 @@ Storage : bucket 'stickers' (public) — ex: mbappe.png
 Auth    : email activée
 ```
 
-SQL schéma initial dans `src/lib/supabase.ts`.
+Migrations SQL dans `supabase/migrations/`, à exécuter dans l'éditeur SQL Supabase.
+`001_text_codes_trades_rpc.sql` : `sticker_number` en texte (codes 2026 type `FRA10`),
+RLS propriétaire sur `collection` et `trades`, lecture d'une annonce via la fonction
+`get_trade_by_token`, création automatique du profil à l'inscription.
 
 ---
 

@@ -306,7 +306,7 @@ export const TradeView: React.FC = () => {
                     <span style={{ fontSize: '12px', fontWeight: 700, color: '#2ECC71' }}>Il/Elle propose ({fetchedTrade.have.length})</span>
                   </div>
                   <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '200px', overflowY: 'auto' }}>
-                    {fetchedTrade.have.map((entry: any) => {
+                    {fetchedTrade.have.map((entry) => {
                       const s = getStickerFromEntry(entry);
                       if (!s) return null;
                       const iWant = wantList.some((e) => e.editionId === entry.editionId && String(e.number) === String(entry.number));
@@ -322,7 +322,7 @@ export const TradeView: React.FC = () => {
                     <span style={{ fontSize: '12px', fontWeight: 700, color: '#E74C3C' }}>Il/Elle recherche ({fetchedTrade.want.length})</span>
                   </div>
                   <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '200px', overflowY: 'auto' }}>
-                    {fetchedTrade.want.map((entry: any) => {
+                    {fetchedTrade.want.map((entry) => {
                       const s = getStickerFromEntry(entry);
                       if (!s) return null;
                       const iHave = haveList.some((e) => e.editionId === entry.editionId && String(e.number) === String(entry.number));

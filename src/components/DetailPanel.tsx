@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { Sticker } from '../types';
 import { useCollectionStore, useUIStore } from '../store/index';
-import { BG, STICKERS_BY_EDITION } from '../data/stickers';
+import { BG } from '../data/stickers';
 import { useNeighborStickers } from '../hooks';
 
 interface Props {
