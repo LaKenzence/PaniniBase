@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useUIStore, useAuthStore } from './store/index';
+import { useUIStore, useAuthStore, useCollectionStore, useTradesStore } from './store/index';
 import { GlobalSearch } from './components/GlobalSearch';
 import { HomeView } from './views/HomeView';
 import { AlbumView } from './views/AlbumView';
@@ -21,7 +21,24 @@ export default function App() {
   const [showMobileSheet, setShowMobileSheet] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { init(); }, []);
+  const syncError = useCollectionStore((s) => s.syncError);
+  const dismissSyncError = useCollectionStore((s) => s.dismissSyncError);
+  const setPendingToken = useTradesStore((s) => s.setPendingToken);
+
+  useEffect(() => { init(); }, [init]);
+
+  // Lien partagé ?trade=CODE : ouvre l'onglet Échanges avec le code pré-rempli
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('trade');
+    if (!token) return;
+    setPendingToken(token);
+    setNavActive('trade');
+    goTrade();
+    params.delete('trade');
+    const qs = params.toString();
+    window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash);
+  }, [setPendingToken, goTrade]);
 
   // Ferme le menu desktop si clic extérieur
   useEffect(() => {
@@ -177,7 +194,7 @@ export default function App() {
       </main>
 
       {/* ── Mobile bottom nav ── */}
-      <nav style={{ flexShrink: 0, display: 'flex', background: '#0D1526', borderTop: '1px solid rgba(255,255,255,0.07)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav className="mobile-nav" style={{ flexShrink: 0, display: 'flex', background: '#0D1526', borderTop: '1px solid rgba(255,255,255,0.07)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
         {navItems.map(({ key, icon, label }) => (
           <button
             key={key}
@@ -229,6 +246,14 @@ export default function App() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ── Erreur de synchronisation ── */}
+      {syncError && (
+        <div role="alert" style={{ position: 'fixed', left: '50%', bottom: '84px', transform: 'translateX(-50%)', zIndex: 150, display: 'flex', alignItems: 'center', gap: '10px', maxWidth: 'calc(100vw - 32px)', padding: '10px 14px', borderRadius: '12px', background: '#2a1215', border: '1px solid rgba(231,76,60,0.4)', color: '#ff7675', fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
+          <span>⚠️ Synchronisation impossible ({syncError}). Tes changements restent enregistrés sur cet appareil.</span>
+          <button onClick={dismissSyncError} aria-label="Fermer" style={{ background: 'none', border: 'none', color: '#ff7675', fontSize: '16px', cursor: 'pointer' }}>×</button>
         </div>
       )}
 

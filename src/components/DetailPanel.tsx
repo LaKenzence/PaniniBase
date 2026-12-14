@@ -13,7 +13,7 @@ interface Props {
 export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) => {
   const { isOwned, setOwned, getDuplicates, setDuplicates } = useCollectionStore();
   const { goPlayer, selectSticker } = useUIStore();
-  const neighbors = useNeighborStickers(editionId, sticker?.number ?? 0, 5);
+  const neighbors = useNeighborStickers(editionId, sticker?.number ?? null, 5);
   const [lightbox, setLightbox] = useState(false);
 
   if (!sticker) {
@@ -139,7 +139,7 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
                   const nbOwned = isOwned(editionId, nb.number);
                   const isCurrent = nb.id === sticker.id;
                   return (
-                    <div key={nb.id} onClick={() => selectSticker(nb.number as number)} style={{ flexShrink: 0, width: '44px', cursor: 'pointer', borderRadius: '8px', overflow: 'hidden', border: `1px solid ${isCurrent ? '#C9A227' : nbOwned ? '#2ECC71' : 'rgba(255,255,255,0.07)'}` }}>
+                    <div key={nb.id} onClick={() => selectSticker(nb.number)} style={{ flexShrink: 0, width: '44px', cursor: 'pointer', borderRadius: '8px', overflow: 'hidden', border: `1px solid ${isCurrent ? '#C9A227' : nbOwned ? '#2ECC71' : 'rgba(255,255,255,0.07)'}` }}>
                       <div style={{ aspectRatio: '3/4', background: nb.imageUrl ? '#000' : nbBg, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
                         {nb.imageUrl
                           ? <img src={nb.imageUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', filter: nbOwned ? 'none' : 'grayscale(60%) brightness(0.5)' }} />

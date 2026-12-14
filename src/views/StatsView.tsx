@@ -144,7 +144,7 @@ export const StatsView: React.FC = () => {
           const dupes = parseInt(dupesStr?.trim() ?? '0') || 0;
           map[k] = { stickerEditionId: ed.id, stickerNumber: code.trim(), owned, duplicates: dupes };
         });
-        importCollection(JSON.stringify(map));
+        if (!importCollection(JSON.stringify(map))) { setImportError('CSV invalide'); return; }
         setImportSuccess(true); setImportError(null);
         setTimeout(() => setImportSuccess(false), 3000);
       } catch { setImportError('CSV invalide'); }

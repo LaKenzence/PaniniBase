@@ -40,7 +40,7 @@ export const GlobalSearch: React.FC = () => {
         const teamMatch = s.player.nationality.toLowerCase().includes(q);
         const numMatch  = String(s.number).toLowerCase() === q;
         if (nameMatch || teamMatch || numMatch) {
-          hits.push({ editionId: ed.id, editionLabel: ed.label, stickerNumber: s.number, name: s.player.name, team: s.player.nationality, pos: s.player.position, flag: s.player.flag });
+          hits.push({ editionId: ed.id, editionLabel: ed.label, stickerNumber: s.number, name: s.player.name, team: s.player.nationality, pos: s.player.position ?? '', flag: s.player.flag });
         }
       }
     }
@@ -54,7 +54,7 @@ export const GlobalSearch: React.FC = () => {
 
   const handleSelect = (editionId: string, stickerNumber: string | number) => {
     goAlbum(editionId);
-    setTimeout(() => selectSticker(stickerNumber as number), 50);
+    setTimeout(() => selectSticker(stickerNumber), 50);
     setOpen(false);
     setQuery('');
   };

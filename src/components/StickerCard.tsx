@@ -2,6 +2,7 @@ import React from 'react';
 import type { Sticker } from '../types';
 import { useCollectionStore } from '../store/index';
 import { BG } from '../data/stickers';
+import { collectionKey } from '../lib/collection';
 
 interface Props {
   sticker: Sticker;
@@ -9,12 +10,12 @@ interface Props {
   onClick: () => void;
 }
 
-export const StickerCard: React.FC<Props> = ({ sticker, selected, onClick }) => {
-  const isOwned = useCollectionStore((s) => s.isOwned);
-  const getDuplicates = useCollectionStore((s) => s.getDuplicates);
+const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
+  // On s'abonne à l'entrée précise : la carte se re-rend quand ce sticker change, et seulement lui.
+  const entry = useCollectionStore((s) => s.collection[collectionKey(sticker.editionId, sticker.number)]);
 
-  const owned = isOwned(sticker.editionId, sticker.number);
-  const dupes = getDuplicates(sticker.editionId, sticker.number);
+  const owned = entry?.owned ?? false;
+  const dupes = entry?.duplicates ?? 0;
   const bg = BG[sticker.player?.colKey ?? ''] ?? 'linear-gradient(135deg,#0d1a3a,#1a2f6b)';
   const isBadge = sticker.category === 'badge';
   const hasImage = !!sticker.imageUrl;
@@ -160,3 +161,5 @@ export const StickerCard: React.FC<Props> = ({ sticker, selected, onClick }) => 
     </div>
   );
 };
+
+export const StickerCard = React.memo(StickerCardBase);

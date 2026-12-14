@@ -16,7 +16,7 @@ export const AlbumView: React.FC = () => {
     goHome, selectSticker,
     setAlbumFilter, setAlbumSearch, setAlbumTeamFilter,
   } = useUIStore();
-  const { isOwned, setOwned } = useCollectionStore();
+  const { isOwned, setOwned, setManyOwned } = useCollectionStore();
 
   const [viewMode, setViewMode]       = useState<ViewMode>('grid');
   const [posFilter, setPosFilter]     = useState<Position>('all');
@@ -83,25 +83,23 @@ export const AlbumView: React.FC = () => {
     if (selectMode) {
       toggleSelect(s.id);
     } else {
-      selectSticker(s.number === selectedStickerNumber ? null : s.number as number);
+      selectSticker(s.number === selectedStickerNumber ? null : s.number);
     }
   };
 
   const addAllSelected = () => {
-    let count = 0;
-    filtered.forEach((s) => {
-      if (selected.has(s.id) && !isOwned(editionId, s.number)) { setOwned(editionId, s.number, true); count++; }
-    });
+    const toAdd = filtered.filter((s) => selected.has(s.id) && !isOwned(editionId, s.number)).map((s) => s.number);
+    setManyOwned(editionId, toAdd, true);
+    const count = toAdd.length;
     setSelected(new Set());
     setSelectMode(false);
     notify(`✓ ${count} sticker${count > 1 ? 's' : ''} ajouté${count > 1 ? 's' : ''} !`);
   };
 
   const removeAllSelected = () => {
-    let count = 0;
-    filtered.forEach((s) => {
-      if (selected.has(s.id) && isOwned(editionId, s.number)) { setOwned(editionId, s.number, false); count++; }
-    });
+    const toRemove = filtered.filter((s) => selected.has(s.id) && isOwned(editionId, s.number)).map((s) => s.number);
+    setManyOwned(editionId, toRemove, false);
+    const count = toRemove.length;
     setSelected(new Set());
     setSelectMode(false);
     notify(`✕ ${count} sticker${count > 1 ? 's' : ''} retiré${count > 1 ? 's' : ''}`);

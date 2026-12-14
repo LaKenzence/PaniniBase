@@ -1,5 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useTradesStore, useCollectionStore, useAuthStore, useUIStore } from '../store/index';
+import type { TradeEntry } from '../store/index';
+import { getSticker } from '../lib/stickerIndex';
+import { collectionKey } from '../lib/collection';
 import { STICKERS_BY_EDITION, EDITIONS, BG } from '../data/stickers';
 import type { Sticker } from '../types';
 
@@ -37,31 +40,39 @@ const StickerChip: React.FC<{ sticker: Sticker; tag?: string; tagColor?: string;
 
 export const TradeView: React.FC = () => {
   const { user } = useAuthStore();
-  const { myTrade, shareToken, loading, loadMyTrade, saveTrade, fetchTradeByToken } = useTradesStore();
+  const { myTrade, shareToken, loading, loadMyTrade, saveTrade, fetchTradeByToken, pendingToken, setPendingToken } = useTradesStore();
   const { collection } = useCollectionStore();
   const { goHome } = useUIStore();
 
   const [tokenInput, setTokenInput]   = useState('');
-  const [fetchedTrade, setFetchedTrade] = useState<{ have: any[]; want: any[]; username?: string } | null>(null);
+  const [fetchedTrade, setFetchedTrade] = useState<{ have: TradeEntry[]; want: TradeEntry[]; username?: string } | null>(null);
   const [fetching, setFetching]       = useState(false);
   const [copied, setCopied]           = useState(false);
   const [saved, setSaved]             = useState(false);
+  const [saveError, setSaveError]     = useState(false);
+  const [notFound, setNotFound]       = useState(false);
   const [activeTab, setActiveTab]     = useState<'my' | 'find'>('my');
 
-  const dupStickers = Object.values(collection)
+  const dupStickers = useMemo(() => Object.values(collection)
     .filter((e) => e.owned && e.duplicates > 0)
     .flatMap((e) => {
-      const s = (STICKERS_BY_EDITION[e.stickerEditionId] ?? []).find((s) => String(s.number) === String(e.stickerNumber));
+      const s = getSticker(e.stickerEditionId, e.stickerNumber);
       return s ? [s] : [];
-    });
+    }), [collection]);
 
-  const missingStickers = EDITIONS.flatMap((ed) => {
-    const stickers = STICKERS_BY_EDITION[ed.id] ?? [];
-    return stickers.filter((s) => !collection[`${ed.id}-${s.number}`]?.owned);
-  }).slice(0, 50);
+  const missingStickers = useMemo(() => {
+    const out: Sticker[] = [];
+    for (const ed of EDITIONS) {
+      for (const s of STICKERS_BY_EDITION[ed.id] ?? []) {
+        if (!collection[collectionKey(ed.id, s.number)]?.owned) out.push(s);
+        if (out.length >= 50) return out;
+      }
+    }
+    return out;
+  }, [collection]);
 
-  const [haveList, setHaveList] = useState<Array<{ editionId: string; number: string | number }>>([]);
-  const [wantList, setWantList] = useState<Array<{ editionId: string; number: string | number }>>([]);
+  const [haveList, setHaveList] = useState<TradeEntry[]>([]);
+  const [wantList, setWantList] = useState<TradeEntry[]>([]);
 
   useEffect(() => {
     if (user) loadMyTrade();
@@ -71,31 +82,47 @@ export const TradeView: React.FC = () => {
     if (myTrade) { setHaveList(myTrade.have); setWantList(myTrade.want); }
   }, [myTrade]);
 
-  const getStickerFromEntry = (entry: { editionId: string; number: string | number }) => {
-    const stickers = STICKERS_BY_EDITION[entry.editionId] ?? [];
-    return stickers.find((s) => String(s.number) === String(entry.number)) ?? null;
-  };
+  const getStickerFromEntry = (entry: TradeEntry) => getSticker(entry.editionId, entry.number);
 
   const handleSave = async () => {
-    await saveTrade(haveList as any, wantList as any);
+    const ok = await saveTrade(haveList, wantList);
+    setSaveError(!ok);
+    if (!ok) return;
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
 
-  const handleCopyLink = () => {
-    const url = `${window.location.origin}?trade=${shareToken}`;
-    navigator.clipboard.writeText(url);
+  const handleCopyLink = async () => {
+    const url = `${window.location.origin}/?trade=${encodeURIComponent(shareToken ?? '')}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      window.prompt('Copie ce lien :', url);
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleFetch = async () => {
-    if (!tokenInput.trim()) return;
+  const fetchToken = async (token: string) => {
+    if (!token.trim()) return;
     setFetching(true);
-    const result = await fetchTradeByToken(tokenInput.trim());
+    setNotFound(false);
+    const result = await fetchTradeByToken(token.trim());
     setFetchedTrade(result);
+    setNotFound(!result);
     setFetching(false);
   };
+  const handleFetch = () => fetchToken(tokenInput);
+
+  // Code reçu via un lien partagé (?trade=CODE)
+  useEffect(() => {
+    if (!user || !pendingToken) return;
+    setActiveTab('find');
+    setTokenInput(pendingToken);
+    setPendingToken(null);
+    fetchToken(pendingToken);
+  }, [user, pendingToken]);
 
   // Not logged in
   if (!user) {
@@ -104,7 +131,9 @@ export const TradeView: React.FC = () => {
         <div style={{ width: '72px', height: '72px', borderRadius: '50%', background: 'rgba(201,162,39,0.1)', border: '2px solid rgba(201,162,39,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '32px', margin: '0 auto 20px' }}>🔄</div>
         <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#F0F4FF', marginBottom: '10px' }}>Mode Échange</h2>
         <p style={{ fontSize: '13px', color: '#4A5A7A', lineHeight: 1.7, marginBottom: '24px', maxWidth: '280px' }}>
-          Connecte-toi pour partager tes doublons et trouver les stickers qu'il te manque.
+          {pendingToken
+            ? 'Connecte-toi pour voir l\'annonce d\'échange qu\'on t\'a partagée.'
+            : 'Connecte-toi pour partager tes doublons et trouver les stickers qu\'il te manque.'}
         </p>
         <button onClick={goHome} style={{ padding: '10px 20px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: '#8A9BBF', fontSize: '13px', cursor: 'pointer' }}>
           ← Retour
@@ -205,6 +234,9 @@ export const TradeView: React.FC = () => {
               >
                 {loading ? '...' : saved ? '✓ Sauvegardé !' : '💾 Sauvegarder mon annonce'}
               </button>
+              {saveError && (
+                <p role="alert" style={{ fontSize: '12px', color: '#ff7675', textAlign: 'center', margin: 0 }}>Échec de la sauvegarde, réessaie dans un instant.</p>
+              )}
 
               {shareToken && (
                 <div style={{ padding: '14px 16px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
@@ -252,6 +284,10 @@ export const TradeView: React.FC = () => {
                 </button>
               </div>
             </div>
+
+            {notFound && !fetching && (
+              <p role="alert" style={{ fontSize: '12px', color: '#ff7675', textAlign: 'center', margin: 0 }}>Aucune annonce trouvée pour ce code.</p>
+            )}
 
             {fetchedTrade && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
