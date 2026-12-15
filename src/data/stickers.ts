@@ -22,7 +22,7 @@ export const EDITIONS: Edition[] = [
   { id: '82', year: 1982, label: 'Espagne 1982',             hostCountry: 'Espagne',            hostFlag: '🇪🇸', totalStickers: 427, bgGradient: BG.es,  colKey: 'es'  },
   { id: '86', year: 1986, label: 'Mexique 1986',             hostCountry: 'Mexique',            hostFlag: '🇲🇽', totalStickers: 427, bgGradient: BG.mx,  colKey: 'mx'  },
   { id: '90', year: 1990, label: 'Italie 1990',              hostCountry: 'Italie',             hostFlag: '🇮🇹', totalStickers: 448, bgGradient: BG.it,  colKey: 'it'  },
-  { id: '94', year: 1994, label: 'États-Unis 1994',          hostCountry: 'États-Unis',         hostFlag: '🇺🇸', totalStickers: 476, bgGradient: BG.us,  colKey: 'us'  },
+  { id: '94', year: 1994, label: 'États-Unis 1994',          hostCountry: 'États-Unis',         hostFlag: '🇺🇸', totalStickers: 444, bgGradient: BG.us,  colKey: 'us'  },
   { id: '98', year: 1998, label: 'France 1998',              hostCountry: 'France',             hostFlag: '🇫🇷', totalStickers: 561, bgGradient: BG.fr,  colKey: 'fr'  },
   { id: '02', year: 2002, label: 'Corée-Japon 2002',         hostCountry: 'Corée/Japon',        hostFlag: '🇯🇵', totalStickers: 576, bgGradient: BG.jp,  colKey: 'jp'  },
   { id: '06', year: 2006, label: 'Allemagne 2006',           hostCountry: 'Allemagne',          hostFlag: '🇩🇪', totalStickers: 597, bgGradient: BG.de,  colKey: 'de'  },
@@ -35,7 +35,8 @@ export const EDITIONS: Edition[] = [
 
 // ─── Stickers data ───────────────────────────────────────────────────────────
 // 1970–2022 (sauf 1994) : checklists officielles Panini, une par fichier dans ./checklists.
-// 1994 : saisie partielle à la main. 2026 : codes officiels saisis dans ./editions/e26.ts.
+// 1994 : saisie partielle à la main (444 stickers dans l'album international : 15 villes et stades,
+// 21 équipes × 19 et 3 équipes × 10 ; checklist officielle encore à trouver). 2026 : codes officiels saisis dans ./editions/e26.ts.
 
 const CHECKLISTS = import.meta.glob<string>('./checklists/*.ts', { eager: true, import: 'default' });
 
