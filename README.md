@@ -88,7 +88,7 @@ public/
 
 ## Fonctionnalités ✅
 
-- 15 albums (1970–2026), album 2026 complet 1034 stickers codes officiels
+- 15 albums (1970–2026) : 1970–2022 complets avec les checklists officielles Panini (sauf 1994), 2026 complet (1034 stickers, codes officiels)
 - Extra Stickers 2026 : 20 joueurs × 4 versions (Purple/Bronze/Silver/Gold)
 - Auth Supabase email (pseudo + email + mdp, confirmation mail)
 - Collection sync Supabase + localStorage fallback
@@ -110,7 +110,7 @@ public/
 
 ## Roadmap 🔲
 
-- [ ] Compléter albums 1970–2022 avec vrais codes Panini
+- [x] Compléter albums 1970–2022 avec vrais codes Panini (checklists officielles, sauf 1994)
 - [ ] Scraper images worldtradingcards.com → Supabase Storage
 - [ ] Page profil public `paninibase.com/u/username`
 - [ ] Comparaison de collections entre users
