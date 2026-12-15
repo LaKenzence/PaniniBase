@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
 import { useCollectionStore } from '../store/index';
+import { TrophyShelf } from '../components/TrophyShelf';
 import { useNav } from '../hooks/useNav';
 import type { CollectionMap } from '../types';
 import { useEditionStats, useGlobalStats } from '../hooks';
@@ -195,6 +196,8 @@ export const StatsView: React.FC = () => {
                 </div>
               ))}
             </div>
+
+            <TrophyShelf />
 
             <div style={{ background: '#0D1526', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '16px' }}>
               <h3 style={{ fontSize: '12px', fontWeight: 700, color: '#8A9BBF', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '14px' }}>Complétion par album</h3>
