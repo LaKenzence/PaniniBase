@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { supabase } from '../lib/supabase';
-import { collectionKey, parseCollectionJson, toRow } from '../lib/collection';
+import { collectionKey, parseCollectionExport, toRow } from '../lib/collection';
 import { COLLECTION_VERSION, migrateLegacyCollection, migrateLegacyKeys, migrateLegacyTradeEntries } from '../lib/legacyNumbers';
 import type { CollectionMap, CollectionEntry, AlbumFilter, StickerNumber } from '../types';
 import type { User } from '@supabase/supabase-js';
@@ -331,11 +331,13 @@ export const useCollectionStore = create<CollectionState>()(
       isOwned: (editionId, number) => get().collection[key(editionId, number)]?.owned ?? false,
       getDuplicates: (editionId, number) => get().collection[key(editionId, number)]?.duplicates ?? 0,
 
-      exportCollection: () => JSON.stringify(get().collection, null, 2),
+      exportCollection: () => JSON.stringify({ version: COLLECTION_VERSION, collection: get().collection }, null, 2),
 
       importCollection: (json) => {
-        const parsed = parseCollectionJson(json);
-        if (!parsed) return false;
+        const result = parseCollectionExport(json);
+        if (!result) return false;
+        // Export fait avant les checklists officielles : anciens numéros à convertir
+        const parsed = result.version < 1 ? migrateLegacyCollection(result.map).map : result.map;
         set({ collection: parsed });
         void replaceRemote(parsed);
         return true;

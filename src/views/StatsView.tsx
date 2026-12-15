@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
 import { useCollectionStore } from '../store/index';
+import { COLLECTION_VERSION } from '../lib/legacyNumbers';
 import { useNav } from '../hooks/useNav';
 import type { CollectionMap } from '../types';
 import { useEditionStats, useGlobalStats } from '../hooks';
@@ -147,7 +148,8 @@ export const StatsView: React.FC = () => {
           const dupes = parseInt(dupesStr?.trim() ?? '0') || 0;
           map[k] = { stickerEditionId: ed.id, stickerNumber: code.trim(), owned, duplicates: dupes };
         });
-        if (!importCollection(JSON.stringify(map))) { setImportError('CSV invalide'); return; }
+        // Le CSV porte les numéros affichés dans l'appli : rien à convertir
+        if (!importCollection(JSON.stringify({ version: COLLECTION_VERSION, collection: map }))) { setImportError('CSV invalide'); return; }
         setImportSuccess(true); setImportError(null);
         setTimeout(() => setImportSuccess(false), 3000);
       } catch { setImportError('CSV invalide'); }
