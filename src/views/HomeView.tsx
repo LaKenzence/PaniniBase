@@ -98,9 +98,9 @@ export const HomeView: React.FC = () => {
 
   const stats = [
     { val: EDITIONS.length, lbl: 'Albums', color: 'var(--gold)' },
-    { val: totalCatalogued.toLocaleString(), lbl: 'Stickers catalogués', color: 'var(--text-primary)' },
-    { val: totalOwned.toLocaleString(), lbl: 'Dans ta collection', color: 'var(--green)' },
-    { val: totalDupes.toLocaleString(), lbl: 'Doublons', color: '#F39C12' },
+    { val: totalCatalogued.toLocaleString('fr-FR'), lbl: 'Stickers catalogués', color: 'var(--text-primary)' },
+    { val: totalOwned.toLocaleString('fr-FR'), lbl: 'Dans ta collection', color: 'var(--green)' },
+    { val: totalDupes.toLocaleString('fr-FR'), lbl: 'Doublons', color: '#F39C12' },
   ];
 
   return (
