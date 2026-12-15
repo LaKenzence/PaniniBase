@@ -7,6 +7,7 @@ import { ScanMode } from '../components/ScanMode';
 import { useEditionStats, useTeamStats, useFilteredStickers } from '../hooks';
 import { StickerCard } from '../components/StickerCard';
 import { DetailPanel } from '../components/DetailPanel';
+import { openShortcutsHelp } from '../components/ShortcutsHelp';
 import type { AlbumFilter } from '../types';
 
 type Position = 'all' | 'Gardien' | 'Défenseur' | 'Milieu' | 'Attaquant';
@@ -243,9 +244,15 @@ export const AlbumView: React.FC = () => {
               <div style={{ fontSize: '8px', color: 'var(--text-tertiary)', marginTop: '2px', textTransform: 'uppercase', letterSpacing: '0.6px' }}>{lbl}</div>
             </div>
           ))}
-          <div className="hide-mobile" style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--text-tertiary)', alignSelf: 'flex-end', paddingBottom: '2px' }}>
-            Espace = ✓/✕ · S = sélection · Esc = fermer
-          </div>
+          <button
+            type="button"
+            className="hide-mobile"
+            onClick={openShortcutsHelp}
+            title="Voir tous les raccourcis clavier"
+            style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--text-tertiary)', alignSelf: 'flex-end', paddingBottom: '2px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
+          >
+            Espace = ✓/✕ · S = sélection · Esc = fermer · <span style={{ textDecoration: 'underline' }}>? = tous les raccourcis</span>
+          </button>
         </div>
 
         {/* Progress bar */}
