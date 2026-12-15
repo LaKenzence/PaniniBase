@@ -44,7 +44,7 @@ ainsi que `scripts/test-db.sh` : les migrations et les politiques RLS testées s
 ```
 src/
 ├── types/index.ts             # Edition, Sticker (imageUrl?), Player, CollectionMap
-├── data/stickers.ts           # 15 albums, 2026 complet (1034 stickers codes officiels)
+├── data/stickers.ts           # 15 albums, 2026 complet (980 stickers codes officiels)
 ├── store/index.ts             # useAuthStore, useCollectionStore, useTradesStore, useUIStore
 ├── hooks/index.ts             # useGlobalStats, useEditionStats, useTeamStats, useFilteredStickers
 ├── lib/supabase.ts            # Client Supabase (env VITE_SUPABASE_*)
@@ -88,7 +88,7 @@ public/
 
 ## Fonctionnalités ✅
 
-- 15 albums (1970–2026) : 1970–2022 complets avec les checklists officielles Panini (sauf 1994), 2026 complet (1034 stickers, codes officiels)
+- 15 albums (1970–2026) : 1970–2022 complets avec les checklists officielles Panini (sauf 1994), 2026 complet (980 stickers, codes officiels)
 - Extra Stickers 2026 : 20 joueurs × 4 versions (Purple/Bronze/Silver/Gold)
 - Auth Supabase email (pseudo + email + mdp, confirmation mail)
 - Collection sync Supabase + localStorage fallback
