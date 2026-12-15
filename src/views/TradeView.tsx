@@ -7,16 +7,18 @@ import { getSticker } from '../lib/stickerIndex';
 import { collectionKey } from '../lib/collection';
 import { STICKERS_BY_EDITION, EDITIONS, BG } from '../data/stickers';
 import type { Sticker } from '../types';
+import { useStickerImage } from '../lib/photos';
 
 const StickerChip: React.FC<{ sticker: Sticker; tag?: string; tagColor?: string; onRemove?: () => void }> = ({ sticker, tag, tagColor, onRemove }) => {
   const bg = BG[sticker.player?.colKey ?? ''] ?? 'linear-gradient(135deg,#0d1a3a,#1a2f6b)';
   const edition = EDITIONS.find((e) => e.id === sticker.editionId);
+  const image = useStickerImage(sticker);
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 12px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', position: 'relative' }}>
       {/* Mini card */}
       <div style={{ width: '32px', height: '42px', borderRadius: '6px', background: bg, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
-        {sticker.imageUrl
-          ? <img loading="lazy" src={sticker.imageUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        {image
+          ? <img loading="lazy" src={image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           : <span>{sticker.player?.flag}</span>
         }
       </div>

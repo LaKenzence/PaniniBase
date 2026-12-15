@@ -3,6 +3,7 @@ import type { Sticker } from '../types';
 import { useCollectionStore } from '../store/index';
 import { BG } from '../data/stickers';
 import { collectionKey } from '../lib/collection';
+import { useStickerImage } from '../lib/photos';
 
 interface Props {
   sticker: Sticker;
@@ -26,7 +27,8 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
   const dupes = entry?.duplicates ?? 0;
   const bg = BG[sticker.player?.colKey ?? ''] ?? 'linear-gradient(135deg,#0d1a3a,#1a2f6b)';
   const isBadge = sticker.category === 'badge';
-  const hasImage = !!sticker.imageUrl;
+  const image = useStickerImage(sticker);
+  const hasImage = !!image;
 
   let borderColor = 'rgba(255,255,255,0.07)';
   if (selected)       borderColor = 'var(--red)';
@@ -70,7 +72,7 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
         {hasImage ? (
           <>
             <img loading="lazy" decoding="async"
-              src={sticker.imageUrl}
+              src={image}
               alt={sticker.player?.name ?? ''}
               style={{
                 width: '100%', height: '100%', objectFit: 'cover',
