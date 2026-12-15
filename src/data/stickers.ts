@@ -30,7 +30,7 @@ export const EDITIONS: Edition[] = [
   { id: '14', year: 2014, label: 'Brésil 2014',              hostCountry: 'Brésil',             hostFlag: '🇧🇷', totalStickers: 640, bgGradient: BG.br,  colKey: 'br'  },
   { id: '18', year: 2018, label: 'Russie 2018',              hostCountry: 'Russie',             hostFlag: '🇷🇺', totalStickers: 682, bgGradient: BG.ru,  colKey: 'ru'  },
   { id: '22', year: 2022, label: 'Qatar 2022',               hostCountry: 'Qatar',              hostFlag: '🇶🇦', totalStickers: 670, bgGradient: BG.qa,  colKey: 'qa'  },
-  { id: '26', year: 2026, label: 'USA/Canada/Mexique 2026',  hostCountry: 'USA/Canada/Mexique', hostFlag: '🌎',  totalStickers: 1034, bgGradient: BG.us,  colKey: 'us'  },
+  { id: '26', year: 2026, label: 'USA/Canada/Mexique 2026',  hostCountry: 'USA/Canada/Mexique', hostFlag: '🌎',  totalStickers: 980,  bgGradient: BG.us,  colKey: 'us'  },
 ];
 
 // ─── Stickers data ───────────────────────────────────────────────────────────
