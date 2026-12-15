@@ -132,7 +132,7 @@ html, body, #root {
   .mobile-detail-sheet { display: flex !important; }
   .mobile-detail-content > div { width: 100% !important; border-left: none !important; max-height: none !important; }
   .hide-mobile { display: none !important; }
-  .album-grid-mobile { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)) !important; }
+
 }
 @media (min-width: 641px) {
   .mobile-detail-sheet { display: none !important; }
