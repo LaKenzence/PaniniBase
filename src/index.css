@@ -143,3 +143,7 @@ html, body, #root {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
+
+/* Statistiques de progression */
+.stats-line:hover, .stats-line:focus-visible { background: rgba(255,255,255,0.04) !important; }
+.stats-chip:hover, .stats-chip:focus-visible { border-color: var(--border-gold) !important; }
