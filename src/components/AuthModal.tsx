@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import { useAuthStore } from '../store/index';
 import { Overlay } from '../ui';
 import { translateAuthError } from '../lib/authErrors';
+import { isUsernameAvailable, USERNAME_RE } from '../lib/profile';
 
 interface Props { onClose: () => void; }
 
@@ -72,7 +73,9 @@ export const AuthModal: React.FC<Props> = ({ onClose }) => {
     }
     if (!email.trim() || !password.trim()) { setError('Email et mot de passe requis'); return; }
     if (mode === 'signup' && !username.trim()) { setError('Pseudo requis'); return; }
+    if (mode === 'signup' && !USERNAME_RE.test(username.trim())) { setError('Pseudo : 2 à 30 caractères (lettres, chiffres, _ . -)'); return; }
     if (mode === 'signup' && password.length < 6) { setError('Mot de passe : 6 caractères minimum'); return; }
+    if (mode === 'signup' && (await isUsernameAvailable(username.trim())) === false) { setError('Ce pseudo est déjà pris'); return; }
     setLoading(true);
     let err: string | null = null;
     if (mode === 'login') {

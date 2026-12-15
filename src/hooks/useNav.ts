@@ -9,6 +9,7 @@ export const paths = {
     `/album/${encodeURIComponent(editionId)}${sticker != null ? `?s=${encodeURIComponent(String(sticker))}` : ''}`,
   player: (playerKey: string) => `/joueur/${encodeURIComponent(playerKey)}`,
   collection: () => '/collection',
+  profile: (username: string) => `/u/${encodeURIComponent(username)}`,
   trade: (code?: string | null) => `/echanges${code ? `?code=${encodeURIComponent(code)}` : ''}`,
 };
 
@@ -38,6 +39,7 @@ export function useNav() {
   return {
     editionId: params.editionId ?? null,
     playerKey: params.playerKey ?? null,
+    username: params.username ?? null,
     selectedSticker: search.get('s'),
     goHome: () => navigate(paths.home()),
     goAlbum: (editionId: string, sticker?: StickerNumber | null) => navigate(paths.album(editionId, sticker)),

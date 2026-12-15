@@ -112,8 +112,8 @@ public/
 
 - [ ] Compléter albums 1970–2022 avec vrais codes Panini
 - [ ] Scraper images worldtradingcards.com → Supabase Storage
-- [ ] Page profil public `paninibase.com/u/username`
-- [ ] Comparaison de collections entre users
+- [x] Page profil public `/u/pseudo` (opt-in)
+- [x] Comparaison de collections entre users (sur la page profil)
 - [x] Mode scan rapide mobile (swipe + saisie par code)
 - [ ] Matching automatique échanges entre users
 - [x] PWA service worker (offline) + file d’attente de synchronisation
@@ -135,6 +135,8 @@ Migrations SQL dans `supabase/migrations/`, à exécuter dans l'éditeur SQL Sup
 `001_text_codes_trades_rpc.sql` : `sticker_number` en texte (codes 2026 type `FRA10`),
 RLS propriétaire sur `collection` et `trades`, lecture d'une annonce via la fonction
 `get_trade_by_token`, création automatique du profil à l'inscription.
+`003_public_profiles.sql` : profil public opt-in (`profiles.is_public`), lecture d'une collection publique via
+`get_public_collection`, vérification de pseudo libre (`username_available`).
 
 ---
 

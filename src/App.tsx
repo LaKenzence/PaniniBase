@@ -6,6 +6,7 @@ import { HomeView } from './views/HomeView';
 import { AuthModal } from './components/AuthModal';
 import { NotFound } from './components/NotFound';
 import { NewPasswordModal } from './components/NewPasswordModal';
+import { ProfileSettings } from './components/ProfileSettings';
 import { paths } from './hooks/useNav';
 import { useOnline } from './hooks/useOnline';
 import { Avatar, Button, Overlay } from './ui';
@@ -14,6 +15,7 @@ import { Avatar, Button, Overlay } from './ui';
 const AlbumView  = lazy(() => import('./views/AlbumView').then((m) => ({ default: m.AlbumView })));
 const PlayerView = lazy(() => import('./views/PlayerView').then((m) => ({ default: m.PlayerView })));
 const TradeView  = lazy(() => import('./views/TradeView').then((m) => ({ default: m.TradeView })));
+const PublicProfileView = lazy(() => import('./views/PublicProfileView').then((m) => ({ default: m.PublicProfileView })));
 const StatsView  = lazy(() => import('./views/StatsView').then((m) => ({ default: m.StatsView })));
 
 const Loading = () => (
@@ -163,6 +165,9 @@ export default function App() {
                         </div>
                       </div>
                     </div>
+                    <div style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                      <ProfileSettings onNavigate={() => setShowUserMenu(false)} />
+                    </div>
                     <div style={{ padding: '8px' }}>
                       <button
                         onClick={handleSignOut}
@@ -194,6 +199,7 @@ export default function App() {
             <Route path="/joueur/:playerKey" element={<PlayerView />} />
             <Route path="/collection" element={<StatsView />} />
             <Route path="/echanges" element={<TradeView />} />
+            <Route path="/u/:username" element={<PublicProfileView />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
@@ -236,6 +242,9 @@ export default function App() {
                 <p style={{ fontSize: '17px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>{username}</p>
                 <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', margin: '3px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.email}</p>
               </div>
+            </div>
+            <div style={{ margin: '0 20px 16px', borderRadius: '16px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+              <ProfileSettings onNavigate={() => setShowMobileSheet(false)} />
             </div>
             <div style={{ padding: '0 20px' }}>
               <Button variant="danger" block onClick={handleSignOut} style={{ padding: '16px', fontSize: '15px', borderRadius: '14px' }}>

@@ -10,4 +10,7 @@ psql "$PGURL/$DB" -q -v ON_ERROR_STOP=1 \
   -f supabase/migrations/000_schema.sql \
   -f supabase/migrations/001_text_codes_trades_rpc.sql \
   -f supabase/migrations/001_text_codes_trades_rpc.sql \
-  -f supabase/tests/rls_test.sql
+  -f supabase/migrations/003_public_profiles.sql \
+  -f supabase/migrations/003_public_profiles.sql \
+  -f supabase/tests/rls_test.sql \
+  -f supabase/tests/public_profiles_test.sql
