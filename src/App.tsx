@@ -13,6 +13,7 @@ import { Avatar, Button, Overlay } from './ui';
 const AlbumView  = lazy(() => import('./views/AlbumView').then((m) => ({ default: m.AlbumView })));
 const PlayerView = lazy(() => import('./views/PlayerView').then((m) => ({ default: m.PlayerView })));
 const TradeView  = lazy(() => import('./views/TradeView').then((m) => ({ default: m.TradeView })));
+const ShareView  = lazy(() => import('./views/ShareView').then((m) => ({ default: m.ShareView })));
 const StatsView  = lazy(() => import('./views/StatsView').then((m) => ({ default: m.StatsView })));
 
 const Loading = () => (
@@ -184,6 +185,7 @@ export default function App() {
             <Route path="/joueur/:playerKey" element={<PlayerView />} />
             <Route path="/collection" element={<StatsView />} />
             <Route path="/echanges" element={<TradeView />} />
+            <Route path="/partage/:editionId" element={<ShareView />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
