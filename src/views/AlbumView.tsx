@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
 import { useUIStore, useCollectionStore } from '../store/index';
 import { useNav } from '../hooks/useNav';
@@ -6,6 +6,8 @@ import { NotFound } from '../components/NotFound';
 import { ScanMode } from '../components/ScanMode';
 import { useEditionStats, useTeamStats, useFilteredStickers } from '../hooks';
 import { StickerCard } from '../components/StickerCard';
+import { VirtualGrid } from '../components/VirtualGrid';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { DetailPanel } from '../components/DetailPanel';
 import type { AlbumFilter } from '../types';
 
@@ -21,6 +23,8 @@ export const AlbumView: React.FC = () => {
   const { isOwned, setOwned, setManyOwned } = useCollectionStore();
 
   const [viewMode, setViewMode]       = useState<ViewMode>('grid');
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const isNarrow = useMediaQuery('(max-width: 640px)');
   const [posFilter, setPosFilter]     = useState<Position>('all');
   const [selected, setSelected]       = useState<Set<string>>(new Set());
   const [selectMode, setSelectMode]   = useState(false);
@@ -307,15 +311,20 @@ export const AlbumView: React.FC = () => {
 
       {/* ── Body ── */}
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
-        <div style={{ flex: 1, overflowY: 'auto', padding: '12px', background: 'var(--bg-base)' }}>
+        <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', padding: '12px', background: 'var(--bg-base)' }}>
           {filtered.length === 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-tertiary)' }}>
               <div style={{ fontSize: '48px', opacity: 0.15, marginBottom: '12px' }}>🔍</div>
               <p style={{ fontSize: '13px' }}>Aucun sticker trouvé</p>
             </div>
           ) : viewMode === 'grid' ? (
-            <div className="album-grid-mobile" style={{ display: 'grid', gap: '8px', gridTemplateColumns: 'repeat(auto-fill, minmax(88px, 1fr))' }}>
-              {filtered.map((s) => (
+            <VirtualGrid
+              items={filtered}
+              getKey={(s) => s.id}
+              scrollRef={scrollRef}
+              minColumnWidth={isNarrow ? 76 : 88}
+              estimateRowHeight={(w) => w * (4 / 3) + 44}
+              renderItem={(s) => (
                 <div
                   key={s.id}
                   style={{ position: 'relative' }}
@@ -340,11 +349,16 @@ export const AlbumView: React.FC = () => {
                     </div>
                   )}
                 </div>
-              ))}
-            </div>
+              )}
+            />
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              {filtered.map((s) => {
+            <VirtualGrid
+              items={filtered}
+              getKey={(s) => s.id}
+              scrollRef={scrollRef}
+              gap={4}
+              estimateRowHeight={() => 58}
+              renderItem={(s) => {
                 const ownedSticker = isOwned(editionId, s.number);
                 const isBadge = s.category === 'badge';
                 const isSelected = selectMode ? selected.has(s.id) : s.number === selectedStickerNumber;
@@ -368,7 +382,7 @@ export const AlbumView: React.FC = () => {
                         {isBadge ? `Écusson ${s.teamName}` : s.player?.name}
                       </p>
                       <p style={{ fontSize: '10.5px', color: 'var(--text-tertiary)', margin: '1px 0 0' }}>
-                        {isBadge ? 'Écusson' : `${s.player?.position}${s.player?.club ? ` · ${s.player.club}` : ''}`}
+                        {isBadge ? 'Écusson' : [s.player?.position ?? 'Spécial', s.player?.club].filter(Boolean).join(' · ')}
                       </p>
                     </div>
                     {s.isShiny && (
@@ -379,8 +393,8 @@ export const AlbumView: React.FC = () => {
                     </div>
                   </div>
                 );
-              })}
-            </div>
+              }}
+            />
           )}
         </div>
 
