@@ -153,6 +153,7 @@ for (const id of EDITION_IDS) {
 
   fs.writeFileSync(path.join(OUT, `${id}.ts`), [
     '// Généré par scripts/build-checklists.ts à partir de la checklist officielle Panini (PR 1).',
+    '// Postes et maillots : Joshua C. Fjelstul, The Fjelstul World Cup Database (https://github.com/jfjelstul/worldcup), licence CC-BY-NC-SA 4.0.',
     '// Une ligne par sticker, dans l\'ordre de l\'album :',
     '// numéro|code Panini|page|type (P joueur, B écusson, S spécial ; * = brillant)|nom|poste (G/D/M/A)|maillot|club|clé joueur',
     '// Corrections à la main bienvenues : garder 9 champs par ligne.',
