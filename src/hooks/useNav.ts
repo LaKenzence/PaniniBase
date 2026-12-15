@@ -9,6 +9,7 @@ export const paths = {
     `/album/${encodeURIComponent(editionId)}${sticker != null ? `?s=${encodeURIComponent(String(sticker))}` : ''}`,
   player: (playerKey: string) => `/joueur/${encodeURIComponent(playerKey)}`,
   collection: () => '/collection',
+  about: () => '/a-propos',
   trade: (code?: string | null) => `/echanges${code ? `?code=${encodeURIComponent(code)}` : ''}`,
 };
 

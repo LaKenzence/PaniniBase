@@ -29,6 +29,8 @@ interface AuthState {
   /** true quand l'utilisateur arrive via le lien de réinitialisation */
   recovery: boolean;
   updatePassword: (password: string) => Promise<string | null>;
+  /** Supprime définitivement le compte et toutes ses données (RPC delete_my_account, migration 004) */
+  deleteAccount: () => Promise<string | null>;
 }
 
 // Abonnement unique à onAuthStateChange (évite les doublons en StrictMode / HMR)
@@ -90,6 +92,14 @@ export const useAuthStore = create<AuthState>((set) => ({
     const { error } = await supabase.auth.updateUser({ password });
     if (!error) set({ recovery: false });
     return error?.message ?? null;
+  },
+
+  deleteAccount: async () => {
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error) return error.message;
+    // Le compte n'existe plus : la déconnexion côté serveur peut échouer, on nettoie quand même
+    await useAuthStore.getState().signOut().catch(() => undefined);
+    return null;
   },
 
   signOut: async () => {
