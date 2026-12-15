@@ -80,7 +80,7 @@ export const TradeView: React.FC = () => {
 
   useEffect(() => {
     if (user) loadMyTrade();
-  }, [user]);
+  }, [user, loadMyTrade]);
 
   useEffect(() => {
     if (myTrade) { setHaveList(myTrade.have); setWantList(myTrade.want); }
@@ -160,11 +160,11 @@ export const TradeView: React.FC = () => {
         </div>
         {/* Tabs */}
         <div style={{ display: 'flex', gap: '2px' }}>
-          {[
+          {([
             { key: 'my', label: '📋 Mon annonce' },
             { key: 'find', label: '🔍 Trouver un échange' },
-          ].map(({ key, label }) => (
-            <button key={key} onClick={() => setActiveTab(key as any)} style={{ padding: '8px 14px', fontSize: '12px', fontWeight: activeTab === key ? 700 : 400, color: activeTab === key ? 'var(--text-primary)' : 'var(--text-tertiary)', background: 'none', border: 'none', cursor: 'pointer', borderBottom: `2px solid ${activeTab === key ? 'var(--gold)' : 'transparent'}`, transition: 'all 0.15s' }}>
+          ] as const).map(({ key, label }) => (
+            <button key={key} onClick={() => setActiveTab(key)} style={{ padding: '8px 14px', fontSize: '12px', fontWeight: activeTab === key ? 700 : 400, color: activeTab === key ? 'var(--text-primary)' : 'var(--text-tertiary)', background: 'none', border: 'none', cursor: 'pointer', borderBottom: `2px solid ${activeTab === key ? 'var(--gold)' : 'transparent'}`, transition: 'all 0.15s' }}>
               {label}
             </button>
           ))}
