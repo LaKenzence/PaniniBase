@@ -108,3 +108,19 @@ describe('file d’attente de sync', () => {
     expect(migrateLegacyKeys({ '18-10': true, '18-999': true, '26-FRA10': true })).toEqual({ '18-209': true, '26-FRA10': true });
   });
 });
+
+describe('équipes', () => {
+  it('chaque page d’équipe est connue (nom français, drapeau, couleurs)', async () => {
+    const { TEAM_BY_NAME } = await import('../data/teams');
+    const { BG } = await import('../data/stickers');
+    const PAGES = new Set(['Introduction', 'Stades', 'Histoire', 'Villes hôtes', 'Affiches', 'Musée FIFA', 'Légendes']);
+    for (const ed of EDITIONS) {
+      for (const s of STICKERS_BY_EDITION[ed.id]) {
+        const page = s.teamName ?? '';
+        if (PAGES.has(page)) continue;
+        expect(TEAM_BY_NAME[page], `${ed.id} : ${page}`).toBeDefined();
+        expect(BG[s.player?.colKey ?? ''], `${ed.id} : couleurs de ${page}`).toBeDefined();
+      }
+    }
+  });
+});

@@ -71,6 +71,7 @@ export const TEAMS: Record<string, TeamMeta> = {
   HTI: { name: 'Haïti',                flag: flag('HT'), colKey: 'ht' },
   JAM: { name: 'Jamaïque',             flag: flag('JM'), colKey: 'jm' },
   TTO: { name: 'Trinité-et-Tobago',    flag: flag('TT'), colKey: 'tt' },
+  CUW: { name: 'Curaçao',              flag: flag('CW'), colKey: 'cw' },
   // Afrique
   MAR: { name: 'Maroc',                flag: flag('MA'), colKey: 'ma' },
   DZA: { name: 'Algérie',              flag: flag('DZ'), colKey: 'dz' },
@@ -85,6 +86,8 @@ export const TEAMS: Record<string, TeamMeta> = {
   AGO: { name: 'Angola',               flag: flag('AO'), colKey: 'ao' },
   ZAF: { name: 'Afrique du Sud',       flag: flag('ZA'), colKey: 'za' },
   COD: { name: 'Zaïre',                flag: flag('CD'), colKey: 'cd' },
+  RDC: { name: 'RD Congo',             flag: flag('CD'), colKey: 'cd' }, // nom actuel (2026) ; Zaïre en 1974
+  CPV: { name: 'Cap-Vert',             flag: flag('CV'), colKey: 'cv' },
   // Asie & Océanie
   JPN: { name: 'Japon',                flag: flag('JP'), colKey: 'jp' },
   KOR: { name: 'Corée du Sud',         flag: flag('KR'), colKey: 'kr' },
@@ -95,6 +98,8 @@ export const TEAMS: Record<string, TeamMeta> = {
   KWT: { name: 'Koweït',               flag: flag('KW'), colKey: 'kw' },
   SAU: { name: 'Arabie Saoudite',      flag: flag('SA'), colKey: 'sa' },
   ARE: { name: 'Émirats arabes unis',  flag: flag('AE'), colKey: 'ae' },
+  JOR: { name: 'Jordanie',             flag: flag('JO'), colKey: 'jo' },
+  UZB: { name: 'Ouzbékistan',          flag: flag('UZ'), colKey: 'uz' },
   QAT: { name: 'Qatar',                flag: flag('QA'), colKey: 'qa' },
   AUS: { name: 'Australie',            flag: flag('AU'), colKey: 'au' },
   NZL: { name: 'Nouvelle-Zélande',     flag: flag('NZ'), colKey: 'nz' },
@@ -126,7 +131,9 @@ export const TEAM_GRADIENTS: Record<string, string> = {
   kp: g('#024FA2', '#ED1C27', '#024FA2'),  cn: g('#DE2910', '#FFDE00', '#DE2910'),
   iq: g('#CE1126', '#fff', '#000'),        kw: g('#007A3D', '#fff', '#CE1126'),
   sa: g('#006C35', '#fff', '#006C35'),     ae: g('#00732F', '#fff', '#000'),
-  nz: g('#00247D', '#fff', '#CC142B'),
+  nz: g('#00247D', '#fff', '#CC142B'),     cw: g('#002B7F', '#F9E814', '#002B7F'),
+  cv: g('#003893', '#fff', '#CF2027'),     jo: g('#000', '#fff', '#007A3D'),
+  uz: g('#0099B5', '#fff', '#1EB53A'),
 };
 
 /** Équipe par nom français (« Brésil »), tel qu'écrit sur les pages des checklists. */
