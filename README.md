@@ -114,9 +114,9 @@ public/
 - [ ] Scraper images worldtradingcards.com → Supabase Storage
 - [ ] Page profil public `paninibase.com/u/username`
 - [ ] Comparaison de collections entre users
-- [ ] Mode scan rapide mobile (cocher vite en ouvrant pochettes)
+- [x] Mode scan rapide mobile (swipe + saisie par code)
 - [ ] Matching automatique échanges entre users
-- [ ] PWA service worker (offline)
+- [x] PWA service worker (offline) + file d’attente de synchronisation
 - [ ] Positions joueurs 2026 (tous à 'Milieu' par défaut faute de données)
 
 ---

@@ -3,6 +3,7 @@ import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
 import { useUIStore, useCollectionStore } from '../store/index';
 import { useNav } from '../hooks/useNav';
 import { NotFound } from '../components/NotFound';
+import { ScanMode } from '../components/ScanMode';
 import { useEditionStats, useTeamStats, useFilteredStickers } from '../hooks';
 import { StickerCard } from '../components/StickerCard';
 import { DetailPanel } from '../components/DetailPanel';
@@ -24,6 +25,7 @@ export const AlbumView: React.FC = () => {
   const [selected, setSelected]       = useState<Set<string>>(new Set());
   const [selectMode, setSelectMode]   = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
+  const [scanOpen, setScanOpen]       = useState(false);
 
   const editionId = routeEditionId ?? '';
   const edition   = EDITIONS.find((e) => e.id === editionId);
@@ -75,7 +77,7 @@ export const AlbumView: React.FC = () => {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [selectedStickerNumber, selectMode, editionId, isOwned, setOwned, selectSticker]);
+  }, [selectedStickerNumber, selectMode, editionId, isOwned, setOwned, selectSticker, scanOpen]);
 
   // ── Sélection multiple ───────────────────────────────────────────────────────
   const toggleSelect = useCallback((id: string) => {
@@ -163,6 +165,15 @@ export const AlbumView: React.FC = () => {
           <span style={{ fontSize: '18px' }}>{edition.hostFlag}</span>
           <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)' }}>{edition.label}</span>
           <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {/* Scan rapide */}
+            <button
+              onClick={() => setScanOpen(true)}
+              aria-label="Ouvrir le scan rapide"
+              title="Cocher vite en ouvrant tes pochettes"
+              style={{ padding: '4px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: 700, background: 'rgba(201,162,39,0.08)', border: '1px solid rgba(201,162,39,0.3)', color: 'var(--gold)', cursor: 'pointer' }}
+            >
+              ⚡ Scan
+            </button>
             {/* Sélection multiple toggle */}
             <button
               onClick={() => { setSelectMode((v) => !v); setSelected(new Set()); }}
@@ -410,6 +421,7 @@ export const AlbumView: React.FC = () => {
           </div>
         </div>
       )}
+      {scanOpen && <ScanMode editionId={editionId} onClose={() => setScanOpen(false)} />}
     </div>
   );
 };

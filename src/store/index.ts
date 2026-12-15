@@ -94,7 +94,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     await supabase.auth.signOut();
     // La collection locale appartient au compte déconnecté : on la vide
     // pour qu'elle ne soit pas fusionnée dans le compte suivant.
-    useCollectionStore.setState({ collection: {}, syncError: null });
+    useCollectionStore.setState({ collection: {}, syncError: null, pendingSync: {} });
     useTradesStore.setState({ myTrade: null, shareToken: null });
     set({ user: null, loading: false });
   },
@@ -105,6 +105,10 @@ interface CollectionState {
   collection: CollectionMap;
   syncing: boolean;
   syncError: string | null;
+  /** Clés modifiées localement mais pas encore envoyées à Supabase */
+  pendingSync: Record<string, true>;
+  /** Renvoie les modifications en attente (au retour du réseau, au login) */
+  flushPending: () => Promise<void>;
   loadFromSupabase: (userId: string) => Promise<void>;
   setOwned: (editionId: string, number: StickerNumber, owned: boolean) => void;
   setManyOwned: (editionId: string, numbers: StickerNumber[], owned: boolean) => void;
@@ -122,11 +126,37 @@ const currentUserId = () => useAuthStore.getState().user?.id ?? null;
 const upsertEntries = async (entries: CollectionEntry[]) => {
   const userId = currentUserId();
   if (!userId || entries.length === 0) return;
+  const keys = entries.map((e) => key(e.stickerEditionId, e.stickerNumber));
+  // Hors ligne : on met en file d'attente sans tenter la requête
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    markPending(keys);
+    return;
+  }
   const { error } = await supabase
     .from('collection')
     .upsert(entries.map((e) => toRow(userId, e)), { onConflict: 'user_id,edition_id,sticker_number' });
-  reportSyncError('Sauvegarde', error);
+  if (error) {
+    markPending(keys);
+    reportSyncError('Sauvegarde', error);
+  } else {
+    clearPending(keys);
+  }
 };
+
+// File d'attente des modifications non envoyées (persistée avec la collection)
+const markPending = (keys: string[]) =>
+  useCollectionStore.setState((s) => {
+    const pending = { ...s.pendingSync };
+    for (const k of keys) pending[k] = true;
+    return { pendingSync: pending };
+  });
+const clearPending = (keys: string[]) =>
+  useCollectionStore.setState((s) => {
+    if (keys.every((k) => !s.pendingSync[k])) return s;
+    const pending = { ...s.pendingSync };
+    for (const k of keys) delete pending[k];
+    return { pendingSync: pending };
+  });
 
 /** Remplace toute la collection distante par `map`. */
 const replaceRemote = async (map: CollectionMap) => {
@@ -143,9 +173,23 @@ export const useCollectionStore = create<CollectionState>()(
       collection: {},
       syncing: false,
       syncError: null,
+      pendingSync: {},
+
+      flushPending: async () => {
+        const { pendingSync, collection } = get();
+        const keys = Object.keys(pendingSync);
+        if (keys.length === 0 || !currentUserId()) return;
+        const entries = keys.map((k) => collection[k]).filter((e): e is CollectionEntry => !!e);
+        // Une clé sans entrée locale (collection effacée entre-temps) n'a plus rien à envoyer
+        clearPending(keys.filter((k) => !collection[k]));
+        await upsertEntries(entries);
+        if (Object.keys(get().pendingSync).length === 0) set({ syncError: null });
+      },
 
       loadFromSupabase: async (userId: string) => {
         set({ syncing: true });
+        // Envoie d'abord ce qui a été modifié hors ligne, pour ne pas l'écraser
+        await get().flushPending();
         const { data, error } = await supabase
           .from('collection')
           .select('edition_id, sticker_number, owned, duplicates')
@@ -226,7 +270,7 @@ export const useCollectionStore = create<CollectionState>()(
     }),
     {
       name: 'paninibase-collection-v2',
-      partialize: (s) => ({ collection: s.collection }),
+      partialize: (s) => ({ collection: s.collection, pendingSync: s.pendingSync }),
     }
   )
 );
@@ -314,3 +358,8 @@ export const useUIStore = create<UIState>((set) => ({
   setAlbumTeamFilter: (team) => set({ albumTeamFilter: team }),
   resetAlbumFilters: () => set({ albumFilter: 'all', albumSearch: '', albumTeamFilter: null }),
 }));
+
+// Retour du réseau : on renvoie la file d'attente
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => { void useCollectionStore.getState().flushPending(); });
+}

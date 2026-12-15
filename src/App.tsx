@@ -7,6 +7,7 @@ import { AuthModal } from './components/AuthModal';
 import { NotFound } from './components/NotFound';
 import { NewPasswordModal } from './components/NewPasswordModal';
 import { paths } from './hooks/useNav';
+import { useOnline } from './hooks/useOnline';
 import { Avatar, Button, Overlay } from './ui';
 
 // Vues secondaires chargées à la demande (recharts n'est chargé qu'avec la page Collection)
@@ -47,6 +48,15 @@ export default function App() {
   const dismissSyncError = useCollectionStore((s) => s.dismissSyncError);
 
   useEffect(() => { init(); }, [init]);
+
+  const online = useOnline();
+  const pendingCount = useCollectionStore((s) => Object.keys(s.pendingSync).length);
+  const [updateReady, setUpdateReady] = useState(false);
+  useEffect(() => {
+    const onUpdate = () => setUpdateReady(true);
+    window.addEventListener('sw-update-available', onUpdate);
+    return () => window.removeEventListener('sw-update-available', onUpdate);
+  }, []);
 
   // Ferme le menu desktop si clic extérieur
   useEffect(() => {
@@ -236,10 +246,24 @@ export default function App() {
         </Overlay>
       )}
 
+      {/* ── Hors ligne / nouvelle version ── */}
+      {(!online || (pendingCount > 0 && !syncError)) && (
+        <div role="status" style={{ position: 'fixed', left: '50%', top: '56px', transform: 'translateX(-50%)', zIndex: 150, padding: '6px 12px', borderRadius: '999px', background: 'var(--bg-elevated)', border: '1px solid var(--border-default)', color: 'var(--text-secondary)', fontSize: '11px', boxShadow: '0 4px 16px rgba(0,0,0,0.4)', whiteSpace: 'nowrap' }}>
+          {!online ? '📴 Hors ligne' : '🔄 Synchronisation…'}
+          {pendingCount > 0 && ` · ${pendingCount} modification${pendingCount > 1 ? 's' : ''} en attente`}
+        </div>
+      )}
+      {updateReady && (
+        <div role="status" style={{ position: 'fixed', left: '50%', bottom: '84px', transform: 'translateX(-50%)', zIndex: 150, display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px', borderRadius: '12px', background: 'var(--bg-elevated)', border: '1px solid var(--border-gold)', color: 'var(--text-primary)', fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
+          ✨ Nouvelle version disponible
+          <Button onClick={() => window.location.reload()} style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '8px' }}>Mettre à jour</Button>
+        </div>
+      )}
+
       {/* ── Erreur de synchronisation ── */}
-      {syncError && (
+      {online && syncError && (
         <div role="alert" style={{ position: 'fixed', left: '50%', bottom: '84px', transform: 'translateX(-50%)', zIndex: 150, display: 'flex', alignItems: 'center', gap: '10px', maxWidth: 'calc(100vw - 32px)', padding: '10px 14px', borderRadius: '12px', background: '#2a1215', border: '1px solid rgba(231,76,60,0.4)', color: '#ff7675', fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
-          <span>⚠️ Synchronisation impossible ({syncError}). Tes changements restent enregistrés sur cet appareil.</span>
+          <span>⚠️ Synchronisation impossible ({syncError}). Tes changements restent sur cet appareil et seront renvoyés automatiquement.</span>
           <button onClick={dismissSyncError} aria-label="Fermer" style={{ background: 'none', border: 'none', color: '#ff7675', fontSize: '16px', cursor: 'pointer' }}>×</button>
         </div>
       )}
