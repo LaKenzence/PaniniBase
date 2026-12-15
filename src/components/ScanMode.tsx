@@ -3,6 +3,7 @@ import { STICKERS_BY_EDITION, BG } from '../data/stickers';
 import { useCollectionStore } from '../store/index';
 import { haptic } from '../lib/haptic';
 import type { Sticker } from '../types';
+import { useStickerImage } from '../lib/photos';
 
 // Repris de la PR 1 (sans lucide/i18n), plus une saisie par code pour aller vite en ouvrant les pochettes.
 const C = {
@@ -67,6 +68,7 @@ export const ScanMode: React.FC<Props> = ({ editionId, onClose }) => {
 
   const sticker: Sticker | undefined = missing[index];
   const bg = sticker ? (BG[sticker.player?.colKey ?? ''] ?? 'linear-gradient(135deg,#0d1a3a,#1a2f6b)') : '';
+  const image = useStickerImage(sticker);
   const progress = missing.length > 0 ? Math.round((index / missing.length) * 100) : 100;
 
   // ── Naviguer au suivant ──────────────────────────────────────────────────
@@ -229,7 +231,7 @@ export const ScanMode: React.FC<Props> = ({ editionId, onClose }) => {
             width: '220px',
             aspectRatio: '3/4',
             borderRadius: '20px',
-            background: sticker.imageUrl ? '#000' : bg,
+            background: image ? '#000' : bg,
             boxShadow: '0 20px 60px rgba(0,0,0,0.6)',
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
             position: 'relative', overflow: 'hidden',
@@ -237,8 +239,8 @@ export const ScanMode: React.FC<Props> = ({ editionId, onClose }) => {
             transition: animDir ? 'transform 0.22s ease-in' : 'none',
           }}
         >
-          {sticker.imageUrl ? (
-            <img src={sticker.imageUrl} alt={sticker.player?.name ?? ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          {image ? (
+            <img src={image} alt={sticker.player?.name ?? ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           ) : (
             <>
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 55%)' }} />

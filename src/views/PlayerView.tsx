@@ -2,6 +2,19 @@ import React from 'react';
 import { PLAYERS, STICKERS_BY_EDITION, EDITIONS, BG } from '../data/stickers';
 import { useCollectionStore } from '../store';
 import { useNav } from '../hooks/useNav';
+import { usePhoto } from '../lib/photos';
+import type { Sticker } from '../types';
+
+/** Photo du joueur (sa dernière Coupe du Monde), sinon son drapeau. */
+const PlayerAvatar: React.FC<{ sticker?: Sticker; flag: string }> = ({ sticker, flag }) => {
+  const photo = usePhoto(sticker);
+  const image = sticker?.imageUrl ?? photo?.url;
+  return (
+    <div className="w-16 h-16 rounded-full bg-[var(--color-background-secondary)] border border-[var(--color-border-secondary)] flex items-center justify-center text-3xl flex-shrink-0 overflow-hidden">
+      {image ? <img src={image} alt="" className="w-full h-full object-cover" /> : flag}
+    </div>
+  );
+};
 
 export const PlayerView: React.FC = () => {
   const { playerKey: selectedPlayerKey, goBack, goAlbum } = useNav();
@@ -29,9 +42,7 @@ export const PlayerView: React.FC = () => {
     <div className="flex-1 overflow-y-auto">
       {/* Hero */}
       <div className="bg-[var(--color-background-primary)] border-b border-[var(--color-border-tertiary)] px-5 py-4 flex items-center gap-4">
-        <div className="w-16 h-16 rounded-full bg-[var(--color-background-secondary)] border border-[var(--color-border-secondary)] flex items-center justify-center text-3xl flex-shrink-0">
-          {player.flag}
-        </div>
+        <PlayerAvatar sticker={appearances[appearances.length - 1]?.sticker} flag={player.flag} />
         <div>
           <h2 className="text-[18px] font-semibold text-[var(--color-text-primary)]">{player.name}</h2>
           <p className="text-[11.5px] text-[var(--color-text-secondary)] mt-0.5">{player.flag} {player.nationality} · {player.position}</p>
