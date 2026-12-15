@@ -124,3 +124,13 @@ describe('équipes', () => {
     }
   });
 });
+
+describe('export / import JSON', () => {
+  it('exporte avec la version et réimporte sans conversion ; convertit un ancien export', async () => {
+    const { parseCollectionExport } = await import('../lib/collection');
+    const entry = { stickerEditionId: '18', stickerNumber: 10, owned: true, duplicates: 0 };
+    expect(parseCollectionExport(JSON.stringify({ version: 1, collection: { '18-10': entry } }))).toEqual({ map: { '18-10': entry }, version: 1 });
+    expect(parseCollectionExport(JSON.stringify({ '18-10': entry }))).toEqual({ map: { '18-10': entry }, version: 0 });
+    expect(parseCollectionExport(JSON.stringify({ version: 1, collection: [] }))).toBeNull();
+  });
+});
