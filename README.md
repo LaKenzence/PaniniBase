@@ -34,7 +34,8 @@ npm install && npm run dev
 | `npm test`          | Tests Vitest                            |
 
 Pour pointer vers un autre projet Supabase, copier `.env.example` en `.env.local`.
-La CI GitHub (`.github/workflows/ci.yml`) lance typecheck, lint, tests et build sur chaque PR.
+La CI GitHub (`.github/workflows/ci.yml`) lance typecheck, lint, tests et build sur chaque PR,
+ainsi que `scripts/test-db.sh` : les migrations et les politiques RLS testées sur un Postgres 16 jetable.
 
 ---
 
@@ -129,7 +130,8 @@ Storage : bucket 'stickers' (public) — ex: mbappe.png
 Auth    : email activée
 ```
 
-Migrations SQL dans `supabase/migrations/`, à exécuter dans l'éditeur SQL Supabase.
+Migrations SQL dans `supabase/migrations/`, à exécuter dans l'éditeur SQL Supabase, dans l'ordre.
+`000_schema.sql` : schéma complet (tables, contraintes, RLS profils), sans effet sur une base existante.
 `001_text_codes_trades_rpc.sql` : `sticker_number` en texte (codes 2026 type `FRA10`),
 RLS propriétaire sur `collection` et `trades`, lecture d'une annonce via la fonction
 `get_trade_by_token`, création automatique du profil à l'inscription.
