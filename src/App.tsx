@@ -14,6 +14,7 @@ const AlbumView  = lazy(() => import('./views/AlbumView').then((m) => ({ default
 const PlayerView = lazy(() => import('./views/PlayerView').then((m) => ({ default: m.PlayerView })));
 const TradeView  = lazy(() => import('./views/TradeView').then((m) => ({ default: m.TradeView })));
 const StatsView  = lazy(() => import('./views/StatsView').then((m) => ({ default: m.StatsView })));
+const AlbumStatsView = lazy(() => import('./views/AlbumStatsView').then((m) => ({ default: m.AlbumStatsView })));
 
 const Loading = () => (
   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-tertiary)' }}>Chargement…</div>
@@ -183,6 +184,7 @@ export default function App() {
             <Route path="/album/:editionId" element={<AlbumView />} />
             <Route path="/joueur/:playerKey" element={<PlayerView />} />
             <Route path="/collection" element={<StatsView />} />
+            <Route path="/collection/:editionId" element={<AlbumStatsView />} />
             <Route path="/echanges" element={<TradeView />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
