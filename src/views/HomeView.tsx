@@ -1,10 +1,10 @@
 import React from 'react';
 import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
-import { useUIStore } from '../store';
+import { useNav } from '../hooks/useNav';
 import { useGlobalStats, useEditionStats } from '../hooks';
 
 const AlbumCard: React.FC<{ editionId: string }> = ({ editionId }) => {
-  const { goAlbum } = useUIStore();
+  const { goAlbum } = useNav();
   const edition = EDITIONS.find((e) => e.id === editionId)!;
   const { owned, pct, total } = useEditionStats(editionId);
   const catalogued = (STICKERS_BY_EDITION[editionId] ?? []).length;
@@ -98,9 +98,9 @@ export const HomeView: React.FC = () => {
 
   const stats = [
     { val: EDITIONS.length, lbl: 'Albums', color: 'var(--gold)' },
-    { val: totalCatalogued.toLocaleString(), lbl: 'Stickers catalogués', color: 'var(--text-primary)' },
-    { val: totalOwned.toLocaleString(), lbl: 'Dans ta collection', color: 'var(--green)' },
-    { val: totalDupes.toLocaleString(), lbl: 'Doublons', color: '#F39C12' },
+    { val: totalCatalogued.toLocaleString('fr-FR'), lbl: 'Stickers catalogués', color: 'var(--text-primary)' },
+    { val: totalOwned.toLocaleString('fr-FR'), lbl: 'Dans ta collection', color: 'var(--green)' },
+    { val: totalDupes.toLocaleString('fr-FR'), lbl: 'Doublons', color: '#F39C12' },
   ];
 
   return (

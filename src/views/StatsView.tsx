@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
-import { useCollectionStore, useUIStore } from '../store/index';
+import { useCollectionStore } from '../store/index';
+import { useNav } from '../hooks/useNav';
+import type { CollectionMap } from '../types';
 import { useEditionStats, useGlobalStats } from '../hooks';
 
 const GOLD = '#C9A227', GREEN = '#2ECC71', RED = '#E74C3C', BLUE = '#3498DB', ORANGE = '#E67E22', PURPLE = '#9B59B6';
@@ -21,8 +23,8 @@ const MiniDonut: React.FC<{ pct: number; color: string; size?: number }> = ({ pc
 
 const EditionRow: React.FC<{ editionId: string }> = ({ editionId }) => {
   const edition = EDITIONS.find((e) => e.id === editionId)!;
-  const { owned, pct, total, dupes } = useEditionStats(editionId);
-  const { goAlbum } = useUIStore();
+  const { owned, pct, dupes } = useEditionStats(editionId);
+  const { goAlbum } = useNav();
   const catalogued = (STICKERS_BY_EDITION[editionId] ?? []).length;
   const color = pct === 100 ? GOLD : pct > 75 ? GREEN : pct > 40 ? BLUE : pct > 10 ? ORANGE : RED;
   return (
@@ -46,12 +48,13 @@ const EditionRow: React.FC<{ editionId: string }> = ({ editionId }) => {
   );
 };
 
-const CustomTooltip: React.FC<any> = ({ active, payload, label }) => {
+interface TooltipEntry { name: string; value: number; color?: string }
+const CustomTooltip: React.FC<{ active?: boolean; payload?: TooltipEntry[]; label?: string }> = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
     <div style={{ background: '#131E35', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '10px 14px', fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
       <p style={{ color: '#8A9BBF', marginBottom: '4px', fontSize: '11px' }}>{label}</p>
-      {payload.map((p: any) => <p key={p.name} style={{ color: p.color, fontWeight: 700 }}>{p.name} : {p.value}</p>)}
+      {payload.map((p) => <p key={p.name} style={{ color: p.color, fontWeight: 700 }}>{p.name} : {p.value}</p>)}
     </div>
   );
 };
@@ -133,7 +136,7 @@ export const StatsView: React.FC = () => {
     reader.onload = (ev) => {
       try {
         const lines = (ev.target?.result as string).split('\n').slice(1);
-        const map: Record<string, any> = { ...JSON.parse(exportCollection()) };
+        const map: CollectionMap = { ...useCollectionStore.getState().collection };
         lines.forEach((line) => {
           const [albumLabel, code, , , ownedStr, dupesStr] = line.split(',');
           if (!code || !albumLabel) return;
@@ -144,7 +147,7 @@ export const StatsView: React.FC = () => {
           const dupes = parseInt(dupesStr?.trim() ?? '0') || 0;
           map[k] = { stickerEditionId: ed.id, stickerNumber: code.trim(), owned, duplicates: dupes };
         });
-        importCollection(JSON.stringify(map));
+        if (!importCollection(JSON.stringify(map))) { setImportError('CSV invalide'); return; }
         setImportSuccess(true); setImportError(null);
         setTimeout(() => setImportSuccess(false), 3000);
       } catch { setImportError('CSV invalide'); }

@@ -2,6 +2,7 @@ import React from 'react';
 import type { Sticker } from '../types';
 import { useCollectionStore } from '../store/index';
 import { BG } from '../data/stickers';
+import { collectionKey } from '../lib/collection';
 
 interface Props {
   sticker: Sticker;
@@ -9,20 +10,20 @@ interface Props {
   onClick: () => void;
 }
 
-export const StickerCard: React.FC<Props> = ({ sticker, selected, onClick }) => {
-  const isOwned = useCollectionStore((s) => s.isOwned);
-  const getDuplicates = useCollectionStore((s) => s.getDuplicates);
+const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
+  // On s'abonne à l'entrée précise : la carte se re-rend quand ce sticker change, et seulement lui.
+  const entry = useCollectionStore((s) => s.collection[collectionKey(sticker.editionId, sticker.number)]);
 
-  const owned = isOwned(sticker.editionId, sticker.number);
-  const dupes = getDuplicates(sticker.editionId, sticker.number);
+  const owned = entry?.owned ?? false;
+  const dupes = entry?.duplicates ?? 0;
   const bg = BG[sticker.player?.colKey ?? ''] ?? 'linear-gradient(135deg,#0d1a3a,#1a2f6b)';
   const isBadge = sticker.category === 'badge';
   const hasImage = !!sticker.imageUrl;
 
   let borderColor = 'rgba(255,255,255,0.07)';
-  if (selected)       borderColor = '#E74C3C';
-  else if (dupes > 0) borderColor = '#C9A227';
-  else if (owned)     borderColor = '#2ECC71';
+  if (selected)       borderColor = 'var(--red)';
+  else if (dupes > 0) borderColor = 'var(--gold)';
+  else if (owned)     borderColor = 'var(--green)';
 
   let shadow = 'none';
   if (selected)       shadow = '0 0 0 1.5px #E74C3C, 0 4px 16px rgba(231,76,60,0.3)';
@@ -32,11 +33,16 @@ export const StickerCard: React.FC<Props> = ({ sticker, selected, onClick }) => 
   return (
     <div
       onClick={onClick}
+      role="button"
+      tabIndex={0}
+      aria-pressed={!!selected}
+      aria-label={`${sticker.player?.name ?? sticker.teamName ?? 'Sticker'} ${sticker.number}${owned ? ', possédé' : ', manquant'}${dupes > 0 ? `, ${dupes} doublon${dupes > 1 ? 's' : ''}` : ''}`}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onClick(); } }}
       style={{
         borderRadius: '12px', overflow: 'hidden', cursor: 'pointer',
         border: `1px solid ${borderColor}`,
         boxShadow: shadow,
-        background: '#0D1526',
+        background: 'var(--bg-card)',
         transition: 'transform 0.15s, box-shadow 0.15s, border-color 0.15s',
         position: 'relative',
       }}
@@ -55,7 +61,7 @@ export const StickerCard: React.FC<Props> = ({ sticker, selected, onClick }) => 
         {/* Image réelle */}
         {hasImage ? (
           <>
-            <img
+            <img loading="lazy" decoding="async"
               src={sticker.imageUrl}
               alt={sticker.player?.name ?? ''}
               style={{
@@ -119,7 +125,7 @@ export const StickerCard: React.FC<Props> = ({ sticker, selected, onClick }) => 
           <span style={{
             position: 'absolute', top: '5px', right: '5px', zIndex: 10,
             width: '16px', height: '16px', borderRadius: '50%',
-            background: '#C9A227', fontSize: '8px', fontWeight: 800,
+            background: 'var(--gold)', fontSize: '8px', fontWeight: 800,
             color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center',
             boxShadow: '0 0 6px rgba(201,162,39,0.7)',
           }}>
@@ -129,7 +135,7 @@ export const StickerCard: React.FC<Props> = ({ sticker, selected, onClick }) => 
           <span style={{
             position: 'absolute', top: '5px', right: '5px', zIndex: 10,
             width: '16px', height: '16px', borderRadius: '50%',
-            background: '#2ECC71', fontSize: '9px',
+            background: 'var(--green)', fontSize: '9px',
             color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
             boxShadow: '0 0 6px rgba(46,204,113,0.6)',
           }}>
@@ -145,18 +151,20 @@ export const StickerCard: React.FC<Props> = ({ sticker, selected, onClick }) => 
 
       {/* ── Info row ── */}
       <div style={{ padding: '6px 8px 7px' }}>
-        <p style={{ fontSize: '9.5px', fontWeight: 600, color: owned ? '#F0F4FF' : '#4A5A7A', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '2px' }}>
+        <p style={{ fontSize: '9.5px', fontWeight: 600, color: owned ? 'var(--text-primary)' : 'var(--text-tertiary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '2px' }}>
           {isBadge ? (sticker.teamName ?? '') : sticker.player?.name}
         </p>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: '8px', color: '#4A5A7A' }}>
+          <span style={{ fontSize: '8px', color: 'var(--text-tertiary)' }}>
             {isBadge ? 'Écusson' : sticker.player?.position}
           </span>
           {sticker.isShiny && (
-            <span style={{ fontSize: '7px', fontWeight: 700, color: '#C9A227', letterSpacing: '0.5px' }}>SHINY</span>
+            <span style={{ fontSize: '7px', fontWeight: 700, color: 'var(--gold)', letterSpacing: '0.5px' }}>SHINY</span>
           )}
         </div>
       </div>
     </div>
   );
 };
+
+export const StickerCard = React.memo(StickerCardBase);
