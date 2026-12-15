@@ -10,6 +10,14 @@ interface Props {
   onClick: () => void;
 }
 
+/** Texte court sur la carte : nom de famille d'un joueur, sinon le type de sticker. */
+const cardLabel = (s: Sticker) => {
+  if (s.player?.playerKey) return s.player.name.split(' ').pop();
+  if (s.category === 'stadium') return 'Stade';
+  if (/team (shot|photo)/i.test(s.player?.name ?? '')) return 'Équipe';
+  return s.teamName ?? s.player?.name;
+};
+
 const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
   // On s'abonne à l'entrée précise : la carte se re-rend quand ce sticker change, et seulement lui.
   const entry = useCollectionStore((s) => s.collection[collectionKey(sticker.editionId, sticker.number)]);
@@ -97,7 +105,7 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
                   {sticker.player?.flag}
                 </div>
                 <span style={{ fontSize: '8px', color: 'rgba(255,255,255,0.92)', fontWeight: 600, maxWidth: '80px', textAlign: 'center', textShadow: '0 1px 3px rgba(0,0,0,0.5)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '0 4px' }}>
-                  {sticker.player?.name.split(' ').pop()}
+                  {cardLabel(sticker)}
                 </span>
               </div>
             )}

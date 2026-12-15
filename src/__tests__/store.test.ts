@@ -67,3 +67,15 @@ describe('collection store', () => {
     expect(useCollectionStore.getState().collection).toEqual({});
   });
 });
+
+describe('import d’un export fait avant les checklists officielles', () => {
+  it('convertit les anciens numéros, mais pas un export récent', () => {
+    const s = useCollectionStore.getState();
+    const old = { '18-10': { stickerEditionId: '18', stickerNumber: 10, owned: true, duplicates: 1 } };
+    expect(s.importCollection(JSON.stringify(old))).toBe(true);
+    expect(Object.keys(useCollectionStore.getState().collection)).toEqual(['18-209']);
+    expect(s.importCollection(JSON.stringify({ version: 1, collection: old }))).toBe(true);
+    expect(Object.keys(useCollectionStore.getState().collection)).toEqual(['18-10']);
+    expect(JSON.parse(useCollectionStore.getState().exportCollection()).version).toBe(1);
+  });
+});

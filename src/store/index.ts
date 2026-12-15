@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { supabase } from '../lib/supabase';
-import { collectionKey, parseCollectionJson, toRow } from '../lib/collection';
+import { collectionKey, parseCollectionExport, toRow } from '../lib/collection';
+import { COLLECTION_VERSION, migrateLegacyCollection, migrateLegacyKeys, migrateLegacyTradeEntries } from '../lib/legacyNumbers';
 import type { CollectionMap, CollectionEntry, AlbumFilter, StickerNumber } from '../types';
 import type { User } from '@supabase/supabase-js';
 
@@ -65,7 +66,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { username } },
+      // Compte neuf : déjà aux numéros officiels, rien à convertir
+      options: { data: { username, collection_version: COLLECTION_VERSION } },
     });
     if (error) return error.message;
     if (data.session && data.user) {
@@ -158,6 +160,89 @@ const clearPending = (keys: string[]) =>
     return { pendingSync: pending };
   });
 
+type CollectionRow = { edition_id: string; sticker_number: string; owned: boolean; duplicates: number };
+
+const rowsToMap = (rows: CollectionRow[]): CollectionMap => {
+  const map: CollectionMap = {};
+  for (const row of rows) {
+    map[key(row.edition_id, row.sticker_number)] = {
+      stickerEditionId: row.edition_id,
+      stickerNumber: row.sticker_number,
+      owned: row.owned,
+      duplicates: row.duplicates,
+    };
+  }
+  return map;
+};
+
+const remoteVersion = () => {
+  const v = useAuthStore.getState().user?.user_metadata?.collection_version;
+  return typeof v === 'number' ? v : 0;
+};
+
+/**
+ * Passage aux checklists officielles (1970–2022) : convertit une seule fois la collection
+ * et l'annonce d'échange enregistrées avec les anciens numéros, puis le note dans
+ * user_metadata.collection_version. Les nouvelles lignes sont écrites avant de
+ * supprimer les anciennes, pour ne rien perdre si la connexion coupe.
+ */
+export const migrateRemoteIfNeeded = async (userId: string): Promise<boolean> => {
+  if (remoteVersion() >= COLLECTION_VERSION) return true;
+  const { data, error } = await supabase
+    .from('collection')
+    .select('edition_id, sticker_number, owned, duplicates')
+    .eq('user_id', userId);
+  if (error || !data) {
+    reportSyncError('Conversion des numéros', error);
+    return false;
+  }
+  const old = rowsToMap(data);
+  const { map, changed } = migrateLegacyCollection(old);
+  if (changed) {
+    const { error: upErr } = await supabase
+      .from('collection')
+      .upsert(Object.values(map).map((e) => toRow(userId, e)), { onConflict: 'user_id,edition_id,sticker_number' });
+    if (upErr) {
+      reportSyncError('Conversion des numéros', upErr);
+      return false;
+    }
+    const staleByEdition: Record<string, string[]> = {};
+    for (const e of Object.values(old)) {
+      if (map[key(e.stickerEditionId, e.stickerNumber)]) continue;
+      (staleByEdition[e.stickerEditionId] ??= []).push(String(e.stickerNumber));
+    }
+    for (const [editionId, numbers] of Object.entries(staleByEdition)) {
+      const { error: delErr } = await supabase
+        .from('collection')
+        .delete()
+        .eq('user_id', userId)
+        .eq('edition_id', editionId)
+        .in('sticker_number', numbers);
+      if (delErr) {
+        reportSyncError('Conversion des numéros', delErr);
+        return false;
+      }
+    }
+  }
+  const { data: trade } = await supabase.from('trades').select('have_stickers, want_stickers').eq('user_id', userId).maybeSingle();
+  if (trade) {
+    const { error: tErr } = await supabase
+      .from('trades')
+      .update({
+        have_stickers: migrateLegacyTradeEntries(trade.have_stickers ?? []),
+        want_stickers: migrateLegacyTradeEntries(trade.want_stickers ?? []),
+      })
+      .eq('user_id', userId);
+    if (tErr) {
+      reportSyncError('Conversion des échanges', tErr);
+      return false;
+    }
+  }
+  const { error: metaErr } = await supabase.auth.updateUser({ data: { collection_version: COLLECTION_VERSION } });
+  if (metaErr) console.error('[sync] version', metaErr.message);
+  return true;
+};
+
 /** Remplace toute la collection distante par `map`. */
 const replaceRemote = async (map: CollectionMap) => {
   const userId = currentUserId();
@@ -188,7 +273,11 @@ export const useCollectionStore = create<CollectionState>()(
 
       loadFromSupabase: async (userId: string) => {
         set({ syncing: true });
-        // Envoie d'abord ce qui a été modifié hors ligne, pour ne pas l'écraser
+        // Convertit d'abord les anciens numéros, puis envoie ce qui a été modifié hors ligne
+        if (!(await migrateRemoteIfNeeded(userId))) {
+          set({ syncing: false });
+          return;
+        }
         await get().flushPending();
         const { data, error } = await supabase
           .from('collection')
@@ -206,16 +295,7 @@ export const useCollectionStore = create<CollectionState>()(
           set({ syncing: false });
           return;
         }
-        const map: CollectionMap = {};
-        for (const row of data) {
-          map[key(row.edition_id, row.sticker_number)] = {
-            stickerEditionId: row.edition_id,
-            stickerNumber: row.sticker_number,
-            owned: row.owned,
-            duplicates: row.duplicates,
-          };
-        }
-        set({ collection: map, syncing: false });
+        set({ collection: rowsToMap(data), syncing: false });
       },
 
       setOwned: (editionId, number, owned) => get().setManyOwned(editionId, [number], owned),
@@ -251,11 +331,13 @@ export const useCollectionStore = create<CollectionState>()(
       isOwned: (editionId, number) => get().collection[key(editionId, number)]?.owned ?? false,
       getDuplicates: (editionId, number) => get().collection[key(editionId, number)]?.duplicates ?? 0,
 
-      exportCollection: () => JSON.stringify(get().collection, null, 2),
+      exportCollection: () => JSON.stringify({ version: COLLECTION_VERSION, collection: get().collection }, null, 2),
 
       importCollection: (json) => {
-        const parsed = parseCollectionJson(json);
-        if (!parsed) return false;
+        const result = parseCollectionExport(json);
+        if (!result) return false;
+        // Export fait avant les checklists officielles : anciens numéros à convertir
+        const parsed = result.version < 1 ? migrateLegacyCollection(result.map).map : result.map;
         set({ collection: parsed });
         void replaceRemote(parsed);
         return true;
@@ -271,6 +353,14 @@ export const useCollectionStore = create<CollectionState>()(
     {
       name: 'paninibase-collection-v2',
       partialize: (s) => ({ collection: s.collection, pendingSync: s.pendingSync }),
+      // v0 → v1 : numéros officiels Panini pour 1970–2022 (voir lib/legacyNumbers)
+      version: COLLECTION_VERSION,
+      migrate: (persisted, version) => {
+        const state = (persisted ?? {}) as { collection?: CollectionMap; pendingSync?: Record<string, true> };
+        if (version < 1 && state.collection) state.collection = migrateLegacyCollection(state.collection).map;
+        if (version < 1 && state.pendingSync) state.pendingSync = migrateLegacyKeys(state.pendingSync);
+        return state as CollectionState;
+      },
     }
   )
 );
