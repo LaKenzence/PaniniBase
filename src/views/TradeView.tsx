@@ -7,6 +7,7 @@ import { getSticker } from '../lib/stickerIndex';
 import { collectionKey } from '../lib/collection';
 import { STICKERS_BY_EDITION, EDITIONS, BG } from '../data/stickers';
 import type { Sticker } from '../types';
+import { QrCode } from '../components/QrCode';
 
 const StickerChip: React.FC<{ sticker: Sticker; tag?: string; tagColor?: string; onRemove?: () => void }> = ({ sticker, tag, tagColor, onRemove }) => {
   const bg = BG[sticker.player?.colKey ?? ''] ?? 'linear-gradient(135deg,#0d1a3a,#1a2f6b)';
@@ -96,8 +97,19 @@ export const TradeView: React.FC = () => {
     setTimeout(() => setSaved(false), 2000);
   };
 
+  const shareUrl = `${window.location.origin}${paths.trade(shareToken)}`;
+  const [showQr, setShowQr] = useState(false);
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const handleShare = async () => {
+    try {
+      await navigator.share({ title: 'Mon annonce d’échange PaniniBase', text: 'Mes doubles et ce que je cherche :', url: shareUrl });
+    } catch {
+      // partage annulé par l'utilisateur : rien à faire
+    }
+  };
+
   const handleCopyLink = async () => {
-    const url = `${window.location.origin}${paths.trade(shareToken)}`;
+    const url = shareUrl;
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -256,6 +268,31 @@ export const TradeView: React.FC = () => {
                       {copied ? '✓ Copié' : '🔗 Copier lien'}
                     </button>
                   </div>
+                  <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
+                    <button
+                      onClick={() => setShowQr((v) => !v)}
+                      aria-expanded={showQr}
+                      style={{ flex: 1, padding: '8px 12px', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                    >
+                      {showQr ? 'Masquer le QR code' : '📱 Afficher le QR code'}
+                    </button>
+                    {canShare && (
+                      <button
+                        onClick={handleShare}
+                        style={{ flex: 1, padding: '8px 12px', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                      >
+                        📤 Partager
+                      </button>
+                    )}
+                  </div>
+                  {showQr && (
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', marginTop: '14px' }}>
+                      <QrCode value={shareUrl} size={180} label="QR code de mon annonce d'échange" />
+                      <p style={{ fontSize: '11px', color: 'var(--text-tertiary)', textAlign: 'center', margin: 0 }}>
+                        Fais scanner ce code à un ami : il verra tes doubles et ce que tu cherches.
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
