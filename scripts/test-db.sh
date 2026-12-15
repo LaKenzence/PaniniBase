@@ -9,5 +9,7 @@ psql "$PGURL/$DB" -q -v ON_ERROR_STOP=1 \
   -f supabase/tests/supabase_stub.sql \
   -f supabase/migrations/000_schema.sql \
   -f supabase/migrations/001_text_codes_trades_rpc.sql \
-  -f supabase/migrations/001_text_codes_trades_rpc.sql \
-  -f supabase/tests/rls_test.sql
+  -f supabase/migrations/002_trade_matching.sql \
+  -f supabase/migrations/002_trade_matching.sql \
+  -f supabase/tests/rls_test.sql \
+  -f supabase/tests/trade_matching_test.sql
