@@ -16,25 +16,25 @@ const StickerChip: React.FC<{ sticker: Sticker; tag?: string; tagColor?: string;
       {/* Mini card */}
       <div style={{ width: '32px', height: '42px', borderRadius: '6px', background: bg, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
         {sticker.imageUrl
-          ? <img src={sticker.imageUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          ? <img loading="lazy" src={sticker.imageUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           : <span>{sticker.player?.flag}</span>
         }
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ fontSize: '12px', fontWeight: 700, color: '#F0F4FF', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {sticker.player?.name ?? sticker.teamName}
         </p>
-        <p style={{ fontSize: '10px', color: '#4A5A7A', margin: '2px 0 0' }}>
+        <p style={{ fontSize: '10px', color: 'var(--text-tertiary)', margin: '2px 0 0' }}>
           {edition?.year} · #{sticker.number}
         </p>
       </div>
       {tag && (
-        <span style={{ fontSize: '9px', fontWeight: 700, color: tagColor ?? '#C9A227', background: `${tagColor ?? '#C9A227'}18`, padding: '2px 7px', borderRadius: '6px', flexShrink: 0, whiteSpace: 'nowrap' }}>
+        <span style={{ fontSize: '9px', fontWeight: 700, color: tagColor ?? 'var(--gold)', background: `${tagColor ?? '#C9A227'}18`, padding: '2px 7px', borderRadius: '6px', flexShrink: 0, whiteSpace: 'nowrap' }}>
           {tag}
         </span>
       )}
       {onRemove && (
-        <button onClick={onRemove} style={{ width: '20px', height: '20px', borderRadius: '50%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#4A5A7A', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>×</button>
+        <button onClick={onRemove} style={{ width: '20px', height: '20px', borderRadius: '50%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--text-tertiary)', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>×</button>
       )}
     </div>
   );
@@ -131,15 +131,15 @@ export const TradeView: React.FC = () => {
   // Not logged in
   if (!user) {
     return (
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '32px', textAlign: 'center', background: '#070C18' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '32px', textAlign: 'center', background: 'var(--bg-base)' }}>
         <div style={{ width: '72px', height: '72px', borderRadius: '50%', background: 'rgba(201,162,39,0.1)', border: '2px solid rgba(201,162,39,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '32px', margin: '0 auto 20px' }}>🔄</div>
-        <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#F0F4FF', marginBottom: '10px' }}>Mode Échange</h2>
-        <p style={{ fontSize: '13px', color: '#4A5A7A', lineHeight: 1.7, marginBottom: '24px', maxWidth: '280px' }}>
+        <h2 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '10px' }}>Mode Échange</h2>
+        <p style={{ fontSize: '13px', color: 'var(--text-tertiary)', lineHeight: 1.7, marginBottom: '24px', maxWidth: '280px' }}>
           {urlCode
             ? 'Connecte-toi pour voir l\'annonce d\'échange qu\'on t\'a partagée.'
             : 'Connecte-toi pour partager tes doublons et trouver les stickers qu\'il te manque.'}
         </p>
-        <button onClick={goHome} style={{ padding: '10px 20px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: '#8A9BBF', fontSize: '13px', cursor: 'pointer' }}>
+        <button onClick={goHome} style={{ padding: '10px 20px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: 'var(--text-secondary)', fontSize: '13px', cursor: 'pointer' }}>
           ← Retour
         </button>
       </div>
@@ -147,15 +147,15 @@ export const TradeView: React.FC = () => {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden', background: '#070C18' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden', background: 'var(--bg-base)' }}>
       {/* Header */}
-      <div style={{ flexShrink: 0, padding: '14px 20px 0', background: '#0D1526', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+      <div style={{ flexShrink: 0, padding: '14px 20px 0', background: 'var(--bg-card)', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-          <h1 style={{ fontSize: '16px', fontWeight: 800, color: '#F0F4FF' }}>🔄 Échanges</h1>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: '8px', fontSize: '11px', color: '#4A5A7A' }}>
-            <span style={{ color: '#2ECC71', fontWeight: 600 }}>{dupStickers.length} doublons</span>
+          <h1 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)' }}>🔄 Échanges</h1>
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: '8px', fontSize: '11px', color: 'var(--text-tertiary)' }}>
+            <span style={{ color: 'var(--green)', fontWeight: 600 }}>{dupStickers.length} doublons</span>
             <span>·</span>
-            <span style={{ color: '#E74C3C', fontWeight: 600 }}>{missingStickers.length} manquants</span>
+            <span style={{ color: 'var(--red)', fontWeight: 600 }}>{missingStickers.length} manquants</span>
           </div>
         </div>
         {/* Tabs */}
@@ -164,7 +164,7 @@ export const TradeView: React.FC = () => {
             { key: 'my', label: '📋 Mon annonce' },
             { key: 'find', label: '🔍 Trouver un échange' },
           ].map(({ key, label }) => (
-            <button key={key} onClick={() => setActiveTab(key as any)} style={{ padding: '8px 14px', fontSize: '12px', fontWeight: activeTab === key ? 700 : 400, color: activeTab === key ? '#F0F4FF' : '#4A5A7A', background: 'none', border: 'none', cursor: 'pointer', borderBottom: `2px solid ${activeTab === key ? '#C9A227' : 'transparent'}`, transition: 'all 0.15s' }}>
+            <button key={key} onClick={() => setActiveTab(key as any)} style={{ padding: '8px 14px', fontSize: '12px', fontWeight: activeTab === key ? 700 : 400, color: activeTab === key ? 'var(--text-primary)' : 'var(--text-tertiary)', background: 'none', border: 'none', cursor: 'pointer', borderBottom: `2px solid ${activeTab === key ? 'var(--gold)' : 'transparent'}`, transition: 'all 0.15s' }}>
               {label}
             </button>
           ))}
@@ -178,23 +178,23 @@ export const TradeView: React.FC = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
             {/* Have */}
-            <div style={{ background: '#0D1526', border: '1px solid rgba(46,204,113,0.15)', borderRadius: '16px', overflow: 'hidden' }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid rgba(46,204,113,0.15)', borderRadius: '16px', overflow: 'hidden' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#2ECC71' }} />
-                  <span style={{ fontSize: '12px', fontWeight: 700, color: '#2ECC71' }}>J'ai à échanger</span>
-                  <span style={{ fontSize: '11px', color: '#4A5A7A' }}>({haveList.length})</span>
+                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--green)' }} />
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--green)' }}>J'ai à échanger</span>
+                  <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>({haveList.length})</span>
                 </div>
                 <button
                   onClick={() => setHaveList(dupStickers.map((s) => ({ editionId: s.editionId, number: s.number })))}
-                  style={{ fontSize: '10px', color: '#4A5A7A', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer' }}
+                  style={{ fontSize: '10px', color: 'var(--text-tertiary)', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer' }}
                 >
                   ↺ Sync doublons
                 </button>
               </div>
               <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '200px', overflowY: 'auto' }}>
                 {haveList.length === 0 ? (
-                  <p style={{ fontSize: '12px', color: '#4A5A7A', fontStyle: 'italic', textAlign: 'center', padding: '12px 0' }}>Aucun sticker — clique sur "Sync doublons"</p>
+                  <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', fontStyle: 'italic', textAlign: 'center', padding: '12px 0' }}>Aucun sticker — clique sur "Sync doublons"</p>
                 ) : haveList.map((entry) => {
                   const s = getStickerFromEntry(entry);
                   if (!s) return null;
@@ -204,23 +204,23 @@ export const TradeView: React.FC = () => {
             </div>
 
             {/* Want */}
-            <div style={{ background: '#0D1526', border: '1px solid rgba(231,76,60,0.15)', borderRadius: '16px', overflow: 'hidden' }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid rgba(231,76,60,0.15)', borderRadius: '16px', overflow: 'hidden' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#E74C3C' }} />
-                  <span style={{ fontSize: '12px', fontWeight: 700, color: '#E74C3C' }}>Je recherche</span>
-                  <span style={{ fontSize: '11px', color: '#4A5A7A' }}>({wantList.length})</span>
+                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--red)' }} />
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--red)' }}>Je recherche</span>
+                  <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>({wantList.length})</span>
                 </div>
                 <button
                   onClick={() => setWantList(missingStickers.slice(0, 20).map((s) => ({ editionId: s.editionId, number: s.number })))}
-                  style={{ fontSize: '10px', color: '#4A5A7A', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer' }}
+                  style={{ fontSize: '10px', color: 'var(--text-tertiary)', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer' }}
                 >
                   ↺ Sync manquants
                 </button>
               </div>
               <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '200px', overflowY: 'auto' }}>
                 {wantList.length === 0 ? (
-                  <p style={{ fontSize: '12px', color: '#4A5A7A', fontStyle: 'italic', textAlign: 'center', padding: '12px 0' }}>Aucun sticker recherché</p>
+                  <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', fontStyle: 'italic', textAlign: 'center', padding: '12px 0' }}>Aucun sticker recherché</p>
                 ) : wantList.map((entry) => {
                   const s = getStickerFromEntry(entry);
                   if (!s) return null;
@@ -234,7 +234,7 @@ export const TradeView: React.FC = () => {
               <button
                 onClick={handleSave}
                 disabled={loading}
-                style={{ padding: '13px', borderRadius: '12px', background: saved ? 'rgba(46,204,113,0.15)' : '#C9A227', color: saved ? '#2ECC71' : '#000', fontWeight: 800, fontSize: '14px', border: saved ? '1px solid #2ECC71' : 'none', cursor: 'pointer', transition: 'all 0.2s' }}
+                style={{ padding: '13px', borderRadius: '12px', background: saved ? 'rgba(46,204,113,0.15)' : 'var(--gold)', color: saved ? 'var(--green)' : '#000', fontWeight: 800, fontSize: '14px', border: saved ? '1px solid #2ECC71' : 'none', cursor: 'pointer', transition: 'all 0.2s' }}
               >
                 {loading ? '...' : saved ? '✓ Sauvegardé !' : '💾 Sauvegarder mon annonce'}
               </button>
@@ -244,14 +244,14 @@ export const TradeView: React.FC = () => {
 
               {shareToken && (
                 <div style={{ padding: '14px 16px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                  <p style={{ fontSize: '11px', color: '#4A5A7A', marginBottom: '8px' }}>Ton code d'échange :</p>
+                  <p style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginBottom: '8px' }}>Ton code d'échange :</p>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <code style={{ flex: 1, padding: '8px 12px', borderRadius: '8px', background: 'rgba(201,162,39,0.08)', border: '1px solid rgba(201,162,39,0.2)', color: '#C9A227', fontSize: '14px', fontWeight: 700, letterSpacing: '2px' }}>
+                    <code style={{ flex: 1, padding: '8px 12px', borderRadius: '8px', background: 'rgba(201,162,39,0.08)', border: '1px solid rgba(201,162,39,0.2)', color: 'var(--gold)', fontSize: '14px', fontWeight: 700, letterSpacing: '2px' }}>
                       {shareToken}
                     </code>
                     <button
                       onClick={handleCopyLink}
-                      style={{ padding: '8px 12px', borderRadius: '8px', background: copied ? 'rgba(46,204,113,0.15)' : 'rgba(255,255,255,0.06)', border: `1px solid ${copied ? '#2ECC71' : 'rgba(255,255,255,0.1)'}`, color: copied ? '#2ECC71' : '#8A9BBF', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all 0.15s' }}
+                      style={{ padding: '8px 12px', borderRadius: '8px', background: copied ? 'rgba(46,204,113,0.15)' : 'rgba(255,255,255,0.06)', border: `1px solid ${copied ? 'var(--green)' : 'rgba(255,255,255,0.1)'}`, color: copied ? 'var(--green)' : 'var(--text-secondary)', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all 0.15s' }}
                     >
                       {copied ? '✓ Copié' : '🔗 Copier lien'}
                     </button>
@@ -265,8 +265,8 @@ export const TradeView: React.FC = () => {
         {/* ── TROUVER ── */}
         {activeTab === 'find' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div style={{ background: '#0D1526', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '16px' }}>
-              <p style={{ fontSize: '12px', color: '#4A5A7A', lineHeight: 1.6, marginBottom: '12px' }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '16px' }}>
+              <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', lineHeight: 1.6, marginBottom: '12px' }}>
                 Entre le code d'échange d'un collectionneur pour voir ses doublons et ce qu'il recherche.
               </p>
               <div style={{ display: 'flex', gap: '8px' }}>
@@ -275,14 +275,14 @@ export const TradeView: React.FC = () => {
                   onChange={(e) => setTokenInput(e.target.value)}
                   placeholder="Code (ex: a3f9bc)"
                   onKeyDown={(e) => e.key === 'Enter' && handleFetch()}
-                  style={{ flex: 1, padding: '11px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)', color: '#F0F4FF', fontSize: '13px', outline: 'none' }}
-                  onFocus={(e) => (e.currentTarget.style.borderColor = '#C9A227')}
+                  style={{ flex: 1, padding: '11px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)', color: 'var(--text-primary)', fontSize: '13px', outline: 'none' }}
+                  onFocus={(e) => (e.currentTarget.style.borderColor = 'var(--gold)')}
                   onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)')}
                 />
                 <button
                   onClick={handleFetch}
                   disabled={fetching}
-                  style={{ padding: '11px 16px', borderRadius: '10px', background: '#C9A227', color: '#000', fontWeight: 700, fontSize: '13px', border: 'none', cursor: 'pointer' }}
+                  style={{ padding: '11px 16px', borderRadius: '10px', background: 'var(--gold)', color: '#000', fontWeight: 700, fontSize: '13px', border: 'none', cursor: 'pointer' }}
                 >
                   {fetching ? '...' : 'Voir →'}
                 </button>
@@ -298,16 +298,16 @@ export const TradeView: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', borderRadius: '12px', background: 'rgba(201,162,39,0.08)', border: '1px solid rgba(201,162,39,0.2)' }}>
                   <span style={{ fontSize: '20px' }}>👤</span>
                   <div>
-                    <p style={{ fontSize: '14px', fontWeight: 700, color: '#F0F4FF', margin: 0 }}>{fetchedTrade.username ?? 'Anonyme'}</p>
-                    <p style={{ fontSize: '11px', color: '#4A5A7A', margin: '2px 0 0' }}>{fetchedTrade.have.length} doublons · {fetchedTrade.want.length} recherchés</p>
+                    <p style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>{fetchedTrade.username ?? 'Anonyme'}</p>
+                    <p style={{ fontSize: '11px', color: 'var(--text-tertiary)', margin: '2px 0 0' }}>{fetchedTrade.have.length} doublons · {fetchedTrade.want.length} recherchés</p>
                   </div>
                 </div>
 
                 {/* Ce qu'il propose */}
-                <div style={{ background: '#0D1526', border: '1px solid rgba(46,204,113,0.15)', borderRadius: '16px', overflow: 'hidden' }}>
+                <div style={{ background: 'var(--bg-card)', border: '1px solid rgba(46,204,113,0.15)', borderRadius: '16px', overflow: 'hidden' }}>
                   <div style={{ padding: '10px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#2ECC71' }} />
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#2ECC71' }}>Il/Elle propose ({fetchedTrade.have.length})</span>
+                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--green)' }} />
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--green)' }}>Il/Elle propose ({fetchedTrade.have.length})</span>
                   </div>
                   <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '200px', overflowY: 'auto' }}>
                     {fetchedTrade.have.map((entry) => {
@@ -320,10 +320,10 @@ export const TradeView: React.FC = () => {
                 </div>
 
                 {/* Ce qu'il recherche */}
-                <div style={{ background: '#0D1526', border: '1px solid rgba(231,76,60,0.15)', borderRadius: '16px', overflow: 'hidden' }}>
+                <div style={{ background: 'var(--bg-card)', border: '1px solid rgba(231,76,60,0.15)', borderRadius: '16px', overflow: 'hidden' }}>
                   <div style={{ padding: '10px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#E74C3C' }} />
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#E74C3C' }}>Il/Elle recherche ({fetchedTrade.want.length})</span>
+                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--red)' }} />
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--red)' }}>Il/Elle recherche ({fetchedTrade.want.length})</span>
                   </div>
                   <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '200px', overflowY: 'auto' }}>
                     {fetchedTrade.want.map((entry) => {
@@ -338,7 +338,7 @@ export const TradeView: React.FC = () => {
             )}
 
             {fetchedTrade === null && tokenInput && !fetching && (
-              <div style={{ padding: '16px', borderRadius: '12px', background: 'rgba(231,76,60,0.08)', border: '1px solid rgba(231,76,60,0.2)', textAlign: 'center', fontSize: '13px', color: '#E74C3C' }}>
+              <div style={{ padding: '16px', borderRadius: '12px', background: 'rgba(231,76,60,0.08)', border: '1px solid rgba(231,76,60,0.2)', textAlign: 'center', fontSize: '13px', color: 'var(--red)' }}>
                 Code introuvable — vérifie le code et réessaie
               </div>
             )}

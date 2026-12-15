@@ -5,7 +5,9 @@ import { GlobalSearch } from './components/GlobalSearch';
 import { HomeView } from './views/HomeView';
 import { AuthModal } from './components/AuthModal';
 import { NotFound } from './components/NotFound';
+import { NewPasswordModal } from './components/NewPasswordModal';
 import { paths } from './hooks/useNav';
+import { Avatar, Button, Overlay } from './ui';
 
 // Vues secondaires chargées à la demande (recharts n'est chargé qu'avec la page Collection)
 const AlbumView  = lazy(() => import('./views/AlbumView').then((m) => ({ default: m.AlbumView })));
@@ -29,7 +31,7 @@ type NavTab = 'home' | 'collection' | 'trade';
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, loading, init, signOut } = useAuthStore();
+  const { user, loading, init, signOut, recovery } = useAuthStore();
   const username = user?.user_metadata?.username ?? user?.email?.split('@')[0] ?? 'Moi';
 
   const navActive: NavTab =
@@ -83,15 +85,15 @@ export default function App() {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', fontSize: '13px', fontFamily: 'var(--font-sans)', background: 'var(--bg-base)', color: 'var(--text-primary)' }}>
 
       {/* ── Topbar ── */}
-      <header style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: '12px', padding: '0 16px', height: '48px', background: '#0D1526', borderBottom: '1px solid rgba(255,255,255,0.07)', boxShadow: '0 1px 0 rgba(0,0,0,0.4)', zIndex: 20, position: 'relative' }}>
+      <header style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: '12px', padding: '0 16px', height: '48px', background: 'var(--bg-card)', borderBottom: '1px solid rgba(255,255,255,0.07)', boxShadow: '0 1px 0 rgba(0,0,0,0.4)', zIndex: 20, position: 'relative' }}>
 
         {/* Logo */}
         <button onClick={() => handleNav('home')} style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
           <span style={{ fontSize: '18px' }}>⚽</span>
-          <span style={{ fontSize: '15px', fontWeight: 800, letterSpacing: '-0.3px', color: '#F0F4FF' }}>
-            Panini<span style={{ color: '#C9A227' }}>Base</span>
+          <span style={{ fontSize: '15px', fontWeight: 800, letterSpacing: '-0.3px', color: 'var(--text-primary)' }}>
+            Panini<span style={{ color: 'var(--gold)' }}>Base</span>
           </span>
-          <span style={{ fontSize: '8px', fontWeight: 700, padding: '2px 5px', borderRadius: '4px', background: 'rgba(201,162,39,0.15)', border: '1px solid rgba(201,162,39,0.3)', color: '#C9A227', letterSpacing: '0.8px' }}>
+          <span style={{ fontSize: '8px', fontWeight: 700, padding: '2px 5px', borderRadius: '4px', background: 'rgba(201,162,39,0.15)', border: '1px solid rgba(201,162,39,0.3)', color: 'var(--gold)', letterSpacing: '0.8px' }}>
             BETA
           </span>
         </button>
@@ -107,11 +109,12 @@ export default function App() {
             <button
               key={key}
               onClick={() => handleNav(key)}
+              aria-current={isNavActive(key) ? 'page' : undefined}
               style={{
                 display: 'flex', alignItems: 'center', gap: '5px',
                 padding: '6px 12px', borderRadius: '8px', fontSize: '11.5px',
                 fontWeight: isNavActive(key) ? 600 : 400,
-                color: isNavActive(key) ? '#F0F4FF' : '#4A5A7A',
+                color: isNavActive(key) ? 'var(--text-primary)' : 'var(--text-tertiary)',
                 background: isNavActive(key) ? 'rgba(255,255,255,0.07)' : 'transparent',
                 border: `1px solid ${isNavActive(key) ? 'rgba(255,255,255,0.12)' : 'transparent'}`,
                 cursor: 'pointer', transition: 'all 0.12s',
@@ -129,26 +132,24 @@ export default function App() {
               <>
                 <button
                   onClick={() => setShowUserMenu(!showUserMenu)}
+                  aria-haspopup="menu"
+                  aria-expanded={showUserMenu}
                   style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', borderRadius: '10px', background: showUserMenu ? 'rgba(201,162,39,0.1)' : 'rgba(255,255,255,0.05)', border: `1px solid ${showUserMenu ? 'rgba(201,162,39,0.3)' : 'rgba(255,255,255,0.1)'}`, cursor: 'pointer', transition: 'all 0.15s' }}
                 >
-                  <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: 'rgba(201,162,39,0.2)', border: '1px solid rgba(201,162,39,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 700, color: '#C9A227' }}>
-                    {username.charAt(0).toUpperCase()}
-                  </div>
-                  <span style={{ fontSize: '12px', color: '#8A9BBF', maxWidth: '100px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{username}</span>
-                  <span style={{ fontSize: '9px', color: '#4A5A7A', display: 'inline-block', transform: showUserMenu ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }}>▼</span>
+                  <Avatar name={username} size={22} />
+                  <span style={{ fontSize: '12px', color: 'var(--text-secondary)', maxWidth: '100px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{username}</span>
+                  <span style={{ fontSize: '9px', color: 'var(--text-tertiary)', display: 'inline-block', transform: showUserMenu ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }}>▼</span>
                 </button>
 
                 {showUserMenu && (
-                  <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 8px)', zIndex: 100, width: '220px', background: '#0D1526', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', boxShadow: '0 16px 48px rgba(0,0,0,0.7)', overflow: 'hidden' }}>
+                  <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 8px)', zIndex: 100, width: '220px', background: 'var(--bg-card)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', boxShadow: '0 16px 48px rgba(0,0,0,0.7)', overflow: 'hidden' }}>
                     <div style={{ height: '2px', background: 'linear-gradient(90deg, transparent, #C9A227, transparent)' }} />
                     <div style={{ padding: '16px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(201,162,39,0.12)', border: '2px solid rgba(201,162,39,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', fontWeight: 700, color: '#C9A227', flexShrink: 0 }}>
-                          {username.charAt(0).toUpperCase()}
-                        </div>
+                        <Avatar name={username} size={36} />
                         <div style={{ minWidth: 0 }}>
-                          <p style={{ fontSize: '13px', fontWeight: 700, color: '#F0F4FF', margin: 0 }}>{username}</p>
-                          <p style={{ fontSize: '11px', color: '#4A5A7A', margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</p>
+                          <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>{username}</p>
+                          <p style={{ fontSize: '11px', color: 'var(--text-tertiary)', margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</p>
                         </div>
                       </div>
                     </div>
@@ -166,12 +167,9 @@ export default function App() {
                 )}
               </>
             ) : (
-              <button
-                onClick={() => setShowAuth(true)}
-                style={{ padding: '7px 14px', borderRadius: '10px', background: '#C9A227', color: '#000', fontWeight: 700, fontSize: '12px', border: 'none', cursor: 'pointer' }}
-              >
+              <Button onClick={() => setShowAuth(true)} style={{ padding: '7px 14px', borderRadius: '10px', fontSize: '12px' }}>
                 Connexion
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -192,12 +190,13 @@ export default function App() {
       </main>
 
       {/* ── Mobile bottom nav ── */}
-      <nav className="mobile-nav" style={{ flexShrink: 0, display: 'flex', background: '#0D1526', borderTop: '1px solid rgba(255,255,255,0.07)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav className="mobile-nav" style={{ flexShrink: 0, display: 'flex', background: 'var(--bg-card)', borderTop: '1px solid rgba(255,255,255,0.07)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
         {navItems.map(({ key, icon, label }) => (
           <button
             key={key}
             onClick={() => handleNav(key)}
-            style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: isNavActive(key) ? '#C9A227' : '#4A5A7A', transition: 'color 0.15s' }}
+            aria-current={isNavActive(key) ? 'page' : undefined}
+            style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: isNavActive(key) ? 'var(--gold)' : 'var(--text-tertiary)', transition: 'color 0.15s' }}
           >
             <span style={{ fontSize: '20px', lineHeight: 1 }}>{icon}</span>
             <span style={{ fontSize: '10px', fontWeight: isNavActive(key) ? 700 : 400 }}>{label}</span>
@@ -206,45 +205,35 @@ export default function App() {
         {/* Compte mobile */}
         <button
           onClick={() => user ? setShowMobileSheet(true) : setShowAuth(true)}
-          style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: user ? '#C9A227' : '#4A5A7A', transition: 'color 0.15s' }}
+          style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: user ? 'var(--gold)' : 'var(--text-tertiary)', transition: 'color 0.15s' }}
         >
-          <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: user ? 'rgba(201,162,39,0.15)' : 'rgba(255,255,255,0.05)', border: `1px solid ${user ? 'rgba(201,162,39,0.4)' : 'rgba(255,255,255,0.1)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 700, color: user ? '#C9A227' : '#4A5A7A' }}>
-            {user ? username.charAt(0).toUpperCase() : '?'}
-          </div>
+          <Avatar name={user ? username : null} size={24} active={!!user} />
           <span style={{ fontSize: '10px', fontWeight: user ? 700 : 400 }}>{user ? username : 'Compte'}</span>
         </button>
       </nav>
 
       {/* ── Mobile user sheet ── */}
       {showMobileSheet && (
-        <div
-          style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', background: 'rgba(4,8,20,0.85)', backdropFilter: 'blur(12px)' }}
-          onClick={(e) => e.target === e.currentTarget && setShowMobileSheet(false)}
-        >
-          <div style={{ background: '#0D1526', borderTop: '1px solid rgba(255,255,255,0.1)', borderRadius: '24px 24px 0 0', padding: '0 0 40px' }} onClick={(e) => e.stopPropagation()}>
+        <Overlay onClose={() => setShowMobileSheet(false)} label="Mon compte" placement="bottom" background="rgba(4,8,20,0.85)">
+          <div style={{ background: 'var(--bg-card)', borderTop: '1px solid rgba(255,255,255,0.1)', borderRadius: '24px 24px 0 0', padding: '0 0 40px' }}>
             <div style={{ height: '2px', background: 'linear-gradient(90deg, transparent, #C9A227, transparent)', borderRadius: '24px 24px 0 0', marginBottom: '16px' }} />
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
               <div style={{ width: '36px', height: '4px', borderRadius: '2px', background: 'rgba(255,255,255,0.15)' }} />
             </div>
             <div style={{ margin: '0 20px 20px', padding: '16px', borderRadius: '16px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: 'rgba(201,162,39,0.12)', border: '2px solid rgba(201,162,39,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', fontWeight: 800, color: '#C9A227', flexShrink: 0 }}>
-                {username.charAt(0).toUpperCase()}
-              </div>
+              <Avatar name={username} size={52} />
               <div style={{ minWidth: 0 }}>
-                <p style={{ fontSize: '17px', fontWeight: 800, color: '#F0F4FF', margin: 0 }}>{username}</p>
-                <p style={{ fontSize: '12px', color: '#4A5A7A', margin: '3px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.email}</p>
+                <p style={{ fontSize: '17px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>{username}</p>
+                <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', margin: '3px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.email}</p>
               </div>
             </div>
             <div style={{ padding: '0 20px' }}>
-              <button
-                onClick={handleSignOut}
-                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', width: '100%', padding: '16px', borderRadius: '14px', background: 'rgba(231,76,60,0.08)', border: '1px solid rgba(231,76,60,0.2)', color: '#ff7675', fontSize: '15px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxSizing: 'border-box' }}
-              >
+              <Button variant="danger" block onClick={handleSignOut} style={{ padding: '16px', fontSize: '15px', borderRadius: '14px' }}>
                 🚪 Se déconnecter
-              </button>
+              </Button>
             </div>
           </div>
-        </div>
+        </Overlay>
       )}
 
       {/* ── Erreur de synchronisation ── */}
@@ -257,6 +246,7 @@ export default function App() {
 
       {/* ── Auth modal ── */}
       {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+      {recovery && <NewPasswordModal />}
     </div>
   );
 }

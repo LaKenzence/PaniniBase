@@ -23,6 +23,11 @@ interface AuthState {
   signUpEmail: (email: string, password: string, username: string) => Promise<string | null>;
   signInGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** Envoie l'email de réinitialisation du mot de passe */
+  resetPassword: (email: string) => Promise<string | null>;
+  /** true quand l'utilisateur arrive via le lien de réinitialisation */
+  recovery: boolean;
+  updatePassword: (password: string) => Promise<string | null>;
 }
 
 // Abonnement unique à onAuthStateChange (évite les doublons en StrictMode / HMR)
@@ -31,12 +36,14 @@ let authSubscription: { unsubscribe: () => void } | null = null;
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   loading: true,
+  recovery: false,
 
   init: async () => {
     if (authSubscription) return;
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       const prevId = useAuthStore.getState().user?.id;
       set({ user: session?.user ?? null, loading: false });
+      if (event === 'PASSWORD_RECOVERY') set({ recovery: true });
       // Ne recharge la collection qu'au changement d'utilisateur (pas sur TOKEN_REFRESHED)
       if (session?.user && session.user.id !== prevId && event !== 'TOKEN_REFRESHED') {
         useCollectionStore.getState().loadFromSupabase(session.user.id);
@@ -70,6 +77,17 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   signInGoogle: async () => {
     await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+  },
+
+  resetPassword: async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+    return error?.message ?? null;
+  },
+
+  updatePassword: async (password) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (!error) set({ recovery: false });
+    return error?.message ?? null;
   },
 
   signOut: async () => {

@@ -137,3 +137,9 @@ html, body, #root {
 @media (min-width: 641px) {
   .mobile-detail-sheet { display: none !important; }
 }
+
+/* Focus clavier visible partout */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}

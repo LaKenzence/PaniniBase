@@ -62,7 +62,7 @@ export const GlobalSearch: React.FC = () => {
     <div ref={ref} style={{ position: 'relative', flex: 1, maxWidth: '300px' }}>
       {/* Input */}
       <div style={{ position: 'relative' }}>
-        <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', fontSize: '12px', pointerEvents: 'none', color: '#4A5A7A' }}>🔍</span>
+        <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', fontSize: '12px', pointerEvents: 'none', color: 'var(--text-tertiary)' }}>🔍</span>
         <input
           type="text"
           value={query}
@@ -75,17 +75,17 @@ export const GlobalSearch: React.FC = () => {
             borderRadius: '10px',
             border: '1px solid rgba(255,255,255,0.09)',
             background: 'rgba(255,255,255,0.05)',
-            color: '#F0F4FF', fontSize: '12px', outline: 'none',
+            color: 'var(--text-primary)', fontSize: '12px', outline: 'none',
             transition: 'border-color 0.15s',
             boxSizing: 'border-box',
           }}
-          onFocusCapture={(e) => (e.currentTarget.style.borderColor = '#C9A227')}
+          onFocusCapture={(e) => (e.currentTarget.style.borderColor = 'var(--gold)')}
           onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.09)')}
         />
         {query && (
           <button
             onClick={() => { setQuery(''); setOpen(false); }}
-            style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#4A5A7A', cursor: 'pointer', fontSize: '14px', lineHeight: 1 }}
+            style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-tertiary)', cursor: 'pointer', fontSize: '14px', lineHeight: 1 }}
           >
             ×
           </button>
@@ -96,7 +96,7 @@ export const GlobalSearch: React.FC = () => {
       {open && query.length >= 2 && (
         <div style={{
           position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0,
-          background: '#0D1526', border: '1px solid rgba(255,255,255,0.1)',
+          background: 'var(--bg-card)', border: '1px solid rgba(255,255,255,0.1)',
           borderRadius: '14px', boxShadow: '0 16px 48px rgba(0,0,0,0.6)',
           zIndex: 200, overflow: 'hidden', maxHeight: '360px', overflowY: 'auto',
         }}>
@@ -104,17 +104,17 @@ export const GlobalSearch: React.FC = () => {
           <div style={{ height: '2px', background: 'linear-gradient(90deg, transparent, #C9A227, transparent)' }} />
 
           {results.length === 0 ? (
-            <div style={{ padding: '16px', textAlign: 'center', fontSize: '12px', color: '#4A5A7A' }}>
+            <div style={{ padding: '16px', textAlign: 'center', fontSize: '12px', color: 'var(--text-tertiary)' }}>
               Aucun résultat pour « {query} »
             </div>
           ) : (
             results.map(([name, items]) => (
               <div key={name}>
                 {/* Player header */}
-                <div style={{ padding: '8px 14px 4px', fontSize: '10px', color: '#4A5A7A', textTransform: 'uppercase', letterSpacing: '0.8px', background: 'rgba(255,255,255,0.02)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div style={{ padding: '8px 14px 4px', fontSize: '10px', color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.8px', background: 'rgba(255,255,255,0.02)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <span style={{ fontSize: '14px' }}>{items[0].flag}</span>
-                  <span style={{ fontWeight: 700, color: '#8A9BBF' }}>{name}</span>
-                  <span style={{ marginLeft: 'auto', color: '#4A5A7A' }}>{items.length} album{items.length > 1 ? 's' : ''}</span>
+                  <span style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>{name}</span>
+                  <span style={{ marginLeft: 'auto', color: 'var(--text-tertiary)' }}>{items.length} album{items.length > 1 ? 's' : ''}</span>
                 </div>
                 {/* Edition items */}
                 {items.map((item) => (
@@ -131,14 +131,14 @@ export const GlobalSearch: React.FC = () => {
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                   >
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: '12px', fontWeight: 500, color: '#F0F4FF', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {item.editionLabel}
                       </div>
-                      <div style={{ fontSize: '10px', color: '#4A5A7A', marginTop: '1px' }}>
+                      <div style={{ fontSize: '10px', color: 'var(--text-tertiary)', marginTop: '1px' }}>
                         {item.team} · {item.pos}
                       </div>
                     </div>
-                    <span style={{ fontSize: '10px', fontWeight: 700, color: '#C9A227', background: 'rgba(201,162,39,0.12)', padding: '2px 7px', borderRadius: '6px', flexShrink: 0 }}>
+                    <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--gold)', background: 'rgba(201,162,39,0.12)', padding: '2px 7px', borderRadius: '6px', flexShrink: 0 }}>
                       #{item.stickerNumber}
                     </span>
                   </div>
