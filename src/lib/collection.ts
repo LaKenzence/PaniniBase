@@ -17,16 +17,31 @@ const isEntry = (v: unknown): v is CollectionEntry => {
 };
 
 /**
- * Valide un JSON de collection exporté. Retourne la collection normalisée
- * (clés recalculées) ou null si le format est invalide.
+ * Lit un export de collection : `{ version, collection }` (version ≥ 1, numéros officiels)
+ * ou l'ancien format, la collection seule (version 0, anciens numéros).
+ * Retourne la collection normalisée (clés recalculées) et sa version, ou null si invalide.
  */
-export function parseCollectionJson(json: string): CollectionMap | null {
+export function parseCollectionExport(json: string): { map: CollectionMap; version: number } | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(json);
   } catch {
     return null;
   }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  const wrapper = parsed as { version?: unknown; collection?: unknown };
+  if (typeof wrapper.version === 'number') {
+    const map = parseEntries(wrapper.collection);
+    return map && { map, version: wrapper.version };
+  }
+  const map = parseEntries(parsed);
+  return map && { map, version: 0 };
+}
+
+/** Comme parseCollectionExport, sans la version. */
+export const parseCollectionJson = (json: string): CollectionMap | null => parseCollectionExport(json)?.map ?? null;
+
+function parseEntries(parsed: unknown): CollectionMap | null {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
   const out: CollectionMap = {};
   for (const value of Object.values(parsed as Record<string, unknown>)) {
