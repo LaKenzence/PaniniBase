@@ -8,6 +8,7 @@ import { collectionKey } from '../lib/collection';
 import { STICKERS_BY_EDITION, EDITIONS, BG } from '../data/stickers';
 import type { Sticker } from '../types';
 import { useStickerImage } from '../lib/photos';
+import { TradeMatches } from '../components/TradeMatches';
 
 const StickerChip: React.FC<{ sticker: Sticker; tag?: string; tagColor?: string; onRemove?: () => void }> = ({ sticker, tag, tagColor, onRemove }) => {
   const bg = BG[sticker.player?.colKey ?? ''] ?? 'linear-gradient(135deg,#0d1a3a,#1a2f6b)';
@@ -57,7 +58,7 @@ export const TradeView: React.FC = () => {
   const [saved, setSaved]             = useState(false);
   const [saveError, setSaveError]     = useState(false);
   const [notFound, setNotFound]       = useState(false);
-  const [activeTab, setActiveTab]     = useState<'my' | 'find'>('my');
+  const [activeTab, setActiveTab]     = useState<'my' | 'match' | 'find'>('my');
 
   const dupStickers = useMemo(() => Object.values(collection)
     .filter((e) => e.owned && e.duplicates > 0)
@@ -164,6 +165,7 @@ export const TradeView: React.FC = () => {
         <div style={{ display: 'flex', gap: '2px' }}>
           {([
             { key: 'my', label: '📋 Mon annonce' },
+            { key: 'match', label: '🤝 Suggestions' },
             { key: 'find', label: '🔍 Trouver un échange' },
           ] as const).map(({ key, label }) => (
             <button key={key} onClick={() => setActiveTab(key)} style={{ padding: '8px 14px', fontSize: '12px', fontWeight: activeTab === key ? 700 : 400, color: activeTab === key ? 'var(--text-primary)' : 'var(--text-tertiary)', background: 'none', border: 'none', cursor: 'pointer', borderBottom: `2px solid ${activeTab === key ? 'var(--gold)' : 'transparent'}`, transition: 'all 0.15s' }}>
@@ -263,6 +265,9 @@ export const TradeView: React.FC = () => {
             </div>
           </div>
         )}
+
+        {/* ── SUGGESTIONS (mise en relation automatique) ── */}
+        {activeTab === 'match' && <TradeMatches />}
 
         {/* ── TROUVER ── */}
         {activeTab === 'find' && (
