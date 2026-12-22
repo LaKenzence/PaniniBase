@@ -1,27 +1,70 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { useUIStore, useAuthStore } from './store/index';
+import React, { Suspense, lazy, useEffect, useState, useRef } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useAuthStore, useCollectionStore } from './store/index';
 import { GlobalSearch } from './components/GlobalSearch';
+import { ShortcutsHelp } from './components/ShortcutsHelp';
+import { OnboardingTour } from './components/OnboardingTour';
 import { HomeView } from './views/HomeView';
-import { AlbumView } from './views/AlbumView';
-import { PlayerView } from './views/PlayerView';
-import { TradeView } from './views/TradeView';
 import { AuthModal } from './components/AuthModal';
-import { StatsView } from './views/StatsView';
+import { NotFound } from './components/NotFound';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { NewPasswordModal } from './components/NewPasswordModal';
+import { ProfileSettings } from './components/ProfileSettings';
+import { paths } from './hooks/useNav';
+import { useOnline } from './hooks/useOnline';
+import { Avatar, Button, Overlay } from './ui';
+
+// Vues secondaires chargées à la demande (recharts n'est chargé qu'avec la page Collection)
+const AlbumView  = lazy(() => import('./views/AlbumView').then((m) => ({ default: m.AlbumView })));
+const PlayerView = lazy(() => import('./views/PlayerView').then((m) => ({ default: m.PlayerView })));
+const TradeView  = lazy(() => import('./views/TradeView').then((m) => ({ default: m.TradeView })));
+const PublicProfileView = lazy(() => import('./views/PublicProfileView').then((m) => ({ default: m.PublicProfileView })));
+const ShareView  = lazy(() => import('./views/ShareView').then((m) => ({ default: m.ShareView })));
+const StatsView  = lazy(() => import('./views/StatsView').then((m) => ({ default: m.StatsView })));
+const AboutView  = lazy(() => import('./views/AboutView').then((m) => ({ default: m.AboutView })));
+const AlbumStatsView = lazy(() => import('./views/AlbumStatsView').then((m) => ({ default: m.AlbumStatsView })));
+
+const Loading = () => (
+  <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-tertiary)' }}>Chargement…</div>
+);
+
+/** Ancien format de lien ?trade=CODE → /echanges?code=CODE */
+function LegacyTradeRedirect() {
+  const { search } = useLocation();
+  const code = new URLSearchParams(search).get('trade');
+  return code ? <Navigate to={paths.trade(code)} replace /> : <HomeView />;
+}
 
 type NavTab = 'home' | 'collection' | 'trade';
 
 export default function App() {
-  const { view, goHome, goTrade } = useUIStore();
-  const { user, loading, init, signOut } = useAuthStore();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user, loading, init, signOut, recovery } = useAuthStore();
   const username = user?.user_metadata?.username ?? user?.email?.split('@')[0] ?? 'Moi';
 
-  const [navActive, setNavActive]         = useState<NavTab>('home');
+  const navActive: NavTab =
+    location.pathname.startsWith('/echanges') ? 'trade'
+    : location.pathname.startsWith('/collection') ? 'collection'
+    : 'home';
   const [showAuth, setShowAuth]           = useState(false);
   const [showUserMenu, setShowUserMenu]   = useState(false);
   const [showMobileSheet, setShowMobileSheet] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { init(); }, []);
+  const syncError = useCollectionStore((s) => s.syncError);
+  const dismissSyncError = useCollectionStore((s) => s.dismissSyncError);
+
+  useEffect(() => { init(); }, [init]);
+
+  const online = useOnline();
+  const pendingCount = useCollectionStore((s) => Object.keys(s.pendingSync).length);
+  const [updateReady, setUpdateReady] = useState(false);
+  useEffect(() => {
+    const onUpdate = () => setUpdateReady(true);
+    window.addEventListener('sw-update-available', onUpdate);
+    return () => window.removeEventListener('sw-update-available', onUpdate);
+  }, []);
 
   // Ferme le menu desktop si clic extérieur
   useEffect(() => {
@@ -35,33 +78,16 @@ export default function App() {
   }, [showUserMenu]);
 
   const handleNav = (target: NavTab) => {
-    setNavActive(target);
-    // Réinitialise la vue store selon l'onglet
-    if (target === 'home')       goHome();
-    if (target === 'trade')      goTrade();
-    if (target === 'collection') goHome(); // reset view sans changer navActive
+    if (target === 'home')       navigate(paths.home());
+    if (target === 'trade')      navigate(paths.trade());
+    if (target === 'collection') navigate(paths.collection());
   };
+
 
   const handleSignOut = async () => {
     setShowUserMenu(false);
     setShowMobileSheet(false);
     await signOut();
-  };
-
-  // Quelle vue afficher ?
-  const renderMain = () => {
-    // Échanges — priorité absolue si navActive = trade
-    if (navActive === 'trade') return <TradeView />;
-    // Collection — affiche StatsView sauf si on a navigué vers un album/joueur depuis là
-    if (navActive === 'collection') {
-      if (view === 'album')  return <AlbumView />;
-      if (view === 'player') return <PlayerView />;
-      return <StatsView />;
-    }
-    // Home — Albums
-    if (view === 'album')  return <AlbumView />;
-    if (view === 'player') return <PlayerView />;
-    return <HomeView />;
   };
 
   // Quel onglet est actif visuellement ?
@@ -77,15 +103,15 @@ export default function App() {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', fontSize: '13px', fontFamily: 'var(--font-sans)', background: 'var(--bg-base)', color: 'var(--text-primary)' }}>
 
       {/* ── Topbar ── */}
-      <header style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: '12px', padding: '0 16px', height: '48px', background: '#0D1526', borderBottom: '1px solid rgba(255,255,255,0.07)', boxShadow: '0 1px 0 rgba(0,0,0,0.4)', zIndex: 20, position: 'relative' }}>
+      <header style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: '12px', padding: '0 16px', height: '48px', background: 'var(--bg-card)', borderBottom: '1px solid rgba(255,255,255,0.07)', boxShadow: '0 1px 0 rgba(0,0,0,0.4)', zIndex: 20, position: 'relative' }}>
 
         {/* Logo */}
         <button onClick={() => handleNav('home')} style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
           <span style={{ fontSize: '18px' }}>⚽</span>
-          <span style={{ fontSize: '15px', fontWeight: 800, letterSpacing: '-0.3px', color: '#F0F4FF' }}>
-            Panini<span style={{ color: '#C9A227' }}>Base</span>
+          <span style={{ fontSize: '15px', fontWeight: 800, letterSpacing: '-0.3px', color: 'var(--text-primary)' }}>
+            Panini<span style={{ color: 'var(--gold)' }}>Base</span>
           </span>
-          <span style={{ fontSize: '8px', fontWeight: 700, padding: '2px 5px', borderRadius: '4px', background: 'rgba(201,162,39,0.15)', border: '1px solid rgba(201,162,39,0.3)', color: '#C9A227', letterSpacing: '0.8px' }}>
+          <span style={{ fontSize: '8px', fontWeight: 700, padding: '2px 5px', borderRadius: '4px', background: 'rgba(201,162,39,0.15)', border: '1px solid rgba(201,162,39,0.3)', color: 'var(--gold)', letterSpacing: '0.8px' }}>
             BETA
           </span>
         </button>
@@ -101,11 +127,12 @@ export default function App() {
             <button
               key={key}
               onClick={() => handleNav(key)}
+              aria-current={isNavActive(key) ? 'page' : undefined}
               style={{
                 display: 'flex', alignItems: 'center', gap: '5px',
                 padding: '6px 12px', borderRadius: '8px', fontSize: '11.5px',
                 fontWeight: isNavActive(key) ? 600 : 400,
-                color: isNavActive(key) ? '#F0F4FF' : '#4A5A7A',
+                color: isNavActive(key) ? 'var(--text-primary)' : 'var(--text-tertiary)',
                 background: isNavActive(key) ? 'rgba(255,255,255,0.07)' : 'transparent',
                 border: `1px solid ${isNavActive(key) ? 'rgba(255,255,255,0.12)' : 'transparent'}`,
                 cursor: 'pointer', transition: 'all 0.12s',
@@ -123,30 +150,39 @@ export default function App() {
               <>
                 <button
                   onClick={() => setShowUserMenu(!showUserMenu)}
+                  aria-haspopup="menu"
+                  aria-expanded={showUserMenu}
                   style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', borderRadius: '10px', background: showUserMenu ? 'rgba(201,162,39,0.1)' : 'rgba(255,255,255,0.05)', border: `1px solid ${showUserMenu ? 'rgba(201,162,39,0.3)' : 'rgba(255,255,255,0.1)'}`, cursor: 'pointer', transition: 'all 0.15s' }}
                 >
-                  <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: 'rgba(201,162,39,0.2)', border: '1px solid rgba(201,162,39,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 700, color: '#C9A227' }}>
-                    {username.charAt(0).toUpperCase()}
-                  </div>
-                  <span style={{ fontSize: '12px', color: '#8A9BBF', maxWidth: '100px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{username}</span>
-                  <span style={{ fontSize: '9px', color: '#4A5A7A', display: 'inline-block', transform: showUserMenu ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }}>▼</span>
+                  <Avatar name={username} size={22} />
+                  <span style={{ fontSize: '12px', color: 'var(--text-secondary)', maxWidth: '100px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{username}</span>
+                  <span style={{ fontSize: '9px', color: 'var(--text-tertiary)', display: 'inline-block', transform: showUserMenu ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }}>▼</span>
                 </button>
 
                 {showUserMenu && (
-                  <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 8px)', zIndex: 100, width: '220px', background: '#0D1526', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', boxShadow: '0 16px 48px rgba(0,0,0,0.7)', overflow: 'hidden' }}>
+                  <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 8px)', zIndex: 100, width: '220px', background: 'var(--bg-card)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', boxShadow: '0 16px 48px rgba(0,0,0,0.7)', overflow: 'hidden' }}>
                     <div style={{ height: '2px', background: 'linear-gradient(90deg, transparent, #C9A227, transparent)' }} />
                     <div style={{ padding: '16px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(201,162,39,0.12)', border: '2px solid rgba(201,162,39,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', fontWeight: 700, color: '#C9A227', flexShrink: 0 }}>
-                          {username.charAt(0).toUpperCase()}
-                        </div>
+                        <Avatar name={username} size={36} />
                         <div style={{ minWidth: 0 }}>
-                          <p style={{ fontSize: '13px', fontWeight: 700, color: '#F0F4FF', margin: 0 }}>{username}</p>
-                          <p style={{ fontSize: '11px', color: '#4A5A7A', margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</p>
+                          <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>{username}</p>
+                          <p style={{ fontSize: '11px', color: 'var(--text-tertiary)', margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</p>
                         </div>
                       </div>
                     </div>
+                    <div style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                      <ProfileSettings onNavigate={() => setShowUserMenu(false)} />
+                    </div>
                     <div style={{ padding: '8px' }}>
+                      <button
+                        onClick={() => { setShowUserMenu(false); navigate(paths.about()); }}
+                        style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '10px 12px', borderRadius: '10px', fontSize: '13px', color: 'var(--text-secondary)', background: 'none', border: 'none', cursor: 'pointer', transition: 'background 0.12s', fontFamily: 'inherit' }}
+                        onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
+                        onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
+                      >
+                        ⚙️ Compte et confidentialité
+                      </button>
                       <button
                         onClick={handleSignOut}
                         style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '10px 12px', borderRadius: '10px', fontSize: '13px', color: '#ff7675', background: 'none', border: 'none', cursor: 'pointer', transition: 'background 0.12s', fontFamily: 'inherit' }}
@@ -160,12 +196,9 @@ export default function App() {
                 )}
               </>
             ) : (
-              <button
-                onClick={() => setShowAuth(true)}
-                style={{ padding: '7px 14px', borderRadius: '10px', background: '#C9A227', color: '#000', fontWeight: 700, fontSize: '12px', border: 'none', cursor: 'pointer' }}
-              >
+              <Button onClick={() => setShowAuth(true)} style={{ padding: '7px 14px', borderRadius: '10px', fontSize: '12px' }}>
                 Connexion
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -173,16 +206,35 @@ export default function App() {
 
       {/* ── Main ── */}
       <main style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden' }}>
-        {renderMain()}
+        <ErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<Loading />}>
+            <Routes>
+              <Route path="/" element={<LegacyTradeRedirect />} />
+              <Route path="/album/:editionId" element={<AlbumView />} />
+              <Route path="/joueur/:playerKey" element={<PlayerView />} />
+              <Route path="/collection" element={<StatsView />} />
+              <Route path="/collection/:editionId" element={<AlbumStatsView />} />
+              <Route path="/echanges" element={<TradeView />} />
+              <Route path="/u/:username" element={<PublicProfileView />} />
+              <Route path="/a-propos" element={<AboutView />} />
+              <Route path="/partage/:editionId" element={<ShareView />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
       </main>
 
+      <ShortcutsHelp />
+      <OnboardingTour />
+
       {/* ── Mobile bottom nav ── */}
-      <nav style={{ flexShrink: 0, display: 'flex', background: '#0D1526', borderTop: '1px solid rgba(255,255,255,0.07)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav className="mobile-nav" style={{ flexShrink: 0, display: 'flex', background: 'var(--bg-card)', borderTop: '1px solid rgba(255,255,255,0.07)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
         {navItems.map(({ key, icon, label }) => (
           <button
             key={key}
             onClick={() => handleNav(key)}
-            style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: isNavActive(key) ? '#C9A227' : '#4A5A7A', transition: 'color 0.15s' }}
+            aria-current={isNavActive(key) ? 'page' : undefined}
+            style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: isNavActive(key) ? 'var(--gold)' : 'var(--text-tertiary)', transition: 'color 0.15s' }}
           >
             <span style={{ fontSize: '20px', lineHeight: 1 }}>{icon}</span>
             <span style={{ fontSize: '10px', fontWeight: isNavActive(key) ? 700 : 400 }}>{label}</span>
@@ -191,49 +243,68 @@ export default function App() {
         {/* Compte mobile */}
         <button
           onClick={() => user ? setShowMobileSheet(true) : setShowAuth(true)}
-          style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: user ? '#C9A227' : '#4A5A7A', transition: 'color 0.15s' }}
+          style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: user ? 'var(--gold)' : 'var(--text-tertiary)', transition: 'color 0.15s' }}
         >
-          <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: user ? 'rgba(201,162,39,0.15)' : 'rgba(255,255,255,0.05)', border: `1px solid ${user ? 'rgba(201,162,39,0.4)' : 'rgba(255,255,255,0.1)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 700, color: user ? '#C9A227' : '#4A5A7A' }}>
-            {user ? username.charAt(0).toUpperCase() : '?'}
-          </div>
+          <Avatar name={user ? username : null} size={24} active={!!user} />
           <span style={{ fontSize: '10px', fontWeight: user ? 700 : 400 }}>{user ? username : 'Compte'}</span>
         </button>
       </nav>
 
       {/* ── Mobile user sheet ── */}
       {showMobileSheet && (
-        <div
-          style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', background: 'rgba(4,8,20,0.85)', backdropFilter: 'blur(12px)' }}
-          onClick={(e) => e.target === e.currentTarget && setShowMobileSheet(false)}
-        >
-          <div style={{ background: '#0D1526', borderTop: '1px solid rgba(255,255,255,0.1)', borderRadius: '24px 24px 0 0', padding: '0 0 40px' }} onClick={(e) => e.stopPropagation()}>
+        <Overlay onClose={() => setShowMobileSheet(false)} label="Mon compte" placement="bottom" background="rgba(4,8,20,0.85)">
+          <div style={{ background: 'var(--bg-card)', borderTop: '1px solid rgba(255,255,255,0.1)', borderRadius: '24px 24px 0 0', padding: '0 0 40px' }}>
             <div style={{ height: '2px', background: 'linear-gradient(90deg, transparent, #C9A227, transparent)', borderRadius: '24px 24px 0 0', marginBottom: '16px' }} />
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
               <div style={{ width: '36px', height: '4px', borderRadius: '2px', background: 'rgba(255,255,255,0.15)' }} />
             </div>
             <div style={{ margin: '0 20px 20px', padding: '16px', borderRadius: '16px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: 'rgba(201,162,39,0.12)', border: '2px solid rgba(201,162,39,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', fontWeight: 800, color: '#C9A227', flexShrink: 0 }}>
-                {username.charAt(0).toUpperCase()}
-              </div>
+              <Avatar name={username} size={52} />
               <div style={{ minWidth: 0 }}>
-                <p style={{ fontSize: '17px', fontWeight: 800, color: '#F0F4FF', margin: 0 }}>{username}</p>
-                <p style={{ fontSize: '12px', color: '#4A5A7A', margin: '3px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.email}</p>
+                <p style={{ fontSize: '17px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>{username}</p>
+                <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', margin: '3px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.email}</p>
               </div>
             </div>
-            <div style={{ padding: '0 20px' }}>
-              <button
-                onClick={handleSignOut}
-                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', width: '100%', padding: '16px', borderRadius: '14px', background: 'rgba(231,76,60,0.08)', border: '1px solid rgba(231,76,60,0.2)', color: '#ff7675', fontSize: '15px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxSizing: 'border-box' }}
-              >
+            <div style={{ margin: '0 20px 16px', borderRadius: '16px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+              <ProfileSettings onNavigate={() => setShowMobileSheet(false)} />
+            </div>
+            <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <Button variant="ghost" block onClick={() => { setShowMobileSheet(false); navigate(paths.about()); }} style={{ padding: '14px', fontSize: '14px', borderRadius: '14px' }}>
+                ⚙️ Compte et confidentialité
+              </Button>
+              <Button variant="danger" block onClick={handleSignOut} style={{ padding: '16px', fontSize: '15px', borderRadius: '14px' }}>
                 🚪 Se déconnecter
-              </button>
+              </Button>
             </div>
           </div>
+        </Overlay>
+      )}
+
+      {/* ── Hors ligne / nouvelle version ── */}
+      {(!online || (pendingCount > 0 && !syncError)) && (
+        <div role="status" style={{ position: 'fixed', left: '50%', top: '56px', transform: 'translateX(-50%)', zIndex: 150, padding: '6px 12px', borderRadius: '999px', background: 'var(--bg-elevated)', border: '1px solid var(--border-default)', color: 'var(--text-secondary)', fontSize: '11px', boxShadow: '0 4px 16px rgba(0,0,0,0.4)', whiteSpace: 'nowrap' }}>
+          {!online ? '📴 Hors ligne' : '🔄 Synchronisation…'}
+          {pendingCount > 0 && ` · ${pendingCount} modification${pendingCount > 1 ? 's' : ''} en attente`}
+        </div>
+      )}
+      {updateReady && (
+        <div role="status" style={{ position: 'fixed', left: '50%', bottom: '84px', transform: 'translateX(-50%)', zIndex: 150, display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px', borderRadius: '12px', background: 'var(--bg-elevated)', border: '1px solid var(--border-gold)', color: 'var(--text-primary)', fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
+          ✨ Nouvelle version disponible
+          <Button onClick={() => window.location.reload()} style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '8px' }}>Mettre à jour</Button>
+        </div>
+      )}
+
+      {/* ── Erreur de synchronisation ── */}
+      {online && syncError && (
+        <div role="alert" style={{ position: 'fixed', left: '50%', bottom: '84px', transform: 'translateX(-50%)', zIndex: 150, display: 'flex', alignItems: 'center', gap: '10px', maxWidth: 'calc(100vw - 32px)', padding: '10px 14px', borderRadius: '12px', background: '#2a1215', border: '1px solid rgba(231,76,60,0.4)', color: '#ff7675', fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
+          <span>⚠️ Synchronisation impossible ({syncError}). Tes changements restent sur cet appareil et seront renvoyés automatiquement.</span>
+          <button onClick={dismissSyncError} aria-label="Fermer" style={{ background: 'none', border: 'none', color: '#ff7675', fontSize: '16px', cursor: 'pointer' }}>×</button>
         </div>
       )}
 
       {/* ── Auth modal ── */}
       {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+      {recovery && <NewPasswordModal />}
     </div>
   );
 }

@@ -15,10 +15,13 @@ export interface Edition {
 
 // ─── Stickers ────────────────────────────────────────────────────────────────
 
+// Code Panini : numéro (anciens albums) ou code texte (ex: 'FRA10' en 2026)
+export type StickerNumber = string | number;
+
 export interface Sticker {
   id: string;
   editionId: string;
-  number: number;
+  number: StickerNumber;
   category: StickerCategory;
   isShiny: boolean;
   imageUrl?: string;        // ← NOUVEAU : URL Supabase Storage
@@ -52,7 +55,7 @@ export interface Player {
 
 export interface CollectionEntry {
   stickerEditionId: string;
-  stickerNumber: number;
+  stickerNumber: StickerNumber;
   owned: boolean;
   duplicates: number;
 }
@@ -62,4 +65,3 @@ export type CollectionMap = Record<string, CollectionEntry>;
 // ─── UI helpers ──────────────────────────────────────────────────────────────
 
 export type AlbumFilter = 'all' | 'owned' | 'missing' | 'dupes';
-export type View = 'home' | 'album' | 'player';

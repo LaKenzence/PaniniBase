@@ -21,9 +21,21 @@ Gestion de collection, échanges, auth Supabase, PWA.
 ## Démarrage
 
 ```bash
-cd paninibase && npm install && npm run dev
+npm install && npm run dev
 # http://localhost:5173
 ```
+
+| Commande            | Rôle                                   |
+|---------------------|----------------------------------------|
+| `npm run dev`       | Serveur de dev                          |
+| `npm run build`     | Vérif TypeScript + build de production  |
+| `npm run typecheck` | Vérif TypeScript seule                  |
+| `npm run lint`      | ESLint                                  |
+| `npm test`          | Tests Vitest                            |
+
+Pour pointer vers un autre projet Supabase, copier `.env.example` en `.env.local`.
+La CI GitHub (`.github/workflows/ci.yml`) lance typecheck, lint, tests et build sur chaque PR,
+ainsi que `scripts/test-db.sh` : les migrations et les politiques RLS testées sur un Postgres 16 jetable.
 
 ---
 
@@ -32,10 +44,13 @@ cd paninibase && npm install && npm run dev
 ```
 src/
 ├── types/index.ts             # Edition, Sticker (imageUrl?), Player, CollectionMap
-├── data/stickers.ts           # 15 albums, 2026 complet (1034 stickers codes officiels)
+├── data/stickers.ts           # 15 albums, 2026 complet (980 stickers codes officiels)
 ├── store/index.ts             # useAuthStore, useCollectionStore, useTradesStore, useUIStore
 ├── hooks/index.ts             # useGlobalStats, useEditionStats, useTeamStats, useFilteredStickers
-├── lib/supabase.ts            # Client Supabase
+├── lib/supabase.ts            # Client Supabase (env VITE_SUPABASE_*)
+├── lib/collection.ts          # Clés de collection, validation import, conversion en ligne SQL
+├── lib/stickerIndex.ts        # Index editionId-code → Sticker
+├── __tests__/                 # Tests Vitest
 ├── components/
 │   ├── AuthModal.tsx          # Login/signup dark theme toggle
 │   ├── StickerCard.tsx        # Carte holo + imageUrl + fallback drapeau
@@ -50,6 +65,10 @@ src/
 ├── App.tsx                    # Layout + auth + nav desktop/mobile
 ├── main.tsx
 └── index.css                  # Dark theme vars + animations holo
+scripts/
+├── scrape-panini.mjs          # Génère les checklists depuis cardboardconnection.com
+└── stickers_22.generated.ts   # Sortie brute pour 2022 (à intégrer à data/stickers.ts)
+supabase/migrations/           # Schéma SQL
 public/
 ├── logo.svg / logo-192.png / logo-512.png
 └── manifest.json              # PWA
@@ -69,7 +88,7 @@ public/
 
 ## Fonctionnalités ✅
 
-- 15 albums (1970–2026), album 2026 complet 1034 stickers codes officiels
+- 15 albums (1970–2026) : 1970–2022 complets avec les checklists officielles Panini (sauf 1994), 2026 complet (980 stickers, codes officiels)
 - Extra Stickers 2026 : 20 joueurs × 4 versions (Purple/Bronze/Silver/Gold)
 - Auth Supabase email (pseudo + email + mdp, confirmation mail)
 - Collection sync Supabase + localStorage fallback
@@ -91,13 +110,13 @@ public/
 
 ## Roadmap 🔲
 
-- [ ] Compléter albums 1970–2022 avec vrais codes Panini
+- [x] Compléter albums 1970–2022 avec vrais codes Panini (checklists officielles, sauf 1994)
 - [ ] Scraper images worldtradingcards.com → Supabase Storage
-- [ ] Page profil public `paninibase.com/u/username`
-- [ ] Comparaison de collections entre users
-- [ ] Mode scan rapide mobile (cocher vite en ouvrant pochettes)
+- [x] Page profil public `/u/pseudo` (opt-in)
+- [x] Comparaison de collections entre users (sur la page profil)
+- [x] Mode scan rapide mobile (swipe + saisie par code)
 - [ ] Matching automatique échanges entre users
-- [ ] PWA service worker (offline)
+- [x] PWA service worker (offline) + file d’attente de synchronisation
 - [ ] Positions joueurs 2026 (tous à 'Milieu' par défaut faute de données)
 
 ---
@@ -111,7 +130,13 @@ Storage : bucket 'stickers' (public) — ex: mbappe.png
 Auth    : email activée
 ```
 
-SQL schéma initial dans `src/lib/supabase.ts`.
+Migrations SQL dans `supabase/migrations/`, à exécuter dans l'éditeur SQL Supabase, dans l'ordre.
+`000_schema.sql` : schéma complet (tables, contraintes, RLS profils), sans effet sur une base existante.
+`001_text_codes_trades_rpc.sql` : `sticker_number` en texte (codes 2026 type `FRA10`),
+RLS propriétaire sur `collection` et `trades`, lecture d'une annonce via la fonction
+`get_trade_by_token`, création automatique du profil à l'inscription.
+`003_public_profiles.sql` : profil public opt-in (`profiles.is_public`), lecture d'une collection publique via
+`get_public_collection`, vérification de pseudo libre (`username_available`).
 
 ---
 

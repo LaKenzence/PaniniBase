@@ -1,8 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
-import { useCollectionStore, useUIStore } from '../store/index';
+import { useCollectionStore } from '../store/index';
+import { COLLECTION_VERSION } from '../lib/legacyNumbers';
+import { TrophyShelf } from '../components/TrophyShelf';
+import { useNav } from '../hooks/useNav';
+import type { CollectionMap } from '../types';
 import { useEditionStats, useGlobalStats } from '../hooks';
+import { useMyProgressHistory } from '../store/progressHistory';
+import { gainSince, historySeries } from '../lib/stats';
+import { ProgressChart } from './ProgressChart';
 
 const GOLD = '#C9A227', GREEN = '#2ECC71', RED = '#E74C3C', BLUE = '#3498DB', ORANGE = '#E67E22', PURPLE = '#9B59B6';
 const TIER_COLORS = [GREEN, BLUE, GOLD, ORANGE, RED];
@@ -21,12 +28,12 @@ const MiniDonut: React.FC<{ pct: number; color: string; size?: number }> = ({ pc
 
 const EditionRow: React.FC<{ editionId: string }> = ({ editionId }) => {
   const edition = EDITIONS.find((e) => e.id === editionId)!;
-  const { owned, pct, total, dupes } = useEditionStats(editionId);
-  const { goAlbum } = useUIStore();
+  const { owned, pct, dupes } = useEditionStats(editionId);
+  const { goAlbumStats } = useNav();
   const catalogued = (STICKERS_BY_EDITION[editionId] ?? []).length;
   const color = pct === 100 ? GOLD : pct > 75 ? GREEN : pct > 40 ? BLUE : pct > 10 ? ORANGE : RED;
   return (
-    <div onClick={() => goAlbum(editionId)} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 14px', borderRadius: '12px', cursor: 'pointer', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', transition: 'all 0.12s' }} onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; }} onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.02)'; }}>
+    <button type="button" onClick={() => goAlbumStats(editionId)} style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%', textAlign: 'left', fontFamily: 'inherit', padding: '10px 14px', borderRadius: '12px', cursor: 'pointer', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', transition: 'all 0.12s' }} onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; }} onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.02)'; }}>
       <MiniDonut pct={pct} color={color} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
@@ -42,16 +49,17 @@ const EditionRow: React.FC<{ editionId: string }> = ({ editionId }) => {
         </div>
       </div>
       <span style={{ fontSize: '16px' }}>{edition.hostFlag}</span>
-    </div>
+    </button>
   );
 };
 
-const CustomTooltip: React.FC<any> = ({ active, payload, label }) => {
+interface TooltipEntry { name: string; value: number; color?: string }
+const CustomTooltip: React.FC<{ active?: boolean; payload?: TooltipEntry[]; label?: string }> = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
     <div style={{ background: '#131E35', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '10px 14px', fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
       <p style={{ color: '#8A9BBF', marginBottom: '4px', fontSize: '11px' }}>{label}</p>
-      {payload.map((p: any) => <p key={p.name} style={{ color: p.color, fontWeight: 700 }}>{p.name} : {p.value}</p>)}
+      {payload.map((p) => <p key={p.name} style={{ color: p.color, fontWeight: 700 }}>{p.name} : {p.value}</p>)}
     </div>
   );
 };
@@ -62,12 +70,16 @@ export const StatsView: React.FC = () => {
   const [importError, setImportError]     = useState<string | null>(null);
   const [importSuccess, setImportSuccess] = useState(false);
   const [activeTab, setActiveTab]         = useState<'overview' | 'albums' | 'data'>('overview');
+  const { goAlbumStats } = useNav();
+  const history = useMyProgressHistory();
+  const globalSeries = useMemo(() => historySeries(history, null), [history]);
+  const weekGain = gainSince(globalSeries, 7);
 
   const completionData = useMemo(() => EDITIONS.map((ed) => {
     const stickers = STICKERS_BY_EDITION[ed.id] ?? [];
     const ownedCount = stickers.filter((s) => collection[`${ed.id}-${s.number}`]?.owned).length;
     const pct = stickers.length > 0 ? Math.round((ownedCount / ed.totalStickers) * 100) : 0;
-    return { name: `${ed.year}`, label: ed.label, owned: ownedCount, total: ed.totalStickers, catalogued: stickers.length, pct, flag: ed.hostFlag };
+    return { id: ed.id, name: `${ed.year}`, label: ed.label, owned: ownedCount, total: ed.totalStickers, catalogued: stickers.length, pct, flag: ed.hostFlag };
   }), [collection]);
 
   const tierData = useMemo(() => [
@@ -133,7 +145,7 @@ export const StatsView: React.FC = () => {
     reader.onload = (ev) => {
       try {
         const lines = (ev.target?.result as string).split('\n').slice(1);
-        const map: Record<string, any> = { ...JSON.parse(exportCollection()) };
+        const map: CollectionMap = { ...useCollectionStore.getState().collection };
         lines.forEach((line) => {
           const [albumLabel, code, , , ownedStr, dupesStr] = line.split(',');
           if (!code || !albumLabel) return;
@@ -144,7 +156,8 @@ export const StatsView: React.FC = () => {
           const dupes = parseInt(dupesStr?.trim() ?? '0') || 0;
           map[k] = { stickerEditionId: ed.id, stickerNumber: code.trim(), owned, duplicates: dupes };
         });
-        importCollection(JSON.stringify(map));
+        // Le CSV porte les numéros affichés dans l'appli : rien à convertir
+        if (!importCollection(JSON.stringify({ version: COLLECTION_VERSION, collection: map }))) { setImportError('CSV invalide'); return; }
         setImportSuccess(true); setImportError(null);
         setTimeout(() => setImportSuccess(false), 3000);
       } catch { setImportError('CSV invalide'); }
@@ -193,6 +206,8 @@ export const StatsView: React.FC = () => {
               ))}
             </div>
 
+            <TrophyShelf />
+
             <div style={{ background: '#0D1526', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '16px' }}>
               <h3 style={{ fontSize: '12px', fontWeight: 700, color: '#8A9BBF', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '14px' }}>Complétion par album</h3>
               <ResponsiveContainer width="100%" height={200}>
@@ -200,13 +215,23 @@ export const StatsView: React.FC = () => {
                   <XAxis dataKey="name" tick={{ fontSize: 9, fill: '#4A5A7A' }} axisLine={false} tickLine={false} />
                   <YAxis domain={[0, 100]} tick={{ fontSize: 9, fill: '#4A5A7A' }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
                   <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
-                  <Bar dataKey="pct" name="Complétion %" radius={[4, 4, 0, 0]}>
+                  <Bar dataKey="pct" name="Complétion %" radius={[4, 4, 0, 0]} cursor="pointer" onClick={(_, i) => goAlbumStats(completionData[i].id)}>
                     {completionData.map((entry, i) => (
                       <Cell key={i} fill={entry.pct === 100 ? GOLD : entry.pct > 75 ? GREEN : entry.pct > 40 ? BLUE : entry.pct > 10 ? ORANGE : 'rgba(255,255,255,0.12)'} />
                     ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
+            </div>
+
+            <div style={{ background: '#0D1526', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '14px' }}>
+                <h3 style={{ fontSize: '12px', fontWeight: 700, color: '#8A9BBF', textTransform: 'uppercase', letterSpacing: '1px', margin: 0, flex: 1 }}>Évolution de la collection</h3>
+                {globalSeries.length > 1 && (
+                  <span style={{ fontSize: '11px', color: weekGain > 0 ? GREEN : '#8A9BBF', fontWeight: 700 }}>{weekGain >= 0 ? '+' : ''}{weekGain} sur 7 jours</span>
+                )}
+              </div>
+              <ProgressChart series={globalSeries} />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -254,7 +279,7 @@ export const StatsView: React.FC = () => {
         {/* ── ALBUMS ── */}
         {activeTab === 'albums' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <p style={{ fontSize: '11px', color: '#4A5A7A', marginBottom: '6px' }}>{EDITIONS.length} albums · Clique pour ouvrir</p>
+            <p style={{ fontSize: '11px', color: '#4A5A7A', marginBottom: '6px' }}>{EDITIONS.length} albums · Clique pour voir les statistiques détaillées</p>
             {EDITIONS.map((ed) => <EditionRow key={ed.id} editionId={ed.id} />)}
           </div>
         )}

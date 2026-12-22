@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
 import type { Sticker } from '../types';
-import { useCollectionStore, useUIStore } from '../store/index';
-import { BG, STICKERS_BY_EDITION } from '../data/stickers';
+import { useCollectionStore } from '../store/index';
+import { useNav } from '../hooks/useNav';
+import { Overlay } from '../ui';
+import { BG } from '../data/stickers';
 import { useNeighborStickers } from '../hooks';
+import { findPhotoTuple, expandPhoto, usePhoto, usePhotoStore } from '../lib/photos';
+
+const TYPE_LABEL: Record<string, string> = { badge: 'Écusson', stadium: 'Stade', logo: 'Logo', special: 'Spécial', player: 'Joueur', shiny: '⭐ Brillant' };
 
 interface Props {
   editionId: string;
@@ -12,16 +17,18 @@ interface Props {
 
 export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) => {
   const { isOwned, setOwned, getDuplicates, setDuplicates } = useCollectionStore();
-  const { goPlayer, selectSticker } = useUIStore();
-  const neighbors = useNeighborStickers(editionId, sticker?.number ?? 0, 5);
+  const { goPlayer, selectSticker } = useNav();
+  const neighbors = useNeighborStickers(editionId, sticker?.number ?? null, 5);
   const [lightbox, setLightbox] = useState(false);
+  const photo = usePhoto(sticker);
+  const photoMaps = usePhotoStore((s) => s.maps);
 
   if (!sticker) {
     return (
-      <div style={{ width: '200px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '24px', background: '#0D1526', borderLeft: '1px solid rgba(255,255,255,0.07)' }}>
+      <div style={{ width: '200px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '24px', background: 'var(--bg-card)', borderLeft: '1px solid rgba(255,255,255,0.07)' }}>
         <div style={{ fontSize: '36px', opacity: 0.1, marginBottom: '10px' }}>👆</div>
-        <p style={{ fontSize: '11px', color: '#4A5A7A', lineHeight: 1.5 }}>Clique sur un sticker<br />pour voir ses détails</p>
-        <p style={{ fontSize: '9px', color: '#4A5A7A', marginTop: '8px', opacity: 0.6 }}>Espace = ✓/✕</p>
+        <p style={{ fontSize: '11px', color: 'var(--text-tertiary)', lineHeight: 1.5 }}>Clique sur un sticker<br />pour voir ses détails</p>
+        <p style={{ fontSize: '9px', color: 'var(--text-tertiary)', marginTop: '8px', opacity: 0.6 }}>Espace = ✓/✕</p>
       </div>
     );
   }
@@ -30,26 +37,26 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
   const dupes  = getDuplicates(editionId, sticker.number);
   const bg     = BG[sticker.player?.colKey ?? ''] ?? 'linear-gradient(135deg,#0d1a3a,#1a2f6b)';
   const isBadge = sticker.category === 'badge';
-  const hasImage = !!sticker.imageUrl;
+  const image = sticker.imageUrl ?? photo?.url;
+  const hasImage = !!image;
+  // Crédits obligatoires pour une photo Wikimedia (pas pour une image propre au sticker)
+  const credit = !sticker.imageUrl ? photo : undefined;
 
   return (
     <>
       {/* ── Lightbox image ── */}
       {lightbox && hasImage && (
-        <div
-          onClick={() => setLightbox(false)}
-          style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0,0,0,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', backdropFilter: 'blur(8px)' }}
-        >
-          <img src={sticker.imageUrl} alt={sticker.player?.name} style={{ maxHeight: '85vh', maxWidth: '85vw', objectFit: 'contain', borderRadius: '16px', boxShadow: '0 24px 64px rgba(0,0,0,0.8)' }} />
-          <button onClick={() => setLightbox(false)} style={{ position: 'absolute', top: '16px', right: '16px', width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', fontSize: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
-        </div>
+        <Overlay onClose={() => setLightbox(false)} label={`Image de ${sticker.player?.name ?? 'sticker'}`} zIndex={200} background="rgba(0,0,0,0.92)">
+          <img src={image} alt={sticker.player?.name} onClick={() => setLightbox(false)} style={{ maxHeight: '85vh', maxWidth: '85vw', objectFit: 'contain', borderRadius: '16px', boxShadow: '0 24px 64px rgba(0,0,0,0.8)' }} />
+          <button onClick={() => setLightbox(false)} aria-label="Fermer" style={{ position: 'absolute', top: '16px', right: '16px', width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', fontSize: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
+        </Overlay>
       )}
 
-      <div style={{ width: '210px', flexShrink: 0, overflowY: 'auto', background: '#0D1526', borderLeft: '1px solid rgba(255,255,255,0.07)' }}>
+      <div style={{ width: '210px', flexShrink: 0, overflowY: 'auto', background: 'var(--bg-card)', borderLeft: '1px solid rgba(255,255,255,0.07)' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-          <span style={{ fontSize: '10px', fontWeight: 700, color: '#4A5A7A', textTransform: 'uppercase', letterSpacing: '1px' }}>Détail</span>
-          <button onClick={onClose} style={{ width: '24px', height: '24px', borderRadius: '6px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', color: '#4A5A7A', fontSize: '16px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
+          <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '1px' }}>Détail</span>
+          <button onClick={onClose} aria-label="Fermer le détail" style={{ width: '24px', height: '24px', borderRadius: '6px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-tertiary)', fontSize: '16px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
         </div>
 
         <div style={{ padding: '14px' }}>
@@ -62,7 +69,7 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
               background: hasImage ? '#000' : bg,
               cursor: hasImage ? 'zoom-in' : 'default',
               boxShadow: owned
-                ? `0 4px 20px rgba(0,0,0,0.5), 0 0 0 2px ${dupes > 0 ? '#C9A227' : '#2ECC71'}`
+                ? `0 4px 20px rgba(0,0,0,0.5), 0 0 0 2px ${dupes > 0 ? 'var(--gold)' : 'var(--green)'}`
                 : '0 4px 20px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'transform 0.15s, box-shadow 0.15s',
@@ -72,7 +79,7 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
           >
             {hasImage ? (
               <>
-                <img src={sticker.imageUrl} alt={sticker.player?.name ?? ''} style={{ width: '100%', height: '100%', objectFit: 'cover', filter: owned ? 'none' : 'grayscale(50%) brightness(0.6)' }} />
+                <img src={image} alt={sticker.player?.name ?? ''} style={{ width: '100%', height: '100%', objectFit: 'cover', filter: owned ? 'none' : 'grayscale(50%) brightness(0.6)' }} />
                 {/* Zoom hint */}
                 <div style={{ position: 'absolute', bottom: '4px', right: '4px', background: 'rgba(0,0,0,0.5)', borderRadius: '4px', padding: '2px 4px', fontSize: '9px', color: 'rgba(255,255,255,0.7)' }}>🔍</div>
               </>
@@ -93,20 +100,31 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
             {sticker.isShiny && <span style={{ position: 'absolute', top: '5px', right: '6px', zIndex: 10, fontSize: '11px', color: '#FFD700', textShadow: '0 0 6px rgba(255,215,0,0.8)' }}>★</span>}
           </div>
 
+          {credit && (
+            <p style={{ fontSize: '8.5px', color: 'var(--text-tertiary)', textAlign: 'center', margin: '-8px 0 12px', lineHeight: 1.4 }}>
+              📷 <a href={credit.source} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-secondary)' }}>{credit.author}</a>
+              {' · '}
+              {credit.licenseUrl
+                ? <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-secondary)' }}>{credit.license}</a>
+                : credit.license}
+              <br />Wikimedia Commons
+            </p>
+          )}
+
           {/* Name */}
-          <p style={{ fontSize: '14px', fontWeight: 700, color: '#F0F4FF', margin: '0 0 3px', lineHeight: 1.2 }}>{sticker.player?.name}</p>
-          <p style={{ fontSize: '11px', color: '#4A5A7A', margin: '0 0 14px' }}>{sticker.player?.nationality} · {isBadge ? 'Écusson' : sticker.player?.position}</p>
+          <p style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 3px', lineHeight: 1.2 }}>{sticker.player?.name}</p>
+          <p style={{ fontSize: '11px', color: 'var(--text-tertiary)', margin: '0 0 14px' }}>{sticker.player?.nationality} · {isBadge ? 'Écusson' : sticker.player?.position ?? TYPE_LABEL[sticker.category]}</p>
 
           {/* Info rows */}
           <div style={{ borderTop: '1px solid rgba(255,255,255,0.07)', marginBottom: '14px' }}>
             {[
               ['N° sticker', `#${sticker.number}`],
-              ...(!isBadge ? [['N° maillot', `#${sticker.player?.jerseyNumber}`], ['Club', sticker.player?.club || '—']] : []),
-              ['Type', sticker.isShiny ? '⭐ Shiny' : isBadge ? 'Écusson' : 'Joueur'],
+              ...(sticker.player?.playerKey ? [['N° maillot', sticker.player.jerseyNumber ? `#${sticker.player.jerseyNumber}` : '—'], ['Club', sticker.player.club || '—']] : []),
+              ['Type', sticker.isShiny ? '⭐ Brillant' : TYPE_LABEL[sticker.category] ?? 'Spécial'],
             ].map(([label, value]) => (
               <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                <span style={{ fontSize: '10px', color: '#4A5A7A' }}>{label}</span>
-                <span style={{ fontSize: '10px', fontWeight: 600, color: '#8A9BBF' }}>{value}</span>
+                <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>{label}</span>
+                <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-secondary)' }}>{value}</span>
               </div>
             ))}
           </div>
@@ -114,7 +132,7 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
           {/* Own button */}
           <button
             onClick={() => setOwned(editionId, sticker.number, !owned)}
-            style={{ width: '100%', padding: '9px', borderRadius: '10px', fontSize: '12px', fontWeight: 700, border: `1px solid ${owned ? '#2ECC71' : 'rgba(255,255,255,0.1)'}`, background: owned ? 'rgba(46,204,113,0.1)' : 'rgba(255,255,255,0.04)', color: owned ? '#2ECC71' : '#8A9BBF', cursor: 'pointer', transition: 'all 0.15s', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', boxSizing: 'border-box' }}
+            style={{ width: '100%', padding: '9px', borderRadius: '10px', fontSize: '12px', fontWeight: 700, border: `1px solid ${owned ? 'var(--green)' : 'rgba(255,255,255,0.1)'}`, background: owned ? 'rgba(46,204,113,0.1)' : 'rgba(255,255,255,0.04)', color: owned ? 'var(--green)' : 'var(--text-secondary)', cursor: 'pointer', transition: 'all 0.15s', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', boxSizing: 'border-box' }}
           >
             {owned ? '✓ Dans ma collection' : '+ Ajouter'}
           </button>
@@ -122,33 +140,35 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
           {/* Duplicates */}
           {owned && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px' }}>
-              <span style={{ fontSize: '10px', color: '#4A5A7A', flex: 1 }}>Doublons</span>
-              <button onClick={() => setDuplicates(editionId, sticker.number, -1)} style={{ width: '26px', height: '26px', borderRadius: '7px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)', color: '#F0F4FF', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>−</button>
-              <span style={{ fontSize: '13px', fontWeight: 700, color: dupes > 0 ? '#C9A227' : '#4A5A7A', minWidth: '20px', textAlign: 'center' }}>{dupes}</span>
-              <button onClick={() => setDuplicates(editionId, sticker.number, 1)} style={{ width: '26px', height: '26px', borderRadius: '7px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)', color: '#F0F4FF', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
+              <span style={{ fontSize: '10px', color: 'var(--text-tertiary)', flex: 1 }}>Doublons</span>
+              <button onClick={() => setDuplicates(editionId, sticker.number, -1)} style={{ width: '26px', height: '26px', borderRadius: '7px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)', color: 'var(--text-primary)', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>−</button>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: dupes > 0 ? 'var(--gold)' : 'var(--text-tertiary)', minWidth: '20px', textAlign: 'center' }}>{dupes}</span>
+              <button onClick={() => setDuplicates(editionId, sticker.number, 1)} style={{ width: '26px', height: '26px', borderRadius: '7px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)', color: 'var(--text-primary)', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
             </div>
           )}
 
           {/* Neighbors */}
           {neighbors.length > 0 && (
             <div style={{ marginTop: '16px' }}>
-              <p style={{ fontSize: '9px', color: '#4A5A7A', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '8px' }}>Stickers voisins</p>
+              <p style={{ fontSize: '9px', color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '8px' }}>Stickers voisins</p>
               <div style={{ display: 'flex', gap: '5px', overflowX: 'auto', paddingBottom: '4px', scrollbarWidth: 'none' }}>
                 {neighbors.map((nb) => {
                   const nbBg = BG[nb.player?.colKey ?? ''] ?? 'linear-gradient(135deg,#0d1a3a,#1a2f6b)';
                   const nbOwned = isOwned(editionId, nb.number);
                   const isCurrent = nb.id === sticker.id;
+                  const nbTuple = nb.imageUrl ? undefined : findPhotoTuple(photoMaps, nb);
+                  const nbImage = nb.imageUrl ?? (nbTuple ? expandPhoto(nbTuple).url : undefined);
                   return (
-                    <div key={nb.id} onClick={() => selectSticker(nb.number as number)} style={{ flexShrink: 0, width: '44px', cursor: 'pointer', borderRadius: '8px', overflow: 'hidden', border: `1px solid ${isCurrent ? '#C9A227' : nbOwned ? '#2ECC71' : 'rgba(255,255,255,0.07)'}` }}>
-                      <div style={{ aspectRatio: '3/4', background: nb.imageUrl ? '#000' : nbBg, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
-                        {nb.imageUrl
-                          ? <img src={nb.imageUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', filter: nbOwned ? 'none' : 'grayscale(60%) brightness(0.5)' }} />
+                    <div key={nb.id} onClick={() => selectSticker(nb.number)} style={{ flexShrink: 0, width: '44px', cursor: 'pointer', borderRadius: '8px', overflow: 'hidden', border: `1px solid ${isCurrent ? 'var(--gold)' : nbOwned ? 'var(--green)' : 'rgba(255,255,255,0.07)'}` }}>
+                      <div style={{ aspectRatio: '3/4', background: nbImage ? '#000' : nbBg, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
+                        {nbImage
+                          ? <img loading="lazy" src={nbImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', filter: nbOwned ? 'none' : 'grayscale(60%) brightness(0.5)' }} />
                           : <span style={{ fontSize: '16px' }}>{nb.player?.flag}</span>
                         }
                         <span style={{ position: 'absolute', top: '1px', left: '2px', fontSize: '6px', color: 'rgba(255,255,255,0.8)', background: 'rgba(0,0,0,0.5)', padding: '1px 2px', borderRadius: '2px' }}>{nb.number}</span>
                       </div>
-                      <div style={{ padding: '2px 3px', background: '#0D1526' }}>
-                        <p style={{ fontSize: '6.5px', color: '#4A5A7A', textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>{nb.player?.name.split(' ').pop()}</p>
+                      <div style={{ padding: '2px 3px', background: 'var(--bg-card)' }}>
+                        <p style={{ fontSize: '6.5px', color: 'var(--text-tertiary)', textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>{nb.player?.name.split(' ').pop()}</p>
                       </div>
                     </div>
                   );
@@ -161,7 +181,7 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
           {sticker.player?.playerKey && (
             <button
               onClick={() => goPlayer(sticker.player!.playerKey!)}
-              style={{ width: '100%', marginTop: '12px', padding: '8px', borderRadius: '10px', fontSize: '11px', border: '1px solid rgba(255,255,255,0.07)', background: 'transparent', color: '#8A9BBF', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', transition: 'all 0.12s', boxSizing: 'border-box' }}
+              style={{ width: '100%', marginTop: '12px', padding: '8px', borderRadius: '10px', fontSize: '11px', border: '1px solid rgba(255,255,255,0.07)', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', transition: 'all 0.12s', boxSizing: 'border-box' }}
               onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'; }}
             >

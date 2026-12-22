@@ -132,8 +132,21 @@ html, body, #root {
   .mobile-detail-sheet { display: flex !important; }
   .mobile-detail-content > div { width: 100% !important; border-left: none !important; max-height: none !important; }
   .hide-mobile { display: none !important; }
-  .album-grid-mobile { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)) !important; }
+
 }
 @media (min-width: 641px) {
   .mobile-detail-sheet { display: none !important; }
 }
+
+/* Focus clavier visible partout */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Statistiques de progression */
+.stats-line:hover, .stats-line:focus-visible { background: rgba(255,255,255,0.04) !important; }
+.stats-chip:hover, .stats-chip:focus-visible { border-color: var(--border-gold) !important; }
+
+/* Texte lu par les lecteurs d'écran seulement */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
