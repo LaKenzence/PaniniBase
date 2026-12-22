@@ -11,6 +11,7 @@ export const paths = {
   collection: () => '/collection',
   profile: (username: string) => `/u/${encodeURIComponent(username)}`,
   about: () => '/a-propos',
+  share: (editionId: string) => `/partage/${encodeURIComponent(editionId)}`,
   trade: (code?: string | null) => `/echanges${code ? `?code=${encodeURIComponent(code)}` : ''}`,
 };
 
@@ -46,6 +47,7 @@ export function useNav() {
     goAlbum: (editionId: string, sticker?: StickerNumber | null) => navigate(paths.album(editionId, sticker)),
     goPlayer: (playerKey: string) => navigate(paths.player(playerKey)),
     goTrade: (code?: string | null) => navigate(paths.trade(code)),
+    goShare: (editionId: string) => navigate(paths.share(editionId)),
     goBack,
     selectSticker,
   };

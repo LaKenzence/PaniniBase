@@ -16,6 +16,7 @@ const AlbumView  = lazy(() => import('./views/AlbumView').then((m) => ({ default
 const PlayerView = lazy(() => import('./views/PlayerView').then((m) => ({ default: m.PlayerView })));
 const TradeView  = lazy(() => import('./views/TradeView').then((m) => ({ default: m.TradeView })));
 const PublicProfileView = lazy(() => import('./views/PublicProfileView').then((m) => ({ default: m.PublicProfileView })));
+const ShareView  = lazy(() => import('./views/ShareView').then((m) => ({ default: m.ShareView })));
 const StatsView  = lazy(() => import('./views/StatsView').then((m) => ({ default: m.StatsView })));
 const AboutView  = lazy(() => import('./views/AboutView').then((m) => ({ default: m.AboutView })));
 
@@ -210,6 +211,7 @@ export default function App() {
             <Route path="/echanges" element={<TradeView />} />
             <Route path="/u/:username" element={<PublicProfileView />} />
             <Route path="/a-propos" element={<AboutView />} />
+            <Route path="/partage/:editionId" element={<ShareView />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

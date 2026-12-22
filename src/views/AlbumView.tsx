@@ -17,7 +17,7 @@ export const AlbumView: React.FC = () => {
     albumFilter, albumSearch, albumTeamFilter,
     setAlbumFilter, setAlbumSearch, setAlbumTeamFilter, resetAlbumFilters,
   } = useUIStore();
-  const { editionId: routeEditionId, selectedSticker: selectedCode, goHome, selectSticker } = useNav();
+  const { editionId: routeEditionId, selectedSticker: selectedCode, goHome, goShare, selectSticker } = useNav();
   const { isOwned, setOwned, setManyOwned } = useCollectionStore();
 
   const [viewMode, setViewMode]       = useState<ViewMode>('grid');
@@ -173,6 +173,14 @@ export const AlbumView: React.FC = () => {
               style={{ padding: '4px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: 700, background: 'rgba(201,162,39,0.08)', border: '1px solid rgba(201,162,39,0.3)', color: 'var(--gold)', cursor: 'pointer' }}
             >
               ⚡ Scan
+            </button>
+            {/* Partager manquants et doubles */}
+            <button
+              onClick={() => goShare(editionId)}
+              style={{ padding: '4px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: 700, background: 'rgba(201,162,39,0.12)', border: '1px solid rgba(201,162,39,0.35)', color: 'var(--gold)', cursor: 'pointer' }}
+              title="Partager mes manquants et mes doubles"
+            >
+              📤 Partager
             </button>
             {/* Sélection multiple toggle */}
             <button
