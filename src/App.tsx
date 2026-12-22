@@ -19,6 +19,7 @@ const PublicProfileView = lazy(() => import('./views/PublicProfileView').then((m
 const ShareView  = lazy(() => import('./views/ShareView').then((m) => ({ default: m.ShareView })));
 const StatsView  = lazy(() => import('./views/StatsView').then((m) => ({ default: m.StatsView })));
 const AboutView  = lazy(() => import('./views/AboutView').then((m) => ({ default: m.AboutView })));
+const AlbumStatsView = lazy(() => import('./views/AlbumStatsView').then((m) => ({ default: m.AlbumStatsView })));
 
 const Loading = () => (
   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-tertiary)' }}>Chargement…</div>
@@ -208,6 +209,7 @@ export default function App() {
             <Route path="/album/:editionId" element={<AlbumView />} />
             <Route path="/joueur/:playerKey" element={<PlayerView />} />
             <Route path="/collection" element={<StatsView />} />
+            <Route path="/collection/:editionId" element={<AlbumStatsView />} />
             <Route path="/echanges" element={<TradeView />} />
             <Route path="/u/:username" element={<PublicProfileView />} />
             <Route path="/a-propos" element={<AboutView />} />

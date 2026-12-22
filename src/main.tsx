@@ -4,9 +4,11 @@ import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import App from './App';
 import { registerServiceWorker } from './registerSW';
+import { startProgressTracking } from './store/progressHistory';
 
 // PWA : cache hors ligne de l'app (prod uniquement)
 registerServiceWorker();
+startProgressTracking();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
