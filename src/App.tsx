@@ -5,6 +5,7 @@ import { GlobalSearch } from './components/GlobalSearch';
 import { HomeView } from './views/HomeView';
 import { AuthModal } from './components/AuthModal';
 import { NotFound } from './components/NotFound';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { NewPasswordModal } from './components/NewPasswordModal';
 import { ProfileSettings } from './components/ProfileSettings';
 import { paths } from './hooks/useNav';
@@ -203,20 +204,22 @@ export default function App() {
 
       {/* ── Main ── */}
       <main style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden' }}>
-        <Suspense fallback={<Loading />}>
-          <Routes>
-            <Route path="/" element={<LegacyTradeRedirect />} />
-            <Route path="/album/:editionId" element={<AlbumView />} />
-            <Route path="/joueur/:playerKey" element={<PlayerView />} />
-            <Route path="/collection" element={<StatsView />} />
-            <Route path="/collection/:editionId" element={<AlbumStatsView />} />
-            <Route path="/echanges" element={<TradeView />} />
-            <Route path="/u/:username" element={<PublicProfileView />} />
-            <Route path="/a-propos" element={<AboutView />} />
-            <Route path="/partage/:editionId" element={<ShareView />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+        <ErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<Loading />}>
+            <Routes>
+              <Route path="/" element={<LegacyTradeRedirect />} />
+              <Route path="/album/:editionId" element={<AlbumView />} />
+              <Route path="/joueur/:playerKey" element={<PlayerView />} />
+              <Route path="/collection" element={<StatsView />} />
+              <Route path="/collection/:editionId" element={<AlbumStatsView />} />
+              <Route path="/echanges" element={<TradeView />} />
+              <Route path="/u/:username" element={<PublicProfileView />} />
+              <Route path="/a-propos" element={<AboutView />} />
+              <Route path="/partage/:editionId" element={<ShareView />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
       </main>
 
       {/* ── Mobile bottom nav ── */}
