@@ -1,6 +1,7 @@
 import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
 import type { CollectionMap, Sticker } from '../types';
 import { collectionKey } from './collection';
+import { t, albumName } from '../i18n';
 
 /** Un double à partager : le sticker et son nombre d'exemplaires en trop. */
 export interface DupeItem {
@@ -144,8 +145,6 @@ export function parseShareSearch(editionId: string, search: URLSearchParams): Re
 
 // ─── Texte à copier ──────────────────────────────────────────────────────────
 
-const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
-
 export function dupeTokens(dupes: DupeItem[]): string[] {
   return encodeDupes(dupes).split(',').filter(Boolean).map((t) => t.replace(/\*(\d+)/, ' (×$1)'));
 }
@@ -153,14 +152,14 @@ export function dupeTokens(dupes: DupeItem[]): string[] {
 /** Texte prêt à coller dans une messagerie. */
 export function shareText(list: ShareList, url?: string): string {
   const edition = EDITIONS.find((e) => e.id === list.editionId);
-  const lines = [`⚽ Panini ${edition?.label ?? list.editionId}`];
+  const lines = [`⚽ Panini ${edition ? albumName(edition.label, t) : list.editionId}`];
   lines.push('');
-  lines.push(`❌ Il me manque (${list.missing.length}) :`);
-  lines.push(list.missing.length ? compactCodes(list.missing.map((s) => s.number)).join(', ') : 'rien, album complet !');
+  lines.push(t('❌ Il me manque ({n}) :', { n: list.missing.length }));
+  lines.push(list.missing.length ? compactCodes(list.missing.map((s) => s.number)).join(', ') : t('rien, album complet !'));
   lines.push('');
   const totalDupes = list.dupes.reduce((n, d) => n + d.count, 0);
-  lines.push(`🔁 Mes doubles (${plural(totalDupes, 'sticker')}) :`);
-  lines.push(list.dupes.length ? dupeTokens(list.dupes).join(', ') : 'aucun pour l\'instant');
+  lines.push(t('🔁 Mes doubles ({n} sticker) :|🔁 Mes doubles ({n} stickers) :', { n: totalDupes }));
+  lines.push(list.dupes.length ? dupeTokens(list.dupes).join(', ') : t("aucun pour l'instant"));
   if (url) {
     lines.push('');
     lines.push(`👉 ${url}`);

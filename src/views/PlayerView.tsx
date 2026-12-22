@@ -4,6 +4,7 @@ import { useCollectionStore } from '../store';
 import { useNav } from '../hooks/useNav';
 import { usePhoto } from '../lib/photos';
 import type { Sticker } from '../types';
+import { useT } from '../i18n';
 
 /** Photo du joueur (sa dernière Coupe du Monde), sinon son drapeau. */
 const PlayerAvatar: React.FC<{ sticker?: Sticker; flag: string }> = ({ sticker, flag }) => {
@@ -17,6 +18,7 @@ const PlayerAvatar: React.FC<{ sticker?: Sticker; flag: string }> = ({ sticker, 
 };
 
 export const PlayerView: React.FC = () => {
+  const t = useT();
   const { playerKey: selectedPlayerKey, goBack, goAlbum } = useNav();
   const { isOwned } = useCollectionStore();
 
@@ -25,7 +27,7 @@ export const PlayerView: React.FC = () => {
   if (!player) {
     return (
       <div className="flex-1 flex items-center justify-center">
-        <p className="text-[var(--color-text-tertiary)] text-sm">Joueur introuvable</p>
+        <p className="text-[var(--color-text-tertiary)] text-sm">{t('Joueur introuvable')}</p>
       </div>
     );
   }
@@ -45,9 +47,9 @@ export const PlayerView: React.FC = () => {
         <PlayerAvatar sticker={appearances[appearances.length - 1]?.sticker} flag={player.flag} />
         <div>
           <h2 className="text-[18px] font-semibold text-[var(--color-text-primary)]">{player.name}</h2>
-          <p className="text-[11.5px] text-[var(--color-text-secondary)] mt-0.5">{player.flag} {player.nationality} · {player.position}</p>
+          <p className="text-[11.5px] text-[var(--color-text-secondary)] mt-0.5">{player.flag} {t(player.nationality)} · {t(player.position)}</p>
           <p className="text-[11px] text-[var(--color-text-tertiary)] mt-0.5">
-            {appearances.length} apparition{appearances.length > 1 ? 's' : ''} Panini Coupe du Monde
+            {t('{n} apparition Panini Coupe du Monde|{n} apparitions Panini Coupe du Monde', { n: appearances.length })}
           </p>
         </div>
       </div>
@@ -55,10 +57,10 @@ export const PlayerView: React.FC = () => {
       {/* Back button */}
       <div className="px-5 pt-4">
         <button onClick={goBack} className="flex items-center gap-1 text-[11.5px] text-[var(--color-text-secondary)] border border-[var(--color-border-secondary)] rounded-lg px-2.5 py-1 hover:bg-[var(--color-background-secondary)] transition-colors mb-4">
-          ← Retour
+          {t('← Retour')}
         </button>
 
-        <p className="text-[11.5px] font-medium text-[var(--color-text-secondary)] uppercase tracking-wider mb-3">Toutes les apparitions Panini</p>
+        <p className="text-[11.5px] font-medium text-[var(--color-text-secondary)] uppercase tracking-wider mb-3">{t('Toutes les apparitions Panini')}</p>
 
         <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))' }}>
           {appearances.map(({ edition, sticker, owned }) => {

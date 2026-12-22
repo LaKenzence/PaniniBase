@@ -1,5 +1,6 @@
 import React from 'react';
 import { Button } from '../ui';
+import { t } from '../i18n';
 
 interface Props {
   children: React.ReactNode;
@@ -59,14 +60,14 @@ export class ErrorBoundary extends React.Component<Props, State> {
       >
         <div style={{ fontSize: '40px', marginBottom: '12px' }}>{chunk ? '🔄' : '😵'}</div>
         <h1 style={{ fontSize: '17px', fontWeight: 800, margin: '0 0 8px' }}>
-          {chunk ? 'Une nouvelle version est en ligne' : 'Oups, cette page a planté'}
+          {chunk ? t('Une nouvelle version est en ligne') : t('Oups, cette page a planté')}
         </h1>
         <p style={{ fontSize: '13px', color: 'var(--text-secondary)', maxWidth: '340px', lineHeight: 1.6, margin: '0 0 20px' }}>
           {chunk
-            ? 'Recharge la page pour la récupérer.'
-            : 'Recharge la page pour réessayer. Ta collection est sauvegardée, tu ne perds rien.'}
+            ? t('Recharge la page pour la récupérer.')
+            : t('Recharge la page pour réessayer. Ta collection est sauvegardée, tu ne perds rien.')}
         </p>
-        <Button onClick={() => { sessionStorage.removeItem(RELOAD_FLAG); window.location.reload(); }}>↻ Recharger</Button>
+        <Button onClick={() => { sessionStorage.removeItem(RELOAD_FLAG); window.location.reload(); }}>{t('↻ Recharger')}</Button>
       </div>
     );
   }

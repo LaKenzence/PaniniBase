@@ -11,11 +11,13 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { DetailPanel } from '../components/DetailPanel';
 import { openShortcutsHelp } from '../components/ShortcutsHelp';
 import type { AlbumFilter } from '../types';
+import { useT, albumName } from '../i18n';
 
 type Position = 'all' | 'Gardien' | 'Défenseur' | 'Milieu' | 'Attaquant';
 type ViewMode = 'grid' | 'list';
 
 export const AlbumView: React.FC = () => {
+  const t = useT();
   const {
     albumFilter, albumSearch, albumTeamFilter,
     setAlbumFilter, setAlbumSearch, setAlbumTeamFilter, resetAlbumFilters,
@@ -68,7 +70,7 @@ export const AlbumView: React.FC = () => {
         e.preventDefault();
         const cur = isOwned(editionId, selectedStickerNumber);
         setOwned(editionId, selectedStickerNumber, !cur);
-        notify(cur ? '✕ Retiré de ta collection' : '✓ Ajouté à ta collection');
+        notify(cur ? t('✕ Retiré de ta collection') : t('✓ Ajouté à ta collection'));
       }
       // Escape = désélectionner / quitter mode select
       if (e.code === 'Escape') {
@@ -82,7 +84,7 @@ export const AlbumView: React.FC = () => {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [selectedStickerNumber, selectMode, editionId, isOwned, setOwned, selectSticker, scanOpen]);
+  }, [selectedStickerNumber, selectMode, editionId, isOwned, setOwned, selectSticker, scanOpen, t]);
 
   // ── Sélection multiple ───────────────────────────────────────────────────────
   const toggleSelect = useCallback((id: string) => {
@@ -108,7 +110,7 @@ export const AlbumView: React.FC = () => {
     const count = toAdd.length;
     setSelected(new Set());
     setSelectMode(false);
-    notify(`✓ ${count} sticker${count > 1 ? 's' : ''} ajouté${count > 1 ? 's' : ''} !`);
+    notify(t('✓ {n} sticker ajouté !|✓ {n} stickers ajoutés !', { n: count }));
   };
 
   const removeAllSelected = () => {
@@ -117,7 +119,7 @@ export const AlbumView: React.FC = () => {
     const count = toRemove.length;
     setSelected(new Set());
     setSelectMode(false);
-    notify(`✕ ${count} sticker${count > 1 ? 's' : ''} retiré${count > 1 ? 's' : ''}`);
+    notify(t('✕ {n} sticker retiré|✕ {n} stickers retirés', { n: count }));
   };
 
   const selectAllFiltered = () => {
@@ -125,21 +127,21 @@ export const AlbumView: React.FC = () => {
   };
 
   const filterBtns: Array<{ key: AlbumFilter; label: string; color: string; bg: string }> = [
-    { key: 'all',     label: 'Tous',        color: 'var(--text-primary)', bg: 'rgba(255,255,255,0.07)' },
-    { key: 'owned',   label: '✓ Possédés',  color: 'var(--green)', bg: 'rgba(46,204,113,0.1)' },
-    { key: 'missing', label: '○ Manquants', color: 'var(--red)', bg: 'rgba(231,76,60,0.1)' },
-    { key: 'dupes',   label: '× Doublons',  color: 'var(--gold)', bg: 'rgba(201,162,39,0.1)' },
+    { key: 'all',     label: t('Tous'),        color: 'var(--text-primary)', bg: 'rgba(255,255,255,0.07)' },
+    { key: 'owned',   label: t('✓ Possédés'),  color: 'var(--green)', bg: 'rgba(46,204,113,0.1)' },
+    { key: 'missing', label: t('○ Manquants'), color: 'var(--red)', bg: 'rgba(231,76,60,0.1)' },
+    { key: 'dupes',   label: t('× Doublons'),  color: 'var(--gold)', bg: 'rgba(201,162,39,0.1)' },
   ];
 
   const positions: Array<{ key: Position; label: string; icon: string }> = [
-    { key: 'all',       label: 'Tous',       icon: '👥' },
-    { key: 'Gardien',   label: 'Gardiens',   icon: '🧤' },
-    { key: 'Défenseur', label: 'Défenseurs', icon: '🛡️' },
-    { key: 'Milieu',    label: 'Milieux',    icon: '⚡' },
-    { key: 'Attaquant', label: 'Attaquants', icon: '🎯' },
+    { key: 'all',       label: t('Tous'),       icon: '👥' },
+    { key: 'Gardien',   label: t('Gardiens'),   icon: '🧤' },
+    { key: 'Défenseur', label: t('Défenseurs'), icon: '🛡️' },
+    { key: 'Milieu',    label: t('Milieux'),    icon: '⚡' },
+    { key: 'Attaquant', label: t('Attaquants'), icon: '🎯' },
   ];
 
-  if (!edition) return <NotFound message="Cet album n'existe pas." />;
+  if (!edition) return <NotFound message={t("Cet album n'existe pas.")} />;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden', position: 'relative' }}>
@@ -165,27 +167,27 @@ export const AlbumView: React.FC = () => {
         {/* Title row */}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
           <button onClick={goHome} style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 10px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-secondary)', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
-            ← Albums
+            {t('← Albums')}
           </button>
           <span style={{ fontSize: '18px' }}>{edition.hostFlag}</span>
-          <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)' }}>{edition.label}</span>
+          <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)' }}>{albumName(edition.label, t)}</span>
           <div style={{ marginLeft: 'auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
             {/* Scan rapide */}
             <button
               onClick={() => setScanOpen(true)}
-              aria-label="Ouvrir le scan rapide"
-              title="Cocher vite en ouvrant tes pochettes"
+              aria-label={t('Ouvrir le scan rapide')}
+              title={t('Cocher vite en ouvrant tes pochettes')}
               style={{ padding: '4px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: 700, background: 'rgba(201,162,39,0.08)', border: '1px solid rgba(201,162,39,0.3)', color: 'var(--gold)', cursor: 'pointer' }}
             >
-              ⚡ Scan
+              {t('⚡ Scan')}
             </button>
             {/* Partager manquants et doubles */}
             <button
               onClick={() => goShare(editionId)}
               style={{ padding: '4px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: 700, background: 'rgba(201,162,39,0.12)', border: '1px solid rgba(201,162,39,0.35)', color: 'var(--gold)', cursor: 'pointer' }}
-              title="Partager mes manquants et mes doubles"
+              title={t('Partager mes manquants et mes doubles')}
             >
-              📤 Partager
+              {t('📤 Partager')}
             </button>
             {/* Sélection multiple toggle */}
             <button
@@ -196,9 +198,9 @@ export const AlbumView: React.FC = () => {
                 border: `1px solid ${selectMode ? 'rgba(201,162,39,0.4)' : 'rgba(255,255,255,0.08)'}`,
                 color: selectMode ? 'var(--gold)' : 'var(--text-tertiary)', cursor: 'pointer', transition: 'all 0.15s',
               }}
-              title="Mode sélection multiple (raccourci: S)"
+              title={t('Mode sélection multiple (raccourci: S)')}
             >
-              ☑ Sélection
+              {t('☑ Sélection')}
             </button>
             {/* View mode */}
             <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', padding: '2px', gap: '2px' }}>
@@ -216,10 +218,10 @@ export const AlbumView: React.FC = () => {
         {selectMode && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', padding: '8px 12px', borderRadius: '10px', background: 'rgba(201,162,39,0.06)', border: '1px solid rgba(201,162,39,0.2)' }}>
             <span style={{ fontSize: '11px', color: 'var(--gold)', fontWeight: 600 }}>
-              {selected.size} sélectionné{selected.size > 1 ? 's' : ''}
+              {t('{n} sélectionné|{n} sélectionnés', { n: selected.size })}
             </span>
             <button onClick={selectAllFiltered} style={{ padding: '3px 8px', borderRadius: '6px', fontSize: '10.5px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--text-secondary)', cursor: 'pointer' }}>
-              Tout sélectionner ({filtered.length})
+              {t('Tout sélectionner ({n})', { n: filtered.length })}
             </button>
             <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px' }}>
               <button
@@ -227,17 +229,17 @@ export const AlbumView: React.FC = () => {
                 disabled={selected.size === 0}
                 style={{ padding: '5px 12px', borderRadius: '8px', fontSize: '11px', fontWeight: 700, background: selected.size > 0 ? 'rgba(46,204,113,0.15)' : 'transparent', border: `1px solid ${selected.size > 0 ? 'var(--green)' : 'rgba(255,255,255,0.08)'}`, color: selected.size > 0 ? 'var(--green)' : 'var(--text-tertiary)', cursor: selected.size > 0 ? 'pointer' : 'default' }}
               >
-                ✓ Ajouter
+                {t('✓ Ajouter')}
               </button>
               <button
                 onClick={removeAllSelected}
                 disabled={selected.size === 0}
                 style={{ padding: '5px 12px', borderRadius: '8px', fontSize: '11px', fontWeight: 700, background: selected.size > 0 ? 'rgba(231,76,60,0.12)' : 'transparent', border: `1px solid ${selected.size > 0 ? 'var(--red)' : 'rgba(255,255,255,0.08)'}`, color: selected.size > 0 ? 'var(--red)' : 'var(--text-tertiary)', cursor: selected.size > 0 ? 'pointer' : 'default' }}
               >
-                ✕ Retirer
+                {t('✕ Retirer')}
               </button>
               <button onClick={() => { setSelectMode(false); setSelected(new Set()); }} style={{ padding: '5px 10px', borderRadius: '8px', fontSize: '11px', background: 'transparent', border: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-tertiary)', cursor: 'pointer' }}>
-                Annuler
+                {t('Annuler')}
               </button>
             </div>
           </div>
@@ -246,10 +248,10 @@ export const AlbumView: React.FC = () => {
         {/* Stats */}
         <div style={{ display: 'flex', gap: '20px', marginBottom: '10px' }}>
           {[
-            { val: owned,   lbl: 'Possédés',  color: 'var(--green)' },
-            { val: missing, lbl: 'Manquants',  color: 'var(--red)' },
-            { val: dupes,   lbl: 'Doublons',   color: 'var(--gold)' },
-            { val: total,   lbl: 'Total',      color: 'var(--text-secondary)' },
+            { val: owned,   lbl: t('Possédés'),  color: 'var(--green)' },
+            { val: missing, lbl: t('Manquants'),  color: 'var(--red)' },
+            { val: dupes,   lbl: t('Doublons'),   color: 'var(--gold)' },
+            { val: total,   lbl: t('Total'),      color: 'var(--text-secondary)' },
           ].map(({ val, lbl, color }) => (
             <div key={lbl} style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '16px', fontWeight: 800, color, lineHeight: 1 }}>{val}</div>
@@ -260,10 +262,10 @@ export const AlbumView: React.FC = () => {
             type="button"
             className="hide-mobile"
             onClick={openShortcutsHelp}
-            title="Voir tous les raccourcis clavier"
+            title={t('Voir tous les raccourcis clavier')}
             style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--text-tertiary)', alignSelf: 'flex-end', paddingBottom: '2px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
           >
-            Espace = ✓/✕ · S = sélection · Esc = fermer · <span style={{ textDecoration: 'underline' }}>? = tous les raccourcis</span>
+            {t('Espace = ✓/✕ · S = sélection · Esc = fermer')} · <span style={{ textDecoration: 'underline' }}>{t('? = tous les raccourcis')}</span>
           </button>
         </div>
 
@@ -280,7 +282,8 @@ export const AlbumView: React.FC = () => {
               type="text"
               value={albumSearch}
               onChange={(e) => setAlbumSearch(e.target.value)}
-              placeholder="Joueur ou N°..."
+              placeholder={t('Joueur ou N°...')}
+              aria-label={t('Rechercher dans l’album')}
               style={{ paddingLeft: '26px', paddingRight: '10px', paddingTop: '6px', paddingBottom: '6px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', color: 'var(--text-primary)', fontSize: '12px', outline: 'none', width: '140px' }}
               onFocus={(e) => (e.currentTarget.style.borderColor = 'var(--gold)')}
               onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)')}
@@ -311,13 +314,13 @@ export const AlbumView: React.FC = () => {
         {/* Team chips */}
         <div style={{ display: 'flex', gap: '5px', overflowX: 'auto', paddingBottom: '2px', scrollbarWidth: 'none' }}>
           <button onClick={() => setAlbumTeamFilter(null)} style={{ flexShrink: 0, padding: '3px 10px', borderRadius: '20px', fontSize: '10px', border: `1px solid ${!albumTeamFilter ? 'var(--gold)' : 'rgba(255,255,255,0.07)'}`, background: !albumTeamFilter ? 'rgba(201,162,39,0.1)' : 'transparent', color: !albumTeamFilter ? 'var(--gold)' : 'var(--text-tertiary)', fontWeight: !albumTeamFilter ? 600 : 400, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-            Toutes
+            {t('Toutes')}
           </button>
-          {teamStats.map((t) => {
-            const active = albumTeamFilter === t.name;
+          {teamStats.map((tm) => {
+            const active = albumTeamFilter === tm.name;
             return (
-              <button key={t.name} onClick={() => setAlbumTeamFilter(active ? null : t.name)} style={{ flexShrink: 0, padding: '3px 10px', borderRadius: '20px', fontSize: '10px', border: `1px solid ${active ? 'var(--gold)' : 'rgba(255,255,255,0.07)'}`, background: active ? 'rgba(201,162,39,0.1)' : 'transparent', color: active ? 'var(--gold)' : 'var(--text-tertiary)', fontWeight: active ? 600 : 400, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                {t.flag} {t.name} <span style={{ opacity: 0.4 }}>{t.owned}/{t.total}</span>
+              <button key={tm.name} onClick={() => setAlbumTeamFilter(active ? null : tm.name)} style={{ flexShrink: 0, padding: '3px 10px', borderRadius: '20px', fontSize: '10px', border: `1px solid ${active ? 'var(--gold)' : 'rgba(255,255,255,0.07)'}`, background: active ? 'rgba(201,162,39,0.1)' : 'transparent', color: active ? 'var(--gold)' : 'var(--text-tertiary)', fontWeight: active ? 600 : 400, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                {tm.flag} {t(tm.name)} <span style={{ opacity: 0.4 }}>{tm.owned}/{tm.total}</span>
               </button>
             );
           })}
@@ -330,7 +333,7 @@ export const AlbumView: React.FC = () => {
           {filtered.length === 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-tertiary)' }}>
               <div style={{ fontSize: '48px', opacity: 0.15, marginBottom: '12px' }}>🔍</div>
-              <p style={{ fontSize: '13px' }}>Aucun sticker trouvé</p>
+              <p style={{ fontSize: '13px' }}>{t('Aucun sticker trouvé')}</p>
             </div>
           ) : viewMode === 'grid' ? (
             <VirtualGrid
@@ -394,10 +397,10 @@ export const AlbumView: React.FC = () => {
                     <span style={{ fontSize: '20px', flexShrink: 0 }}>{s.player?.flag}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontSize: '13px', fontWeight: 600, color: ownedSticker ? 'var(--text-primary)' : 'var(--text-secondary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {isBadge ? `Écusson ${s.teamName}` : s.player?.name}
+                        {isBadge ? t('Écusson {team}', { team: t(s.teamName ?? '') }) : s.player?.name}
                       </p>
                       <p style={{ fontSize: '10.5px', color: 'var(--text-tertiary)', margin: '1px 0 0' }}>
-                        {isBadge ? 'Écusson' : [s.player?.position ?? 'Spécial', s.player?.club].filter(Boolean).join(' · ')}
+                        {isBadge ? t('Écusson') : [t(s.player?.position ?? 'Spécial'), s.player?.club].filter(Boolean).join(' · ')}
                       </p>
                     </div>
                     {s.isShiny && (

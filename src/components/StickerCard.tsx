@@ -4,6 +4,7 @@ import { useCollectionStore } from '../store/index';
 import { BG } from '../data/stickers';
 import { collectionKey } from '../lib/collection';
 import { useStickerImage } from '../lib/photos';
+import { useT } from '../i18n';
 
 interface Props {
   sticker: Sticker;
@@ -12,15 +13,16 @@ interface Props {
 }
 
 /** Texte court sur la carte : nom de famille d'un joueur, sinon le type de sticker. */
-const cardLabel = (s: Sticker) => {
+const cardLabel = (s: Sticker, t: (fr: string) => string) => {
   if (s.player?.playerKey) return s.player.name.split(' ').pop();
-  if (s.category === 'stadium') return 'Stade';
-  if (/team (shot|photo)/i.test(s.player?.name ?? '')) return 'Équipe';
-  return s.teamName ?? s.player?.name;
+  if (s.category === 'stadium') return t('Stade');
+  if (/team (shot|photo)/i.test(s.player?.name ?? '')) return t('Équipe');
+  return s.teamName ? t(s.teamName) : s.player?.name;
 };
 
 const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
   // On s'abonne à l'entrée précise : la carte se re-rend quand ce sticker change, et seulement lui.
+  const t = useT();
   const entry = useCollectionStore((s) => s.collection[collectionKey(sticker.editionId, sticker.number)]);
 
   const owned = entry?.owned ?? false;
@@ -46,7 +48,7 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
       role="button"
       tabIndex={0}
       aria-pressed={!!selected}
-      aria-label={`${sticker.player?.name ?? sticker.teamName ?? 'Sticker'} ${sticker.number}${owned ? ', possédé' : ', manquant'}${dupes > 0 ? `, ${dupes} doublon${dupes > 1 ? 's' : ''}` : ''}`}
+      aria-label={`${sticker.player?.name ?? (sticker.teamName ? t(sticker.teamName) : 'Sticker')} ${sticker.number}${owned ? t(', possédé') : t(', manquant')}${dupes > 0 ? `, ${t('{n} doublon|{n} doublons', { n: dupes })}` : ''}`}
       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onClick(); } }}
       style={{
         borderRadius: '12px', overflow: 'hidden', cursor: 'pointer',
@@ -99,7 +101,7 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
             {isBadge ? (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', zIndex: 1 }}>
                 <span style={{ fontSize: '28px', filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.5))' }}>{sticker.player?.flag}</span>
-                <span style={{ fontSize: '7px', color: 'rgba(255,255,255,0.6)', marginTop: '4px', letterSpacing: '0.8px', textTransform: 'uppercase' }}>Écusson</span>
+                <span style={{ fontSize: '7px', color: 'rgba(255,255,255,0.6)', marginTop: '4px', letterSpacing: '0.8px', textTransform: 'uppercase' }}>{t('Écusson')}</span>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', zIndex: 1 }}>
@@ -107,7 +109,7 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
                   {sticker.player?.flag}
                 </div>
                 <span style={{ fontSize: '8px', color: 'rgba(255,255,255,0.92)', fontWeight: 600, maxWidth: '80px', textAlign: 'center', textShadow: '0 1px 3px rgba(0,0,0,0.5)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '0 4px' }}>
-                  {cardLabel(sticker)}
+                  {cardLabel(sticker, t)}
                 </span>
               </div>
             )}
@@ -162,11 +164,11 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
       {/* ── Info row ── */}
       <div style={{ padding: '6px 8px 7px' }}>
         <p style={{ fontSize: '9.5px', fontWeight: 600, color: owned ? 'var(--text-primary)' : 'var(--text-tertiary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '2px' }}>
-          {isBadge ? (sticker.teamName ?? '') : sticker.player?.name}
+          {isBadge ? t(sticker.teamName ?? '') : sticker.player?.name}
         </p>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ fontSize: '8px', color: 'var(--text-tertiary)' }}>
-            {isBadge ? 'Écusson' : sticker.player?.position}
+            {isBadge ? t('Écusson') : sticker.player?.position ? t(sticker.player.position) : ''}
           </span>
           {sticker.isShiny && (
             <span style={{ fontSize: '7px', fontWeight: 700, color: 'var(--gold)', letterSpacing: '0.5px' }}>SHINY</span>
