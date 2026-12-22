@@ -34,7 +34,7 @@ describe('compactCodes / expandToken', () => {
 });
 
 describe('lien de partage', () => {
-  it('fait l\'aller-retour manquants + doubles + pseudo (codes numériques)', () => {
+  it('fait l\'aller-retour manquants + doubles + pseudo', () => {
     const stickers = STICKERS_BY_EDITION['22'];
     const coll = own('22', [[stickers[0].number, 0], [stickers[1].number, 2], [stickers[2].number, 1]]);
     const list = buildShareList('22', coll);
@@ -57,7 +57,7 @@ describe('lien de partage', () => {
 
   it('ignore les codes inconnus et les albums inexistants', () => {
     expect(parseShareSearch('zz', new URLSearchParams('m=1'))).toBeNull();
-    const back = parseShareSearch('22', new URLSearchParams('m=99999,abc&d=2*500'));
+    const back = parseShareSearch('22', new URLSearchParams('m=99999,abc&d=QAT2*500'));
     expect(back?.missing).toEqual([]);
     expect(back?.dupes[0]?.count).toBe(99);
   });
@@ -65,18 +65,18 @@ describe('lien de partage', () => {
 
 describe('texte et correspondances', () => {
   it('produit un texte lisible avec le lien', () => {
-    const list = buildShareList('22', own('22', [[2, 3]]));
+    const list = buildShareList('22', own('22', [['QAT2', 3]]));
     const text = shareText(list, 'https://exemple.fr/x');
     expect(text).toContain('Qatar 2022');
-    expect(text).toContain('2 (×3)');
+    expect(text).toContain('QAT2 (×3)');
     expect(text).toContain('https://exemple.fr/x');
   });
 
   it('trouve ce que chacun peut donner', () => {
-    const a = buildShareList('22', own('22', [[1, 1], [2, 0]]));
-    const b = buildShareList('22', own('22', [[3, 2]]));
+    const a = buildShareList('22', own('22', [['QAT1', 1], ['QAT2', 0]]));
+    const b = buildShareList('22', own('22', [['QAT3', 2]]));
     const m = matchLists(a, b);
-    expect(m.iCanGive.map((s) => s.number)).toEqual([1]);
-    expect(m.theyCanGive.map((s) => s.number)).toEqual([3]);
+    expect(m.iCanGive.map((s) => s.number)).toEqual(['QAT1']);
+    expect(m.theyCanGive.map((s) => s.number)).toEqual(['QAT3']);
   });
 });

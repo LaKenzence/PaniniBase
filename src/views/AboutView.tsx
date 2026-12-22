@@ -90,7 +90,8 @@ export const AboutView: React.FC = () => {
         <Section title="Données personnelles">
           <p style={{ margin: '0 0 8px' }}>
             Avec un compte, PaniniBase enregistre ton adresse email, ton pseudo, ta collection (stickers possédés et doublons) et ton annonce d'échange si tu en crées une.
-            Si tu actives les suggestions d'échange, les autres inscrits voient ton pseudo et les stickers échangeables avec toi.
+            Si tu actives les suggestions d'échange, les autres inscrits voient ton pseudo, le contact que tu as éventuellement indiqué et les stickers échangeables avec toi.
+            Si tu rends ton profil public, toute personne qui connaît ton pseudo peut voir ta collection.
           </p>
           <p style={{ margin: '0 0 8px' }}>
             Ces données servent uniquement au fonctionnement du site. Elles ne sont ni vendues ni partagées. Sans compte, ta collection reste sur ton appareil.

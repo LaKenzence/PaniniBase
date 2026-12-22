@@ -172,6 +172,26 @@ const clearPending = (keys: string[]) =>
 
 type CollectionRow = { edition_id: string; sticker_number: string; owned: boolean; duplicates: number };
 
+// Supabase renvoie 1000 lignes au plus par requête : avec les albums complets,
+// une collection peut dépasser cette limite, on la lit donc page par page.
+const PAGE_SIZE = 1000;
+
+const fetchAllRows = async (userId: string) => {
+  const rows: CollectionRow[] = [];
+  for (;;) {
+    const { data, error } = await supabase
+      .from('collection')
+      .select('edition_id, sticker_number, owned, duplicates')
+      .eq('user_id', userId)
+      .order('edition_id')
+      .order('sticker_number')
+      .range(rows.length, rows.length + PAGE_SIZE - 1);
+    if (error || !data) return { data: null, error };
+    rows.push(...data);
+    if (data.length < PAGE_SIZE) return { data: rows, error: null };
+  }
+};
+
 const rowsToMap = (rows: CollectionRow[]): CollectionMap => {
   const map: CollectionMap = {};
   for (const row of rows) {
@@ -198,10 +218,7 @@ const remoteVersion = () => {
  */
 export const migrateRemoteIfNeeded = async (userId: string): Promise<boolean> => {
   if (remoteVersion() >= COLLECTION_VERSION) return true;
-  const { data, error } = await supabase
-    .from('collection')
-    .select('edition_id, sticker_number, owned, duplicates')
-    .eq('user_id', userId);
+  const { data, error } = await fetchAllRows(userId);
   if (error || !data) {
     reportSyncError('Conversion des numéros', error);
     return false;
@@ -289,10 +306,7 @@ export const useCollectionStore = create<CollectionState>()(
           return;
         }
         await get().flushPending();
-        const { data, error } = await supabase
-          .from('collection')
-          .select('edition_id, sticker_number, owned, duplicates')
-          .eq('user_id', userId);
+        const { data, error } = await fetchAllRows(userId);
         if (error || !data) {
           set({ syncing: false });
           return reportSyncError('Chargement', error);
@@ -305,7 +319,12 @@ export const useCollectionStore = create<CollectionState>()(
           set({ syncing: false });
           return;
         }
-        set({ collection: rowsToMap(data), syncing: false });
+        // Ce qui n'a pas encore pu être envoyé reste prioritaire sur la version distante :
+        // sinon une sauvegarde refusée (migration SQL absente, réseau coupé) serait perdue.
+        const collection = rowsToMap(data);
+        const { collection: current, pendingSync } = get();
+        for (const k of Object.keys(pendingSync)) if (current[k]) collection[k] = current[k];
+        set({ collection, syncing: false });
       },
 
       setOwned: (editionId, number, owned) => get().setManyOwned(editionId, [number], owned),
