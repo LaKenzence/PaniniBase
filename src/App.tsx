@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { useAuthStore, useCollectionStore } from './store/index';
 import { GlobalSearch } from './components/GlobalSearch';
 import { ShortcutsHelp } from './components/ShortcutsHelp';
+import { OnboardingTour } from './components/OnboardingTour';
 import { HomeView } from './views/HomeView';
 import { AuthModal } from './components/AuthModal';
 import { NotFound } from './components/NotFound';
@@ -224,6 +225,7 @@ export default function App() {
       </main>
 
       <ShortcutsHelp />
+      <OnboardingTour />
 
       {/* ── Mobile bottom nav ── */}
       <nav className="mobile-nav" style={{ flexShrink: 0, display: 'flex', background: 'var(--bg-card)', borderTop: '1px solid rgba(255,255,255,0.07)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
