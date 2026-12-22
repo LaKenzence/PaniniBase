@@ -163,13 +163,13 @@ export const AlbumView: React.FC = () => {
       <div style={{ flexShrink: 0, padding: '12px 16px', background: 'var(--bg-card)', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
 
         {/* Title row */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-          <button onClick={goHome} style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 10px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-secondary)', fontSize: '11px', cursor: 'pointer' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+          <button onClick={goHome} style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 10px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-secondary)', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
             ← Albums
           </button>
           <span style={{ fontSize: '18px' }}>{edition.hostFlag}</span>
           <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)' }}>{edition.label}</span>
-          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ marginLeft: 'auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
             {/* Scan rapide */}
             <button
               onClick={() => setScanOpen(true)}
