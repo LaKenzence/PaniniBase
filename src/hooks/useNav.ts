@@ -10,6 +10,7 @@ export const paths = {
   player: (playerKey: string) => `/joueur/${encodeURIComponent(playerKey)}`,
   collection: () => '/collection',
   profile: (username: string) => `/u/${encodeURIComponent(username)}`,
+  about: () => '/a-propos',
   trade: (code?: string | null) => `/echanges${code ? `?code=${encodeURIComponent(code)}` : ''}`,
 };
 

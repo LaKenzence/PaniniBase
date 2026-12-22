@@ -17,6 +17,7 @@ const PlayerView = lazy(() => import('./views/PlayerView').then((m) => ({ defaul
 const TradeView  = lazy(() => import('./views/TradeView').then((m) => ({ default: m.TradeView })));
 const PublicProfileView = lazy(() => import('./views/PublicProfileView').then((m) => ({ default: m.PublicProfileView })));
 const StatsView  = lazy(() => import('./views/StatsView').then((m) => ({ default: m.StatsView })));
+const AboutView  = lazy(() => import('./views/AboutView').then((m) => ({ default: m.AboutView })));
 
 const Loading = () => (
   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-tertiary)' }}>Chargement…</div>
@@ -170,6 +171,14 @@ export default function App() {
                     </div>
                     <div style={{ padding: '8px' }}>
                       <button
+                        onClick={() => { setShowUserMenu(false); navigate(paths.about()); }}
+                        style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '10px 12px', borderRadius: '10px', fontSize: '13px', color: 'var(--text-secondary)', background: 'none', border: 'none', cursor: 'pointer', transition: 'background 0.12s', fontFamily: 'inherit' }}
+                        onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
+                        onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
+                      >
+                        ⚙️ Compte et confidentialité
+                      </button>
+                      <button
                         onClick={handleSignOut}
                         style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '10px 12px', borderRadius: '10px', fontSize: '13px', color: '#ff7675', background: 'none', border: 'none', cursor: 'pointer', transition: 'background 0.12s', fontFamily: 'inherit' }}
                         onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(231,76,60,0.1)')}
@@ -200,6 +209,7 @@ export default function App() {
             <Route path="/collection" element={<StatsView />} />
             <Route path="/echanges" element={<TradeView />} />
             <Route path="/u/:username" element={<PublicProfileView />} />
+            <Route path="/a-propos" element={<AboutView />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
@@ -246,7 +256,10 @@ export default function App() {
             <div style={{ margin: '0 20px 16px', borderRadius: '16px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
               <ProfileSettings onNavigate={() => setShowMobileSheet(false)} />
             </div>
-            <div style={{ padding: '0 20px' }}>
+            <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <Button variant="ghost" block onClick={() => { setShowMobileSheet(false); navigate(paths.about()); }} style={{ padding: '14px', fontSize: '14px', borderRadius: '14px' }}>
+                ⚙️ Compte et confidentialité
+              </Button>
               <Button variant="danger" block onClick={handleSignOut} style={{ padding: '16px', fontSize: '15px', borderRadius: '14px' }}>
                 🚪 Se déconnecter
               </Button>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
-import { useNav } from '../hooks/useNav';
+import { Link } from 'react-router-dom';
+import { paths, useNav } from '../hooks/useNav';
 import { useGlobalStats, useEditionStats } from '../hooks';
 
 const AlbumCard: React.FC<{ editionId: string }> = ({ editionId }) => {
@@ -159,6 +160,11 @@ export const HomeView: React.FC = () => {
             <AlbumCard key={ed.id} editionId={ed.id} />
           ))}
         </div>
+
+        <p style={{ marginTop: '28px', textAlign: 'center', fontSize: '10.5px', color: 'var(--text-tertiary)' }}>
+          Projet de fan non officiel, sans lien avec Panini ni la FIFA ·{' '}
+          <Link to={paths.about()} style={{ color: 'var(--text-secondary)' }}>Mentions légales et confidentialité</Link>
+        </p>
       </div>
     </div>
   );
