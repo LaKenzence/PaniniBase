@@ -7,11 +7,11 @@ import { fetchPublicProfile, type PublicProfile } from '../lib/profile';
 import { compareAll, type EditionComparison } from '../lib/compare';
 import { Avatar, Button } from '../ui';
 import type { Sticker } from '../types';
-import { useT, useLocale, albumName } from '../i18n';
+import { playerLabel, useT, useLocale, albumName } from '../i18n';
 
 type State =
   | { status: 'loading' }
-  | { status: 'error'; message: string }
+  | { status: 'error' }
   | { status: 'missing' }
   | { status: 'ok'; profile: PublicProfile };
 
@@ -41,7 +41,7 @@ const Chips: React.FC<{ title: string; color: string; stickers: Sticker[]; editi
           <Link
             key={s.id}
             to={paths.album(editionId, s.number)}
-            title={s.player?.name ?? (s.teamName ? t(s.teamName) : undefined)}
+            title={playerLabel(s, t) ?? (s.teamName ? t(s.teamName) : undefined)}
             style={{ fontSize: '11px', padding: '3px 7px', borderRadius: '6px', background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border-subtle)', color: 'var(--text-primary)', textDecoration: 'none' }}
           >
             {s.number}
@@ -90,6 +90,7 @@ export const PublicProfileView: React.FC = () => {
   const myCollection = useCollectionStore((s) => s.collection);
   const [state, setState] = useState<State>({ status: 'loading' });
   const [copied, setCopied] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!username) return;
@@ -97,9 +98,9 @@ export const PublicProfileView: React.FC = () => {
     setState({ status: 'loading' });
     fetchPublicProfile(username)
       .then((profile) => { if (!cancelled) setState(profile ? { status: 'ok', profile } : { status: 'missing' }); })
-      .catch((e: Error) => { if (!cancelled) setState({ status: 'error', message: e.message }); });
+      .catch((e: Error) => { console.error('[profil]', e.message); if (!cancelled) setState({ status: 'error' }); });
     return () => { cancelled = true; };
-  }, [username]);
+  }, [username, attempt]);
 
   const profile = state.status === 'ok' ? state.profile : null;
   const iHaveSomething = Object.values(myCollection).some((e) => e.owned);
@@ -116,7 +117,12 @@ export const PublicProfileView: React.FC = () => {
 
   const center: React.CSSProperties = { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', padding: '32px', textAlign: 'center', color: 'var(--text-secondary)' };
   if (state.status === 'loading') return <div style={center} role="status">{t('Chargement du profil…')}</div>;
-  if (state.status === 'error') return <div style={center} role="alert">{t('Impossible de charger ce profil ({error}).', { error: state.message })}</div>;
+  if (state.status === 'error') return (
+    <div style={center} role="alert">
+      <p style={{ margin: 0 }}>{t('Impossible de charger ce profil, réessaie dans un instant.')}</p>
+      <Button onClick={() => setAttempt((n) => n + 1)}>{t('Réessayer')}</Button>
+    </div>
+  );
   if (state.status === 'missing') {
     return (
       <div style={center}>

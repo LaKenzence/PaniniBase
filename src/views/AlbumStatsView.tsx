@@ -7,7 +7,7 @@ import { closestTeams, computeEditionBreakdown, gainSince, historySeries, type P
 import { Button } from '../ui';
 import { NotFound } from '../components/NotFound';
 import { ProgressChart } from './ProgressChart';
-import { useT, albumName, currentLocale } from '../i18n';
+import { playerLabel, useT, albumName, currentLocale } from '../i18n';
 
 const fmt = (n: number) => n.toLocaleString(currentLocale());
 
@@ -197,7 +197,7 @@ export const AlbumStatsView: React.FC = () => {
                         style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', padding: '6px 4px', background: 'none', border: 'none', borderRadius: '8px', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
                         <span style={{ fontSize: '10.5px', fontWeight: 700, color: 'var(--text-tertiary)', minWidth: '48px' }}>{t('n° {n}', { n: sticker.number })}</span>
                         <span style={{ fontSize: '12px', color: 'var(--text-primary)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          <span aria-hidden="true">{sticker.player?.flag}</span> {sticker.player?.name ?? t(sticker.teamName ?? '')}
+                          <span aria-hidden="true">{sticker.player?.flag}</span> {playerLabel(sticker, t) ?? t(sticker.teamName ?? '')}
                         </span>
                         <span style={{ fontSize: '12px', fontWeight: 800, color: 'var(--gold)' }}>×{count}</span>
                       </button>

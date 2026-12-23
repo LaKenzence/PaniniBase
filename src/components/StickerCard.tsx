@@ -3,8 +3,8 @@ import type { Sticker } from '../types';
 import { useCollectionStore } from '../store/index';
 import { BG } from '../data/stickers';
 import { collectionKey } from '../lib/collection';
-import { useStickerImage } from '../lib/photos';
-import { useT } from '../i18n';
+import { markImageBroken, useStickerImage } from '../lib/photos';
+import { playerLabel, useT } from '../i18n';
 
 interface Props {
   sticker: Sticker;
@@ -48,7 +48,7 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
       role="button"
       tabIndex={0}
       aria-pressed={!!selected}
-      aria-label={`${sticker.player?.name ?? (sticker.teamName ? t(sticker.teamName) : 'Sticker')} ${sticker.number}${owned ? t(', possédé') : t(', manquant')}${dupes > 0 ? `, ${t('{n} doublon|{n} doublons', { n: dupes })}` : ''}`}
+      aria-label={`${playerLabel(sticker, t) ?? (sticker.teamName ? t(sticker.teamName) : 'Sticker')} ${sticker.number}${owned ? t(', possédé') : t(', manquant')}${dupes > 0 ? `, ${t('{n} doublon|{n} doublons', { n: dupes })}` : ''}`}
       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onClick(); } }}
       style={{
         borderRadius: '12px', overflow: 'hidden', cursor: 'pointer',
@@ -75,6 +75,7 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
           <>
             <img loading="lazy" decoding="async"
               src={image}
+              onError={() => markImageBroken(image)}
               alt={sticker.player?.name ?? ''}
               style={{
                 width: '100%', height: '100%', objectFit: 'cover',
@@ -164,7 +165,7 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
       {/* ── Info row ── */}
       <div style={{ padding: '6px 8px 7px' }}>
         <p style={{ fontSize: '9.5px', fontWeight: 600, color: owned ? 'var(--text-primary)' : 'var(--text-tertiary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '2px' }}>
-          {isBadge ? t(sticker.teamName ?? '') : sticker.player?.name}
+          {isBadge ? t(sticker.teamName ?? '') : playerLabel(sticker, t)}
         </p>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ fontSize: '8px', color: 'var(--text-tertiary)' }}>

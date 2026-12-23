@@ -11,7 +11,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { DetailPanel } from '../components/DetailPanel';
 import { openShortcutsHelp } from '../components/ShortcutsHelp';
 import type { AlbumFilter } from '../types';
-import { useT, albumName } from '../i18n';
+import { playerLabel, useT, albumName } from '../i18n';
 
 type Position = 'all' | 'Gardien' | 'Défenseur' | 'Milieu' | 'Attaquant';
 type ViewMode = 'grid' | 'list';
@@ -397,7 +397,7 @@ export const AlbumView: React.FC = () => {
                     <span style={{ fontSize: '20px', flexShrink: 0 }}>{s.player?.flag}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontSize: '13px', fontWeight: 600, color: ownedSticker ? 'var(--text-primary)' : 'var(--text-secondary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {isBadge ? t('Écusson {team}', { team: t(s.teamName ?? '') }) : s.player?.name}
+                        {isBadge ? t('Écusson {team}', { team: t(s.teamName ?? '') }) : playerLabel(s, t)}
                       </p>
                       <p style={{ fontSize: '10.5px', color: 'var(--text-tertiary)', margin: '1px 0 0' }}>
                         {isBadge ? t('Écusson') : [t(s.player?.position ?? 'Spécial'), s.player?.club].filter(Boolean).join(' · ')}

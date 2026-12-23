@@ -339,6 +339,7 @@ export const en: Record<string, string> = {
   'Toutes': 'All',
   'Aucun sticker trouvé': 'No stickers found',
   'Écusson {team}': '{team} badge',
+  'Photo {team}': '{team} team photo',
   // ── views/HomeView.tsx ──
   '{n} stickers': '{n} stickers',
   '{owned} / {total} catalogués': '{owned} / {total} listed',
@@ -368,7 +369,8 @@ export const en: Record<string, string> = {
   'Tu l\'as, pas {name}': 'You have it, {name} doesn\'t',
   'Manquants des deux côtés': 'Missing on both sides',
   'Chargement du profil…': 'Loading profile…',
-  'Impossible de charger ce profil ({error}).': 'Couldn\'t load this profile ({error}).',
+  'Impossible de charger ce profil, réessaie dans un instant.': 'Couldn\'t load this profile, try again in a moment.',
+  'Réessayer': 'Try again',
   'Ce profil n\'existe pas ou n\'est pas public.': 'This profile doesn\'t exist or isn\'t public.',
   '{n} sticker|{n} stickers': '{n} sticker|{n} stickers',
   'membre depuis {date}': 'member since {date}',

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
 import { useCollectionStore } from '../store';
 import { collectionKey } from '../lib/collection';
+import { fold } from '../lib/text';
 import type { Sticker, AlbumFilter, StickerNumber, CollectionMap } from '../types';
 
 // Les hooks dépendent de `collection` (et non des fonctions stables isOwned/getDuplicates)
@@ -68,16 +69,16 @@ export function useFilteredStickers(editionId: string, filter: AlbumFilter, sear
 
   return useMemo(() => {
     const stickers = STICKERS_BY_EDITION[editionId] ?? [];
-    const q = search.trim().toLowerCase();
+    const q = fold(search.trim());
     return stickers.filter((s: Sticker) => {
       if (filter === 'owned' && !ownedIn(collection, editionId, s.number)) return false;
       if (filter === 'missing' && ownedIn(collection, editionId, s.number)) return false;
       if (filter === 'dupes' && dupesIn(collection, editionId, s.number) === 0) return false;
       if (teamFilter && s.teamName !== teamFilter && s.player?.nationality !== teamFilter) return false;
       if (q) {
-        const matchName = s.player?.name.toLowerCase().includes(q);
+        const matchName = fold(s.player?.name ?? '').includes(q);
         const matchNum = String(s.number).toLowerCase().includes(q);
-        const matchTeam = s.teamName?.toLowerCase().includes(q);
+        const matchTeam = fold(s.teamName ?? '').includes(q);
         if (!matchName && !matchNum && !matchTeam) return false;
       }
       return true;

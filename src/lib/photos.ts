@@ -94,8 +94,23 @@ export function usePhoto(sticker: Sticker | null | undefined): Photo | undefined
   return tuple ? expandCached(tuple) : undefined;
 }
 
-/** Image à afficher : image propre au sticker (Supabase Storage) sinon photo libre. */
+/** Adresses d'images qui n'ont pas pu être chargées (hors ligne, fichier supprimé…). */
+export const useBrokenImages = create<{ urls: Record<string, true> }>(() => ({ urls: {} }));
+
+/** À appeler dans onError d'une image : l'app passe à l'image suivante, sinon au drapeau. */
+export const markImageBroken = (url: string) =>
+  useBrokenImages.setState((s) => ({ urls: { ...s.urls, [url]: true } }));
+
+// Au retour du réseau, on redonne une chance aux images
+if (typeof window !== 'undefined') window.addEventListener('online', () => useBrokenImages.setState({ urls: {} }));
+
+/** Première image qui n'a pas échoué : image propre au sticker (Supabase Storage), sinon photo libre. */
+export const pickImage = (broken: Record<string, true>, ...urls: Array<string | undefined>): string | undefined =>
+  urls.find((url) => url && !broken[url]);
+
+/** Image à afficher pour un sticker, ou undefined (on montre alors son drapeau). */
 export function useStickerImage(sticker: Sticker | null | undefined): string | undefined {
   const photo = usePhoto(sticker);
-  return sticker?.imageUrl ?? photo?.url;
+  const own = sticker?.imageUrl;
+  return useBrokenImages((s) => pickImage(s.urls, own, photo?.url));
 }
