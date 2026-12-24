@@ -23,6 +23,9 @@ const TradeView  = lazy(() => import('./views/TradeView').then((m) => ({ default
 const PublicProfileView = lazy(() => import('./views/PublicProfileView').then((m) => ({ default: m.PublicProfileView })));
 const ShareView  = lazy(() => import('./views/ShareView').then((m) => ({ default: m.ShareView })));
 const StatsView  = lazy(() => import('./views/StatsView').then((m) => ({ default: m.StatsView })));
+const QuestsView = lazy(() => import('./views/QuestsView').then((m) => ({ default: m.QuestsView })));
+const QuestView  = lazy(() => import('./views/QuestView').then((m) => ({ default: m.QuestView })));
+const LineupView = lazy(() => import('./views/LineupView').then((m) => ({ default: m.LineupView })));
 const AboutView  = lazy(() => import('./views/AboutView').then((m) => ({ default: m.AboutView })));
 const AlbumStatsView = lazy(() => import('./views/AlbumStatsView').then((m) => ({ default: m.AlbumStatsView })));
 
@@ -37,7 +40,7 @@ function LegacyTradeRedirect() {
   return code ? <Navigate to={paths.trade(code)} replace /> : <HomeView />;
 }
 
-type NavTab = 'home' | 'collection' | 'trade';
+type NavTab = 'home' | 'collection' | 'challenges' | 'trade';
 
 export default function App() {
   const location = useLocation();
@@ -50,6 +53,7 @@ export default function App() {
   const navActive: NavTab =
     location.pathname.startsWith('/echanges') ? 'trade'
     : location.pathname.startsWith('/collection') ? 'collection'
+    : /^\/(quetes|onze)/.test(location.pathname) ? 'challenges'
     : 'home';
   const [showAuth, setShowAuth]           = useState(false);
   const [showUserMenu, setShowUserMenu]   = useState(false);
@@ -86,6 +90,7 @@ export default function App() {
     if (target === 'home')       navigate(paths.home());
     if (target === 'trade')      navigate(paths.trade());
     if (target === 'collection') navigate(paths.collection());
+    if (target === 'challenges') navigate(paths.quests());
   };
 
 
@@ -101,6 +106,7 @@ export default function App() {
   const navItems: Array<{ key: NavTab; icon: string; label: string }> = [
     { key: 'home',       icon: '⚽', label: N_('Albums') },
     { key: 'collection', icon: '❤️', label: N_('Collection') },
+    { key: 'challenges', icon: '🎯', label: N_('Défis') },
     { key: 'trade',      icon: '🔄', label: N_('Échanges') },
   ];
 
@@ -143,7 +149,7 @@ export default function App() {
                 cursor: 'pointer', transition: 'all 0.12s',
               }}
             >
-              <span>{icon}</span>{t(label)}
+              <span className="nav-icon">{icon}</span>{t(label)}
             </button>
           ))}
         </nav>
@@ -224,6 +230,9 @@ export default function App() {
               <Route path="/collection/:editionId" element={<AlbumStatsView />} />
               <Route path="/echanges" element={<TradeView onSignIn={() => setShowAuth(true)} />} />
               <Route path="/u/:username" element={<PublicProfileView />} />
+              <Route path="/quetes" element={<QuestsView />} />
+              <Route path="/quetes/:questId" element={<QuestView />} />
+              <Route path="/onze" element={<LineupView />} />
               <Route path="/a-propos" element={<AboutView />} />
               <Route path="/partage/:editionId" element={<ShareView />} />
               <Route path="*" element={<NotFound />} />
