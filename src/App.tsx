@@ -150,7 +150,7 @@ export default function App() {
 
         {/* Auth */}
         {!loading && (
-          <div ref={menuRef} style={{ position: 'relative', flexShrink: 0, marginLeft: '8px' }}>
+          <div ref={menuRef} className="header-auth" style={{ position: 'relative', flexShrink: 0 }}>
             {user ? (
               <>
                 <button
@@ -222,7 +222,7 @@ export default function App() {
               <Route path="/joueur/:playerKey" element={<PlayerView />} />
               <Route path="/collection" element={<StatsView />} />
               <Route path="/collection/:editionId" element={<AlbumStatsView />} />
-              <Route path="/echanges" element={<TradeView />} />
+              <Route path="/echanges" element={<TradeView onSignIn={() => setShowAuth(true)} />} />
               <Route path="/u/:username" element={<PublicProfileView />} />
               <Route path="/a-propos" element={<AboutView />} />
               <Route path="/partage/:editionId" element={<ShareView />} />

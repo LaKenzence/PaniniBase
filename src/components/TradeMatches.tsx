@@ -5,7 +5,7 @@ import { getSticker } from '../lib/stickerIndex';
 import { CONTACT_MAX, contactHref, type MatchEntry, type TradeMatch } from '../lib/tradeMatching';
 import { EDITIONS } from '../data/stickers';
 import { Button } from '../ui';
-import { useT, albumName } from '../i18n';
+import { playerLabel, useT, albumName } from '../i18n';
 
 const card: React.CSSProperties = {
   background: 'var(--bg-card)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '16px',
@@ -21,7 +21,7 @@ const editionYear = (id: string) => EDITIONS.find((e) => e.id === id)?.year ?? i
 const Pill: React.FC<{ entry: MatchEntry; color: string }> = ({ entry, color }) => {
   const t = useT();
   const s = getSticker(entry.editionId, entry.number);
-  const label = s?.player?.name ?? (s?.teamName ? t(s.teamName) : `#${entry.number}`);
+  const label = (s && playerLabel(s, t)) ?? (s?.teamName ? t(s.teamName) : `#${entry.number}`);
   return (
     <span
       title={`${editionYear(entry.editionId)} · #${entry.number}`}

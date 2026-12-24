@@ -14,6 +14,7 @@ const usedKeys = () => {
   for (const src of Object.values(sources)) {
     for (const m of src.matchAll(/\b(?:t|tr|N_)\(\s*(['"`])((?:\\.|(?!\1).)*)\1/g)) keys.add(m[2].replace(/\\(['"`])/g, '$1'));
   }
+  keys.add('Photo {team}'); // playerLabel(), dans i18n/index.ts
   keys.add('Écusson {team}'); // stickerName(), dans i18n/index.ts
   ['Gardien', 'Défenseur', 'Milieu', 'Attaquant'].forEach((k) => keys.add(k)); // postes des données
   // Noms d'albums (albumName) et pays hôtes

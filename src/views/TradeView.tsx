@@ -7,10 +7,11 @@ import { getSticker } from '../lib/stickerIndex';
 import { collectionKey } from '../lib/collection';
 import { STICKERS_BY_EDITION, EDITIONS, BG } from '../data/stickers';
 import type { Sticker } from '../types';
-import { useStickerImage } from '../lib/photos';
+import { markImageBroken, useStickerImage } from '../lib/photos';
 import { TradeMatches } from '../components/TradeMatches';
 import { QrCode } from '../components/QrCode';
-import { useT } from '../i18n';
+import { playerLabel, useT } from '../i18n';
+import { Button } from '../ui';
 
 const StickerChip: React.FC<{ sticker: Sticker; tag?: string; tagColor?: string; onRemove?: () => void }> = ({ sticker, tag, tagColor, onRemove }) => {
   const t = useT();
@@ -22,13 +23,13 @@ const StickerChip: React.FC<{ sticker: Sticker; tag?: string; tagColor?: string;
       {/* Mini card */}
       <div style={{ width: '32px', height: '42px', borderRadius: '6px', background: bg, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
         {image
-          ? <img loading="lazy" src={image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          ? <img loading="lazy" src={image} onError={() => markImageBroken(image)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           : <span>{sticker.player?.flag}</span>
         }
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {sticker.player?.name ?? t(sticker.teamName ?? '')}
+          {playerLabel(sticker, t) ?? t(sticker.teamName ?? '')}
         </p>
         <p style={{ fontSize: '10px', color: 'var(--text-tertiary)', margin: '2px 0 0' }}>
           {edition?.year} · #{sticker.number}
@@ -46,7 +47,7 @@ const StickerChip: React.FC<{ sticker: Sticker; tag?: string; tagColor?: string;
   );
 };
 
-export const TradeView: React.FC = () => {
+export const TradeView: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) => {
   const t = useT();
   const { user } = useAuthStore();
   const { myTrade, shareToken, loading, loadMyTrade, saveTrade, fetchTradeByToken } = useTradesStore();
@@ -157,6 +158,7 @@ export const TradeView: React.FC = () => {
             ? t("Connecte-toi pour voir l'annonce d'échange qu'on t'a partagée.")
             : t("Connecte-toi pour partager tes doublons et trouver les stickers qu'il te manque.")}
         </p>
+        <Button onClick={onSignIn} style={{ marginBottom: '10px' }}>{t('Connexion')}</Button>
         <button onClick={goHome} style={{ padding: '10px 20px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: 'var(--text-secondary)', fontSize: '13px', cursor: 'pointer' }}>
           {t('← Retour')}
         </button>

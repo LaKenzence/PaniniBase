@@ -706,7 +706,7 @@ export const STICKERS_26: Sticker[] = [
   mkPlayer('26', 'FRA17', 'Désiré Doué', 'France', '🇫🇷', 'fr', 'Milieu', 19, 'Paris Saint-Germain'),
   mkPlayer('26', 'FRA18', 'Kingsley Coman', 'France', '🇫🇷', 'fr', 'Attaquant', 20, 'Bayern Munich'),
   mkPlayer('26', 'FRA19', 'Hugo Ekitike', 'France', '🇫🇷', 'fr', 'Attaquant', 19, 'Eintracht Francfort'),
-  mkPlayer('26', 'FRA20', 'Kylian Mbappe', 'France', '🇫🇷', 'fr', 'Attaquant', 10, 'Real Madrid', undefined, false, 'https://vaufybtidzejfoqgbpvo.supabase.co/storage/v1/object/public/stickers/mbappe.png'),
+  mkPlayer('26', 'FRA20', 'Kylian Mbappé', 'France', '🇫🇷', 'fr', 'Attaquant', 10, 'Real Madrid', undefined, false, 'https://vaufybtidzejfoqgbpvo.supabase.co/storage/v1/object/public/stickers/mbappe.png'),
   // ── Sénégal ──
   mkBadge('26', 'SEN1', 'Sénégal', '🇸🇳', 'sn'),
   mkPlayer('26', 'SEN2', 'Édouard Mendy', 'Sénégal', '🇸🇳', 'sn', 'Gardien', 16, 'Al-Ahli FC'),

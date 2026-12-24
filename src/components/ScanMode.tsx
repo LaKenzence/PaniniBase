@@ -3,8 +3,8 @@ import { STICKERS_BY_EDITION, BG } from '../data/stickers';
 import { useCollectionStore } from '../store/index';
 import { haptic } from '../lib/haptic';
 import type { Sticker } from '../types';
-import { useStickerImage } from '../lib/photos';
-import { useT } from '../i18n';
+import { markImageBroken, useStickerImage } from '../lib/photos';
+import { playerLabel, useT } from '../i18n';
 
 // Repris de la PR 1 (sans lucide), plus une saisie par code pour aller vite en ouvrant les pochettes.
 const C = {
@@ -38,7 +38,7 @@ export const ScanMode: React.FC<Props> = ({ editionId, onClose }) => {
       setCodeFeedback({ ok: false, msg: t("{code} n'existe pas dans cet album", { code: q }) });
       return;
     }
-    const name = found.player?.name ?? t(found.teamName ?? '');
+    const name = playerLabel(found, t) ?? t(found.teamName ?? '');
     if (useCollectionStore.getState().isOwned(editionId, found.number)) {
       setDuplicates(editionId, found.number, 1);
       setCodeFeedback({ ok: true, msg: t('{code} {name} : +1 doublon ({n})', { code: q, name, n: useCollectionStore.getState().getDuplicates(editionId, found.number) }) });
@@ -236,7 +236,7 @@ export const ScanMode: React.FC<Props> = ({ editionId, onClose }) => {
           }}
         >
           {image ? (
-            <img src={image} alt={sticker.player?.name ?? ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <img src={image} onError={() => markImageBroken(image)} alt={sticker.player?.name ?? ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           ) : (
             <>
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 55%)' }} />
@@ -244,7 +244,7 @@ export const ScanMode: React.FC<Props> = ({ editionId, onClose }) => {
                 {sticker.player?.flag}
               </div>
               <p style={{ fontSize: '16px', fontWeight: 700, color: '#fff', textAlign: 'center', padding: '0 16px', textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}>
-                {sticker.player?.name ?? t(sticker.teamName ?? '')}
+                {playerLabel(sticker, t) ?? t(sticker.teamName ?? '')}
               </p>
               {sticker.player?.club && (
                 <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.65)', marginTop: '4px' }}>{sticker.player.club}</p>

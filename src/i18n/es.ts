@@ -339,6 +339,7 @@ export const es: Record<string, string> = {
   'Toutes': 'Todos',
   'Aucun sticker trouvé': 'No se encontraron cromos',
   'Écusson {team}': 'Escudo de {team}',
+  'Photo {team}': 'Foto de {team}',
   // ── views/HomeView.tsx ──
   '{n} stickers': '{n} cromos',
   '{owned} / {total} catalogués': '{owned} / {total} catalogados',
@@ -368,7 +369,8 @@ export const es: Record<string, string> = {
   'Tu l\'as, pas {name}': 'Tú lo tienes, {name} no',
   'Manquants des deux côtés': 'Faltan a los dos',
   'Chargement du profil…': 'Cargando el perfil…',
-  'Impossible de charger ce profil ({error}).': 'No se pudo cargar este perfil ({error}).',
+  'Impossible de charger ce profil, réessaie dans un instant.': 'No se pudo cargar este perfil, inténtalo de nuevo en un momento.',
+  'Réessayer': 'Reintentar',
   'Ce profil n\'existe pas ou n\'est pas public.': 'Este perfil no existe o no es público.',
   '{n} sticker|{n} stickers': '{n} cromo|{n} cromos',
   'membre depuis {date}': 'miembro desde {date}',

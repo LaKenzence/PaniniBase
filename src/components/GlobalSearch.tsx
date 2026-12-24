@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { STICKERS_BY_EDITION, EDITIONS } from '../data/stickers';
 import { useNav } from '../hooks/useNav';
 import { useT, albumName } from '../i18n';
+import { fold } from '../lib/text';
 
 export const GlobalSearch: React.FC = () => {
   const [query, setQuery] = useState('');
@@ -32,14 +33,14 @@ export const GlobalSearch: React.FC = () => {
 
   const results = React.useMemo(() => {
     if (!query.trim() || query.length < 2) return [];
-    const q = query.toLowerCase();
+    const q = fold(query);
     const hits: Array<{ editionId: string; editionLabel: string; stickerNumber: string | number; name: string; team: string; pos: string; flag: string }> = [];
     for (const ed of EDITIONS) {
       const stickers = STICKERS_BY_EDITION[ed.id] ?? [];
       for (const s of stickers) {
         if (!s.player) continue;
-        const nameMatch = s.player.name.toLowerCase().includes(q);
-        const teamMatch = s.player.nationality.toLowerCase().includes(q) || t(s.player.nationality).toLowerCase().includes(q);
+        const nameMatch = fold(s.player.name).includes(q);
+        const teamMatch = fold(s.player.nationality).includes(q) || fold(t(s.player.nationality)).includes(q);
         const numMatch  = String(s.number).toLowerCase() === q;
         if (nameMatch || teamMatch || numMatch) {
           hits.push({ editionId: ed.id, editionLabel: albumName(ed.label, t), stickerNumber: s.number, name: s.player.name, team: s.player.nationality, pos: s.player.position ?? '', flag: s.player.flag });

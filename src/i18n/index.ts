@@ -77,9 +77,13 @@ export const albumName = (label: string, tr: (fr: string) => string) => {
   return m ? `${tr(m[1])} ${m[2]}` : tr(label);
 };
 
+/** Nom d'un joueur, ou photo d'équipe traduite : « Photo Mexique » devient « Mexico team photo » en anglais. */
+export const playerLabel = (s: { teamName?: string; player?: { name: string } }, tr: (fr: string, vars?: Vars) => string) =>
+  s.teamName && s.player?.name === `Photo ${s.teamName}` ? tr('Photo {team}', { team: tr(s.teamName) }) : s.player?.name;
+
 /** Nom affiché d'un sticker : « Écusson Brésil » devient « Brazil badge » en anglais. */
 export const stickerName = (s: { category: string; teamName?: string; player?: { name: string } }, tr: (fr: string, vars?: Vars) => string) =>
-  s.category === 'badge' ? tr('Écusson {team}', { team: tr(s.teamName ?? '') }) : s.player?.name ?? tr(s.teamName ?? '');
+  s.category === 'badge' ? tr('Écusson {team}', { team: tr(s.teamName ?? '') }) : playerLabel(s, tr) ?? tr(s.teamName ?? '');
 
 /** Pour le code hors composant (store, utilitaires). */
 export const t = (fr: string, vars?: Vars) => translate(useLangStore.getState().lang, fr, vars);

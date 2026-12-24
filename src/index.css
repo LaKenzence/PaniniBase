@@ -108,11 +108,16 @@ html, body, #root {
 }
 
 /* ── Mobile responsive ── */
+/* Compte, à droite de la barre du haut */
+.header-auth { margin-left: 8px; }
+
 /* Cacher nav desktop sur mobile, afficher bottom nav */
 @media (max-width: 640px) {
   .desktop-nav { display: none !important; }
   .desktop-search { display: none !important; }
   .mobile-nav { display: flex !important; }
+  /* Recherche et nav cachées : le compte reste à droite */
+  .header-auth { margin-left: auto; }
 }
 /* Cacher bottom nav sur desktop */
 @media (min-width: 641px) {

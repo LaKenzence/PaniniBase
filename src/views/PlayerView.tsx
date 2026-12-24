@@ -2,17 +2,16 @@ import React from 'react';
 import { PLAYERS, STICKERS_BY_EDITION, EDITIONS, BG } from '../data/stickers';
 import { useCollectionStore } from '../store';
 import { useNav } from '../hooks/useNav';
-import { usePhoto } from '../lib/photos';
+import { markImageBroken, useStickerImage } from '../lib/photos';
 import type { Sticker } from '../types';
 import { useT } from '../i18n';
 
 /** Photo du joueur (sa dernière Coupe du Monde), sinon son drapeau. */
 const PlayerAvatar: React.FC<{ sticker?: Sticker; flag: string }> = ({ sticker, flag }) => {
-  const photo = usePhoto(sticker);
-  const image = sticker?.imageUrl ?? photo?.url;
+  const image = useStickerImage(sticker);
   return (
     <div className="w-16 h-16 rounded-full bg-[var(--color-background-secondary)] border border-[var(--color-border-secondary)] flex items-center justify-center text-3xl flex-shrink-0 overflow-hidden">
-      {image ? <img src={image} alt="" className="w-full h-full object-cover" /> : flag}
+      {image ? <img src={image} onError={() => markImageBroken(image)} alt="" className="w-full h-full object-cover" /> : flag}
     </div>
   );
 };
