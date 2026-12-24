@@ -1,5 +1,6 @@
 import { EDITIONS } from '../data/stickers';
 import { compactCodes, dupeTokens, type ShareList } from './share';
+import { t, albumName } from '../i18n';
 
 // Couleurs de la charte (index.css) : le canvas ne lit pas les variables CSS.
 const C = {
@@ -50,8 +51,8 @@ export async function renderShareImage(list: ShareList, pseudo?: string | null):
   const edition = EDITIONS.find((e) => e.id === list.editionId);
   const totalDupes = list.dupes.reduce((n, d) => n + d.count, 0);
   const sections: Section[] = [
-    { title: `Il me manque · ${list.missing.length}`, color: C.red, tokens: compactCodes(list.missing.map((s) => s.number)), empty: 'Album complet !' },
-    { title: `Mes doubles · ${totalDupes}`, color: C.gold, tokens: dupeTokens(list.dupes), empty: 'Aucun double' },
+    { title: t('Il me manque · {n}', { n: list.missing.length }), color: C.red, tokens: compactCodes(list.missing.map((s) => s.number)), empty: t('Album complet !') },
+    { title: t('Mes doubles · {n}', { n: totalDupes }), color: C.gold, tokens: dupeTokens(list.dupes), empty: t('Aucun double.') },
   ];
 
   if (document.fonts?.ready) await document.fonts.ready;
@@ -88,11 +89,11 @@ export async function renderShareImage(list: ShareList, pseudo?: string | null):
 
   ctx.fillStyle = C.text;
   ctx.font = `800 56px ${FONT}`;
-  ctx.fillText(edition?.label ?? `Album ${list.editionId}`, PAD, 176);
+  ctx.fillText(edition ? albumName(edition.label, t) : `Album ${list.editionId}`, PAD, 176);
   if (pseudo) {
     ctx.fillStyle = C.muted;
     ctx.font = `500 28px ${FONT}`;
-    ctx.fillText(`La liste de ${pseudo}`, PAD, 222);
+    ctx.fillText(t('La liste de {pseudo}', { pseudo }), PAD, 222);
   }
 
   // Sections
@@ -122,7 +123,7 @@ export async function renderShareImage(list: ShareList, pseudo?: string | null):
   // Pied
   ctx.fillStyle = C.muted;
   ctx.font = `500 24px ${FONT}`;
-  ctx.fillText(`Partagé depuis PaniniBase · ${window.location.host}`, PAD, height - 52);
+  ctx.fillText(t('Partagé depuis PaniniBase · {host}', { host: window.location.host }), PAD, height - 52);
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Image impossible'))), 'image/png'),

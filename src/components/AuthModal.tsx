@@ -3,6 +3,7 @@ import { useAuthStore } from '../store/index';
 import { Overlay } from '../ui';
 import { translateAuthError } from '../lib/authErrors';
 import { isUsernameAvailable, USERNAME_RE } from '../lib/profile';
+import { useT } from '../i18n';
 
 interface Props { onClose: () => void; }
 
@@ -50,6 +51,7 @@ export const Field: React.FC<{
 };
 
 export const AuthModal: React.FC<Props> = ({ onClose }) => {
+  const t = useT();
   const { signInEmail, signUpEmail, resetPassword } = useAuthStore();
   const [mode, setMode] = useState<'login' | 'signup' | 'reset'>('login');
   const [email, setEmail]       = useState('');
@@ -63,7 +65,7 @@ export const AuthModal: React.FC<Props> = ({ onClose }) => {
     e?.preventDefault();
     setError(null);
     if (mode === 'reset') {
-      if (!email.trim()) { setError('Email requis'); return; }
+      if (!email.trim()) { setError(t('Email requis')); return; }
       setLoading(true);
       const err = await resetPassword(email.trim());
       setLoading(false);
@@ -71,11 +73,11 @@ export const AuthModal: React.FC<Props> = ({ onClose }) => {
       else setSuccess(true);
       return;
     }
-    if (!email.trim() || !password.trim()) { setError('Email et mot de passe requis'); return; }
-    if (mode === 'signup' && !username.trim()) { setError('Pseudo requis'); return; }
-    if (mode === 'signup' && !USERNAME_RE.test(username.trim())) { setError('Pseudo : 2 à 30 caractères (lettres, chiffres, _ . -)'); return; }
-    if (mode === 'signup' && password.length < 6) { setError('Mot de passe : 6 caractères minimum'); return; }
-    if (mode === 'signup' && (await isUsernameAvailable(username.trim())) === false) { setError('Ce pseudo est déjà pris'); return; }
+    if (!email.trim() || !password.trim()) { setError(t('Email et mot de passe requis')); return; }
+    if (mode === 'signup' && !username.trim()) { setError(t('Pseudo requis')); return; }
+    if (mode === 'signup' && !USERNAME_RE.test(username.trim())) { setError(t('Pseudo : 2 à 30 caractères (lettres, chiffres, _ . -)')); return; }
+    if (mode === 'signup' && password.length < 6) { setError(t('Mot de passe : 6 caractères minimum')); return; }
+    if (mode === 'signup' && (await isUsernameAvailable(username.trim())) === false) { setError(t('Ce pseudo est déjà pris')); return; }
     setLoading(true);
     let err: string | null = null;
     if (mode === 'login') {
@@ -90,22 +92,22 @@ export const AuthModal: React.FC<Props> = ({ onClose }) => {
   };
 
   if (success) return (
-    <Overlay onClose={onClose} label="Vérifie tes emails">
+    <Overlay onClose={onClose} label={t('Vérifie tes emails')}>
       <div style={{ background: 'var(--bg-card)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '24px', padding: '48px 36px', maxWidth: '380px', width: '100%', textAlign: 'center' }}>
         <div style={{ width: '72px', height: '72px', borderRadius: '50%', background: 'rgba(46,204,113,0.12)', border: '2px solid rgba(46,204,113,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '32px', margin: '0 auto 24px' }}>✉️</div>
-        <h2 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '10px' }}>Vérifie tes emails</h2>
+        <h2 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '10px' }}>{t('Vérifie tes emails')}</h2>
         <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '28px' }}>
-          {mode === 'reset' ? 'Lien de réinitialisation envoyé à ' : 'Lien de confirmation envoyé à '}<strong style={{ color: 'var(--text-primary)' }}>{email}</strong>
+          {mode === 'reset' ? t('Lien de réinitialisation envoyé à ') : t('Lien de confirmation envoyé à ')}<strong style={{ color: 'var(--text-primary)' }}>{email}</strong>
         </p>
         <button onClick={onClose} style={{ padding: '13px 32px', borderRadius: '12px', background: 'var(--gold)', color: '#000', fontWeight: 800, fontSize: '14px', border: 'none', cursor: 'pointer' }}>
-          Fermer
+          {t('Fermer')}
         </button>
       </div>
     </Overlay>
   );
 
   return (
-    <Overlay onClose={onClose} label={mode === 'login' ? 'Connexion' : mode === 'signup' ? 'Inscription' : 'Mot de passe oublié'}>
+    <Overlay onClose={onClose} label={mode === 'login' ? t('Connexion') : mode === 'signup' ? t('Inscription') : t('Mot de passe oublié')}>
       <div style={{
         width: '100%', maxWidth: '440px',
         background: 'var(--bg-card)',
@@ -126,7 +128,7 @@ export const AuthModal: React.FC<Props> = ({ onClose }) => {
           <div style={{ position: 'absolute', top: 0, left: '36px', right: '36px', height: '2px', background: 'linear-gradient(90deg, transparent, #C9A227, transparent)', borderRadius: '0 0 2px 2px' }} />
 
           {/* Close */}
-          <button type="button" onClick={onClose} aria-label="Fermer" style={{
+          <button type="button" onClick={onClose} aria-label={t('Fermer')} style={{
             position: 'absolute', top: '20px', right: '20px',
             width: '30px', height: '30px', borderRadius: '8px',
             background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)',
@@ -143,14 +145,14 @@ export const AuthModal: React.FC<Props> = ({ onClose }) => {
           </div>
 
           <h2 style={{ fontSize: '28px', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.8px', lineHeight: 1.1, marginBottom: '8px' }}>
-            {mode === 'login' ? 'Bon retour 👋' : mode === 'signup' ? 'Rejoins-nous 🎉' : 'Mot de passe oublié'}
+            {mode === 'login' ? t('Bon retour 👋') : mode === 'signup' ? t('Rejoins-nous 🎉') : t('Mot de passe oublié')}
           </h2>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
             {mode === 'login'
-              ? 'Connecte-toi pour retrouver ta collection'
+              ? t('Connecte-toi pour retrouver ta collection')
               : mode === 'signup'
-                ? 'Crée ton compte et commence à collectionner'
-                : 'On t\'envoie un lien pour en choisir un nouveau'}
+                ? t('Crée ton compte et commence à collectionner')
+                : t("On t'envoie un lien pour en choisir un nouveau")}
           </p>
         </div>
 
@@ -181,7 +183,7 @@ export const AuthModal: React.FC<Props> = ({ onClose }) => {
                   fontFamily: 'Inter, system-ui, sans-serif',
                 }}
               >
-                {m === 'login' ? 'Connexion' : 'Inscription'}
+                {m === 'login' ? t('Connexion') : t('Inscription')}
               </button>
             ))}
           </div>
@@ -189,20 +191,20 @@ export const AuthModal: React.FC<Props> = ({ onClose }) => {
           {/* Fields */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', marginBottom: '24px' }}>
             {mode === 'signup' && (
-              <Field label="Pseudo" placeholder="ton_pseudo" autoComplete="nickname" value={username} onChange={setUsername} />
+              <Field label={t('Pseudo')} placeholder={t('ton_pseudo')} autoComplete="nickname" value={username} onChange={setUsername} />
             )}
-            <Field label="Email" type="email" placeholder="toi@email.com" autoComplete="email" value={email} onChange={setEmail} />
+            <Field label={t('Email')} type="email" placeholder={t('toi@email.com')} autoComplete="email" value={email} onChange={setEmail} />
             {mode !== 'reset' && (
-              <Field label="Mot de passe" type="password" placeholder="••••••••" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={setPassword} />
+              <Field label={t('Mot de passe')} type="password" placeholder="••••••••" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={setPassword} />
             )}
             {mode === 'login' && (
               <button type="button" onClick={() => { setMode('reset'); setError(null); }} style={{ alignSelf: 'flex-end', marginTop: '-8px', background: 'none', border: 'none', color: 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer', textDecoration: 'underline', fontFamily: 'inherit' }}>
-                Mot de passe oublié ?
+                {t('Mot de passe oublié ?')}
               </button>
             )}
             {mode === 'reset' && (
               <button type="button" onClick={() => { setMode('login'); setError(null); }} style={{ alignSelf: 'flex-start', marginTop: '-8px', background: 'none', border: 'none', color: 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer', textDecoration: 'underline', fontFamily: 'inherit' }}>
-                ← Retour à la connexion
+                {t('← Retour à la connexion')}
               </button>
             )}
           </div>
@@ -236,11 +238,11 @@ export const AuthModal: React.FC<Props> = ({ onClose }) => {
               boxSizing: 'border-box',
             }}
           >
-            {loading ? '...' : mode === 'login' ? '→ Se connecter' : mode === 'signup' ? '🎉 Créer mon compte' : '✉️ Recevoir un lien'}
+            {loading ? '...' : mode === 'login' ? t('→ Se connecter') : mode === 'signup' ? t('🎉 Créer mon compte') : t('✉️ Recevoir un lien')}
           </button>
 
           <p style={{ textAlign: 'center', marginTop: '16px', fontSize: '12px', color: 'var(--text-tertiary)' }}>
-            Tes données sont sécurisées · Aucune CB requise
+            {t('Tes données sont sécurisées · Aucune CB requise')}
           </p>
         </form>
       </div>

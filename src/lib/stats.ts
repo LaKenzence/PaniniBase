@@ -1,5 +1,6 @@
 import { collectionKey } from './collection';
 import type { CollectionMap, Sticker, StickerCategory } from '../types';
+import { N_ } from '../i18n';
 
 // Calculs de statistiques purs (sans React ni store) : faciles à tester.
 
@@ -33,17 +34,17 @@ export interface EditionBreakdown extends ProgressCount {
 export const pctOf = (owned: number, total: number) => (total > 0 ? Math.round((owned / total) * 100) : 0);
 
 export const CATEGORY_LABELS: Record<StickerCategory, string> = {
-  player: 'Joueurs',
-  shiny: 'Brillants',
-  badge: 'Écussons',
-  logo: 'Logos',
-  stadium: 'Stades',
-  special: 'Spéciaux',
+  player: N_('Joueurs'),
+  shiny: N_('Brillants'),
+  badge: N_('Écussons'),
+  logo: N_('Logos'),
+  stadium: N_('Stades'),
+  special: N_('Spéciaux'),
 };
 
 const POSITIONS = ['Gardien', 'Défenseur', 'Milieu', 'Attaquant'] as const;
 
-const teamOf = (s: Sticker) => s.teamName ?? s.player?.nationality ?? 'Autres';
+const teamOf = (s: Sticker) => s.teamName ?? s.player?.nationality ?? N_('Autres');
 
 /** Statistiques détaillées d'un album : par équipe, par type, par poste, doublons. */
 export function computeEditionBreakdown(

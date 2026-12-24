@@ -4,17 +4,12 @@ import { useCollectionStore } from '../store/index';
 import { haptic } from '../lib/haptic';
 import type { Sticker } from '../types';
 import { useStickerImage } from '../lib/photos';
+import { useT } from '../i18n';
 
-// Repris de la PR 1 (sans lucide/i18n), plus une saisie par code pour aller vite en ouvrant les pochettes.
+// Repris de la PR 1 (sans lucide), plus une saisie par code pour aller vite en ouvrant les pochettes.
 const C = {
   bgBase: 'var(--bg-base)', bgCard: 'var(--bg-card)', gold: 'var(--gold)', green: 'var(--green)',
   textPrimary: 'var(--text-primary)', textSecondary: 'var(--text-secondary)', textTertiary: 'var(--text-tertiary)', shiny: '#FFD700',
-};
-
-const t = (s: string, vars?: { n: number }) => {
-  if (!vars) return s;
-  const [one, many] = s.split('|');
-  return (vars.n > 1 && many ? many : one).replace('{n}', String(vars.n));
 };
 
 interface Props {
@@ -28,6 +23,7 @@ interface Props {
  * ou tape les boutons. Affiche uniquement les stickers non encore possédés.
  */
 export const ScanMode: React.FC<Props> = ({ editionId, onClose }) => {
+  const t = useT();
   const { isOwned, setOwned, setDuplicates } = useCollectionStore();
   const [code, setCode] = useState('');
   const [codeFeedback, setCodeFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
@@ -39,17 +35,17 @@ export const ScanMode: React.FC<Props> = ({ editionId, onClose }) => {
     if (!q) return;
     const found = (STICKERS_BY_EDITION[editionId] ?? []).find((s) => String(s.number).toUpperCase() === q);
     if (!found) {
-      setCodeFeedback({ ok: false, msg: `${q} n'existe pas dans cet album` });
+      setCodeFeedback({ ok: false, msg: t("{code} n'existe pas dans cet album", { code: q }) });
       return;
     }
-    const name = found.player?.name ?? found.teamName ?? '';
+    const name = found.player?.name ?? t(found.teamName ?? '');
     if (useCollectionStore.getState().isOwned(editionId, found.number)) {
       setDuplicates(editionId, found.number, 1);
-      setCodeFeedback({ ok: true, msg: `${q} ${name} : +1 doublon (${useCollectionStore.getState().getDuplicates(editionId, found.number)})` });
+      setCodeFeedback({ ok: true, msg: t('{code} {name} : +1 doublon ({n})', { code: q, name, n: useCollectionStore.getState().getDuplicates(editionId, found.number) }) });
     } else {
       setOwned(editionId, found.number, true);
       setChecked((c) => c + 1);
-      setCodeFeedback({ ok: true, msg: `${q} ${name} : ajouté ✓` });
+      setCodeFeedback({ ok: true, msg: t('{code} {name} : ajouté ✓', { code: q, name }) });
     }
     haptic();
     setCode('');
@@ -173,7 +169,7 @@ export const ScanMode: React.FC<Props> = ({ editionId, onClose }) => {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Scan rapide"
+      aria-label={t('Scan rapide')}
       style={{ position: 'fixed', inset: 0, zIndex: 500, background: C.bgBase, display: 'flex', flexDirection: 'column', userSelect: 'none' }}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
@@ -204,8 +200,8 @@ export const ScanMode: React.FC<Props> = ({ editionId, onClose }) => {
           <input
             value={code}
             onChange={(e) => { setCode(e.target.value); setCodeFeedback(null); }}
-            placeholder="Taper un code (ex : FRA10) puis Entrée"
-            aria-label="Code du sticker"
+            placeholder={t('Taper un code (ex : FRA10) puis Entrée')}
+            aria-label={t('Code du sticker')}
             autoCapitalize="characters"
             autoCorrect="off"
             spellCheck={false}
@@ -248,7 +244,7 @@ export const ScanMode: React.FC<Props> = ({ editionId, onClose }) => {
                 {sticker.player?.flag}
               </div>
               <p style={{ fontSize: '16px', fontWeight: 700, color: '#fff', textAlign: 'center', padding: '0 16px', textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}>
-                {sticker.player?.name ?? sticker.teamName}
+                {sticker.player?.name ?? t(sticker.teamName ?? '')}
               </p>
               {sticker.player?.club && (
                 <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.65)', marginTop: '4px' }}>{sticker.player.club}</p>

@@ -105,6 +105,7 @@ public/
 - Dashboard stats : KPIs, bar chart, pie chart, top 5 albums
 - PWA installable (manifest + meta tags)
 - Responsive mobile : bottom nav + topbar sans nav sur petit écran
+- **Français, anglais, espagnol** : langue du navigateur par défaut, choix dans le menu compte, l'accueil et la page Compte (`src/i18n`, le texte français sert de clé ; un test vérifie que chaque texte est traduit)
 
 ---
 

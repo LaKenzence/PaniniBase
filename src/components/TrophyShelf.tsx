@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
 import { useCollectionStore, useTradesStore } from '../store';
 import { computeBadges } from '../lib/badges';
+import { useT } from '../i18n';
 
 /** Vitrine de trophées : les trophées gagnés brillent, les autres montrent leur avancement. */
 export const TrophyShelf: React.FC = () => {
+  const t = useT();
   const collection = useCollectionStore((s) => s.collection);
   const myTrade = useTradesStore((s) => s.myTrade);
   const hasTradeAd = !!myTrade && (myTrade.have.length > 0 || myTrade.want.length > 0);
@@ -11,14 +13,14 @@ export const TrophyShelf: React.FC = () => {
   const earned = badges.filter((b) => b.earned).length;
 
   return (
-    <section aria-label="Trophées" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: '16px', padding: '16px 16px 0', overflow: 'hidden' }}>
+    <section aria-label={t('Trophées')} style={{ background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: '16px', padding: '16px 16px 0', overflow: 'hidden' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '14px' }}>
-        <h3 style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', margin: 0 }}>🏆 Vitrine</h3>
-        <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}><b style={{ color: 'var(--gold)' }}>{earned}</b> / {badges.length} trophées</span>
+        <h3 style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', margin: 0 }}>{t('🏆 Vitrine')}</h3>
+        <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}><b style={{ color: 'var(--gold)' }}>{earned}</b> / {t('{n} trophées', { n: badges.length })}</span>
       </div>
       <ul style={{ listStyle: 'none', margin: 0, padding: '0 0 14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))', gap: '12px' }}>
         {badges.map((b) => (
-          <li key={b.id} title={b.description} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '6px' }}>
+          <li key={b.id} title={t(b.description)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '6px' }}>
             <div
               aria-hidden="true"
               style={{
@@ -32,14 +34,14 @@ export const TrophyShelf: React.FC = () => {
               {b.icon}
             </div>
             <span style={{ fontSize: '11px', fontWeight: 700, color: b.earned ? 'var(--text-primary)' : 'var(--text-tertiary)', lineHeight: 1.2 }}>
-              {b.title}
-              <span className="sr-only">{b.earned ? ' (gagné)' : ' (à gagner)'}</span>
+              {t(b.title)}
+              <span className="sr-only">{b.earned ? t(' (gagné)') : t(' (à gagner)')}</span>
             </span>
-            <span style={{ fontSize: '10px', color: 'var(--text-tertiary)', lineHeight: 1.35 }}>{b.description}</span>
+            <span style={{ fontSize: '10px', color: 'var(--text-tertiary)', lineHeight: 1.35 }}>{t(b.description)}</span>
             {b.progress && (
               <div
                 role="progressbar"
-                aria-label={`${b.title} : ${b.progress.value} sur ${b.progress.goal}`}
+                aria-label={t('{title} : {value} sur {goal}', { title: t(b.title), value: b.progress.value, goal: b.progress.goal })}
                 aria-valuenow={b.progress.value}
                 aria-valuemin={0}
                 aria-valuemax={b.progress.goal}

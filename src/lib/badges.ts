@@ -1,6 +1,7 @@
 import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
 import type { CollectionMap } from '../types';
 import { collectionKey } from './collection';
+import { N_ } from '../i18n';
 
 export interface Badge {
   id: string;
@@ -48,15 +49,15 @@ export function computeBadges(collection: CollectionMap, hasTradeAd: boolean): B
   }
 
   return [
-    { id: 'first', icon: '✨', title: 'Premier sticker', description: 'Ajoute ton premier sticker', ...step(owned.length, 1) },
-    { id: 'collector', icon: '📚', title: 'Collectionneur', description: 'Possède 50 stickers', ...step(owned.length, 50) },
-    { id: 'team', icon: '🛡️', title: 'Équipe au complet', description: 'Complète l’écusson et tous les joueurs d’une équipe', ...step(teamsComplete, 1) },
-    { id: 'shiny', icon: '🌟', title: 'Chasseur de brillants', description: 'Possède 5 stickers brillants', ...step(shiny, 5) },
-    { id: 'trader', icon: '🔄', title: 'Échangeur', description: 'Crée une annonce d’échange ou accumule 10 doublons', earned: hasTradeAd || dupes >= 10, progress: hasTradeAd || dupes >= 10 ? undefined : { value: dupes, goal: 10 } },
-    { id: 'explorer', icon: '🧭', title: 'Explorateur', description: 'Commence 5 albums différents', ...step(albumsStarted.size, 5) },
-    { id: 'time', icon: '⏳', title: 'Voyageur du temps', description: 'Un sticker dans chaque décennie, des années 70 aux années 2020', ...step(decades.size, 6) },
-    { id: 'master', icon: '👑', title: 'Maître Panini', description: 'Possède 500 stickers', ...step(owned.length, 500) },
-    { id: 'album', icon: '🏆', title: 'Album complet', description: 'Termine un album à 100 %', ...step(bestAlbumPct, 100) },
-    { id: 'legend', icon: '💎', title: 'Légende', description: 'Possède 2 000 stickers', ...step(owned.length, 2000) },
+    { id: 'first', icon: '✨', title: N_('Premier sticker'), description: N_('Ajoute ton premier sticker'), ...step(owned.length, 1) },
+    { id: 'collector', icon: '📚', title: N_('Collectionneur'), description: N_('Possède 50 stickers'), ...step(owned.length, 50) },
+    { id: 'team', icon: '🛡️', title: N_('Équipe au complet'), description: N_('Complète l’écusson et tous les joueurs d’une équipe'), ...step(teamsComplete, 1) },
+    { id: 'shiny', icon: '🌟', title: N_('Chasseur de brillants'), description: N_('Possède 5 stickers brillants'), ...step(shiny, 5) },
+    { id: 'trader', icon: '🔄', title: N_('Échangeur'), description: N_('Crée une annonce d’échange ou accumule 10 doublons'), earned: hasTradeAd || dupes >= 10, progress: hasTradeAd || dupes >= 10 ? undefined : { value: dupes, goal: 10 } },
+    { id: 'explorer', icon: '🧭', title: N_('Explorateur'), description: N_('Commence 5 albums différents'), ...step(albumsStarted.size, 5) },
+    { id: 'time', icon: '⏳', title: N_('Voyageur du temps'), description: N_('Un sticker dans chaque décennie, des années 70 aux années 2020'), ...step(decades.size, 6) },
+    { id: 'master', icon: '👑', title: N_('Maître Panini'), description: N_('Possède 500 stickers'), ...step(owned.length, 500) },
+    { id: 'album', icon: '🏆', title: N_('Album complet'), description: N_('Termine un album à 100 %'), ...step(bestAlbumPct, 100) },
+    { id: 'legend', icon: '💎', title: N_('Légende'), description: N_('Possède 2 000 stickers'), ...step(owned.length, 2000) },
   ];
 }

@@ -5,6 +5,7 @@ import { getSticker } from '../lib/stickerIndex';
 import { CONTACT_MAX, contactHref, type MatchEntry, type TradeMatch } from '../lib/tradeMatching';
 import { EDITIONS } from '../data/stickers';
 import { Button } from '../ui';
+import { useT, albumName } from '../i18n';
 
 const card: React.CSSProperties = {
   background: 'var(--bg-card)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '16px',
@@ -18,8 +19,9 @@ const editionYear = (id: string) => EDITIONS.find((e) => e.id === id)?.year ?? i
 
 /** Pastille compacte : drapeau, joueur (ou équipe) et code. */
 const Pill: React.FC<{ entry: MatchEntry; color: string }> = ({ entry, color }) => {
+  const t = useT();
   const s = getSticker(entry.editionId, entry.number);
-  const label = s?.player?.name ?? s?.teamName ?? `#${entry.number}`;
+  const label = s?.player?.name ?? (s?.teamName ? t(s.teamName) : `#${entry.number}`);
   return (
     <span
       title={`${editionYear(entry.editionId)} · #${entry.number}`}
@@ -42,6 +44,7 @@ const PillList: React.FC<{ title: string; entries: MatchEntry[]; color: string }
 );
 
 const MatchCard: React.FC<{ match: TradeMatch }> = ({ match }) => {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const href = match.contact ? contactHref(match.contact) : null;
@@ -53,7 +56,7 @@ const MatchCard: React.FC<{ match: TradeMatch }> = ({ match }) => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt('Copie ce contact :', match.contact);
+      window.prompt(t('Copie ce contact :'), match.contact);
     }
   };
 
@@ -67,34 +70,34 @@ const MatchCard: React.FC<{ match: TradeMatch }> = ({ match }) => {
       >
         <span aria-hidden style={{ fontSize: '22px' }}>👤</span>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>{match.username ?? 'Collectionneur'}</span>
+          <span style={{ display: 'block', fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>{match.username ?? t('Collectionneur')}</span>
           <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '2px' }}>
-            <span style={{ color: 'var(--green)' }}>te donne {match.theyGive.length}</span>
+            <span style={{ color: 'var(--green)' }}>{t('te donne {n}', { n: match.theyGive.length })}</span>
             {' · '}
-            <span style={{ color: 'var(--gold)' }}>tu lui donnes {match.iGive.length}</span>
+            <span style={{ color: 'var(--gold)' }}>{t('tu lui donnes {n}', { n: match.iGive.length })}</span>
           </span>
         </span>
         <span style={{ fontSize: '11px', fontWeight: 800, color: '#000', background: 'var(--gold)', borderRadius: '8px', padding: '4px 8px', whiteSpace: 'nowrap' }}>
-          {match.fairTrades} échange{match.fairTrades > 1 ? 's' : ''}
+          {t('{n} échange|{n} échanges', { n: match.fairTrades })}
         </span>
         <span aria-hidden style={{ color: 'var(--text-tertiary)', fontSize: '12px' }}>{open ? '▴' : '▾'}</span>
       </button>
 
       {open && (
         <div style={{ padding: '0 16px 16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <PillList title="Ses doublons qui te manquent" entries={match.theyGive} color="#2ECC71" />
-          <PillList title="Tes doublons qui lui manquent" entries={match.iGive} color="#C9A227" />
+          <PillList title={t('Ses doublons qui te manquent')} entries={match.theyGive} color="#2ECC71" />
+          <PillList title={t('Tes doublons qui lui manquent')} entries={match.iGive} color="#C9A227" />
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
             {match.contact ? (
               <>
-                <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>Contact</span>
+                <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>{t('Contact')}</span>
                 {href
                   ? <a href={href} target="_blank" rel="noopener noreferrer" style={{ flex: 1, minWidth: 0, fontSize: '13px', fontWeight: 600, color: 'var(--gold)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{match.contact}</a>
                   : <span style={{ flex: 1, minWidth: 0, fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{match.contact}</span>}
-                <Button variant="ghost" onClick={copyContact} style={{ padding: '6px 10px', fontSize: '11px' }}>{copied ? '✓ Copié' : 'Copier'}</Button>
+                <Button variant="ghost" onClick={copyContact} style={{ padding: '6px 10px', fontSize: '11px' }}>{copied ? t('✓ Copié') : t('Copier')}</Button>
               </>
             ) : (
-              <span style={{ fontSize: '12px', color: 'var(--text-tertiary)' }}>Ce collectionneur n'a pas laissé de contact.</span>
+              <span style={{ fontSize: '12px', color: 'var(--text-tertiary)' }}>{t("Ce collectionneur n'a pas laissé de contact.")}</span>
             )}
           </div>
         </div>
@@ -105,6 +108,7 @@ const MatchCard: React.FC<{ match: TradeMatch }> = ({ match }) => {
 
 /** Onglet « Suggestions » de la page Échanges : inscription et collectionneurs compatibles. */
 export const TradeMatches: React.FC = () => {
+  const t = useT();
   const userId = useAuthStore((s) => s.user?.id ?? null);
   const { optedIn, contact, matches, loading, error, loadStatus, saveOptIn, optOut, findMatches } = useMatchingStore();
   const [contactInput, setContactInput] = useState('');
@@ -125,7 +129,7 @@ export const TradeMatches: React.FC = () => {
   }, [optedIn, edition, findMatches]);
 
   if (optedIn === null) {
-    return <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', textAlign: 'center' }}>Chargement…</p>;
+    return <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', textAlign: 'center' }}>{t('Chargement…')}</p>;
   }
 
   const contactField = (
@@ -134,8 +138,8 @@ export const TradeMatches: React.FC = () => {
         value={contactInput}
         onChange={(e) => setContactInput(e.target.value)}
         maxLength={CONTACT_MAX}
-        aria-label="Contact visible par les collectionneurs compatibles"
-        placeholder="Instagram, Discord, email… (facultatif)"
+        aria-label={t('Contact visible par les collectionneurs compatibles')}
+        placeholder={t('Instagram, Discord, email… (facultatif)')}
         style={inputStyle}
       />
     </div>
@@ -145,17 +149,15 @@ export const TradeMatches: React.FC = () => {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         <div style={card}>
-          <h2 style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px' }}>🤝 Trouve des collectionneurs compatibles</h2>
+          <h2 style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px' }}>{t('🤝 Trouve des collectionneurs compatibles')}</h2>
           <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', lineHeight: 1.6, margin: '0 0 14px' }}>
-            On compare tes doublons et tes manquants avec ceux des autres inscrits, et on te propose les personnes avec qui
-            l'échange marche dans les deux sens. Ta collection reste privée : les autres ne voient que les stickers que vous
-            pouvez échanger, ton pseudo et le contact que tu laisses ici.
+            {t("On compare tes doublons et tes manquants avec ceux des autres inscrits, et on te propose les personnes avec qui l'échange marche dans les deux sens. Ta collection reste privée : les autres ne voient que les stickers que vous pouvez échanger, ton pseudo et le contact que tu laisses ici.")}
           </p>
           {contactField}
           <Button block disabled={loading} onClick={() => void saveOptIn(contactInput)} style={{ marginTop: '10px' }}>
-            {loading ? '…' : 'Activer la mise en relation'}
+            {loading ? '…' : t('Activer la mise en relation')}
           </Button>
-          {error && <p role="alert" style={{ fontSize: '12px', color: '#ff7675', textAlign: 'center', margin: '10px 0 0' }}>Impossible d'activer pour l'instant, réessaie dans un instant.</p>}
+          {error && <p role="alert" style={{ fontSize: '12px', color: '#ff7675', textAlign: 'center', margin: '10px 0 0' }}>{t("Impossible d'activer pour l'instant, réessaie dans un instant.")}</p>}
         </div>
       </div>
     );
@@ -165,47 +167,46 @@ export const TradeMatches: React.FC = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '12px', color: 'var(--green)', fontWeight: 700 }}>● Mise en relation active</span>
+          <span style={{ fontSize: '12px', color: 'var(--green)', fontWeight: 700 }}>{t('● Mise en relation active')}</span>
           <span style={{ fontSize: '11px', color: 'var(--text-tertiary)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {contact ? `Contact : ${contact}` : 'Aucun contact'}
+            {contact ? t('Contact : {contact}', { contact }) : t('Aucun contact')}
           </span>
           <Button variant="ghost" onClick={() => setEditingContact((v) => !v)} style={{ padding: '5px 10px', fontSize: '11px' }}>
-            {editingContact ? 'Fermer' : 'Modifier'}
+            {editingContact ? t('Fermer') : t('Modifier')}
           </Button>
           <Button variant="danger" disabled={loading} onClick={() => void optOut()} style={{ padding: '5px 10px', fontSize: '11px' }}>
-            Me retirer
+            {t('Me retirer')}
           </Button>
         </div>
         {editingContact && (
           <>
             {contactField}
-            <Button disabled={loading} onClick={() => void saveOptIn(contactInput).then((ok) => ok && setEditingContact(false))}>Enregistrer le contact</Button>
+            <Button disabled={loading} onClick={() => void saveOptIn(contactInput).then((ok) => ok && setEditingContact(false))}>{t('Enregistrer le contact')}</Button>
           </>
         )}
         <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-tertiary)' }}>
-          Album
+          {t('Album')}
           <select
             value={edition}
             onChange={(e) => setEdition(e.target.value)}
             style={{ ...inputStyle, flex: 1, padding: '8px 10px' }}
           >
-            <option value="">Tous mes albums</option>
-            {EDITIONS.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
+            <option value="">{t('Tous mes albums')}</option>
+            {EDITIONS.map((e) => <option key={e.id} value={e.id}>{albumName(e.label, t)}</option>)}
           </select>
-          <Button variant="ghost" disabled={loading} onClick={() => void findMatches(edition || null)} style={{ padding: '8px 12px', fontSize: '12px' }} aria-label="Actualiser les suggestions">↻</Button>
+          <Button variant="ghost" disabled={loading} onClick={() => void findMatches(edition || null)} style={{ padding: '8px 12px', fontSize: '12px' }} aria-label={t('Actualiser les suggestions')}>↻</Button>
         </label>
       </div>
 
-      {error && <p role="alert" style={{ fontSize: '12px', color: '#ff7675', textAlign: 'center', margin: 0 }}>Impossible de charger les suggestions, réessaie dans un instant.</p>}
+      {error && <p role="alert" style={{ fontSize: '12px', color: '#ff7675', textAlign: 'center', margin: 0 }}>{t('Impossible de charger les suggestions, réessaie dans un instant.')}</p>}
 
-      {loading && matches.length === 0 && <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', textAlign: 'center' }}>Recherche des échanges…</p>}
+      {loading && matches.length === 0 && <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', textAlign: 'center' }}>{t('Recherche des échanges…')}</p>}
 
       {searched && !loading && !error && matches.length === 0 && (
         <div style={{ ...card, textAlign: 'center' }}>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 6px' }}>Aucun échange possible pour l'instant.</p>
+          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 6px' }}>{t("Aucun échange possible pour l'instant.")}</p>
           <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', lineHeight: 1.6, margin: 0 }}>
-            Indique tes doublons dans l'album (fiche du sticker, compteur de doublons) : ce sont eux qu'on propose aux autres. Les suggestions apparaissent dès
-            qu'un autre inscrit a des doublons qui te manquent et qu'il lui manque les tiens.
+            {t("Indique tes doublons dans l'album (fiche du sticker, compteur de doublons) : ce sont eux qu'on propose aux autres. Les suggestions apparaissent dès qu'un autre inscrit a des doublons qui te manquent et qu'il lui manque les tiens.")}
           </p>
         </div>
       )}

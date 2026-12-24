@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { STICKERS_BY_EDITION, EDITIONS } from '../data/stickers';
 import { useNav } from '../hooks/useNav';
+import { useT, albumName } from '../i18n';
 
 export const GlobalSearch: React.FC = () => {
   const [query, setQuery] = useState('');
   const [open, setOpen]   = useState(false);
+  const t = useT();
   const { goAlbum } = useNav();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -37,10 +39,10 @@ export const GlobalSearch: React.FC = () => {
       for (const s of stickers) {
         if (!s.player) continue;
         const nameMatch = s.player.name.toLowerCase().includes(q);
-        const teamMatch = s.player.nationality.toLowerCase().includes(q);
+        const teamMatch = s.player.nationality.toLowerCase().includes(q) || t(s.player.nationality).toLowerCase().includes(q);
         const numMatch  = String(s.number).toLowerCase() === q;
         if (nameMatch || teamMatch || numMatch) {
-          hits.push({ editionId: ed.id, editionLabel: ed.label, stickerNumber: s.number, name: s.player.name, team: s.player.nationality, pos: s.player.position ?? '', flag: s.player.flag });
+          hits.push({ editionId: ed.id, editionLabel: albumName(ed.label, t), stickerNumber: s.number, name: s.player.name, team: s.player.nationality, pos: s.player.position ?? '', flag: s.player.flag });
         }
       }
     }
@@ -50,7 +52,7 @@ export const GlobalSearch: React.FC = () => {
       grouped[h.name].push(h);
     }
     return Object.entries(grouped).slice(0, 6);
-  }, [query]);
+  }, [query, t]);
 
   const handleSelect = (editionId: string, stickerNumber: string | number) => {
     goAlbum(editionId, stickerNumber);
@@ -68,7 +70,8 @@ export const GlobalSearch: React.FC = () => {
           value={query}
           onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
           onFocus={() => query && setOpen(true)}
-          placeholder="Joueur, équipe, numéro... (Ctrl+K)"
+          placeholder={t('Joueur, équipe, numéro... (Ctrl+K)')}
+          aria-label={t('Rechercher un joueur')}
           style={{
             width: '100%', paddingLeft: '30px', paddingRight: '10px',
             paddingTop: '7px', paddingBottom: '7px',
@@ -85,6 +88,7 @@ export const GlobalSearch: React.FC = () => {
         {query && (
           <button
             onClick={() => { setQuery(''); setOpen(false); }}
+            aria-label={t('Effacer la recherche')}
             style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-tertiary)', cursor: 'pointer', fontSize: '14px', lineHeight: 1 }}
           >
             ×
@@ -105,7 +109,7 @@ export const GlobalSearch: React.FC = () => {
 
           {results.length === 0 ? (
             <div style={{ padding: '16px', textAlign: 'center', fontSize: '12px', color: 'var(--text-tertiary)' }}>
-              Aucun résultat pour « {query} »
+              {t('Aucun résultat pour « {q} »', { q: query })}
             </div>
           ) : (
             results.map(([name, items]) => (
@@ -114,7 +118,7 @@ export const GlobalSearch: React.FC = () => {
                 <div style={{ padding: '8px 14px 4px', fontSize: '10px', color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.8px', background: 'rgba(255,255,255,0.02)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <span style={{ fontSize: '14px' }}>{items[0].flag}</span>
                   <span style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>{name}</span>
-                  <span style={{ marginLeft: 'auto', color: 'var(--text-tertiary)' }}>{items.length} album{items.length > 1 ? 's' : ''}</span>
+                  <span style={{ marginLeft: 'auto', color: 'var(--text-tertiary)' }}>{t('{n} album|{n} albums', { n: items.length })}</span>
                 </div>
                 {/* Edition items */}
                 {items.map((item) => (
@@ -135,7 +139,7 @@ export const GlobalSearch: React.FC = () => {
                         {item.editionLabel}
                       </div>
                       <div style={{ fontSize: '10px', color: 'var(--text-tertiary)', marginTop: '1px' }}>
-                        {item.team} · {item.pos}
+                        {t(item.team)}{item.pos ? ` · ${t(item.pos)}` : ''}
                       </div>
                     </div>
                     <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--gold)', background: 'rgba(201,162,39,0.12)', padding: '2px 7px', borderRadius: '6px', flexShrink: 0 }}>

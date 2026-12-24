@@ -4,6 +4,8 @@ import { useAuthStore, useCollectionStore } from './store/index';
 import { GlobalSearch } from './components/GlobalSearch';
 import { ShortcutsHelp } from './components/ShortcutsHelp';
 import { OnboardingTour } from './components/OnboardingTour';
+import { LanguagePicker } from './components/LanguagePicker';
+import { useT, useLangStore, t as tr, N_ } from './i18n';
 import { HomeView } from './views/HomeView';
 import { AuthModal } from './components/AuthModal';
 import { NotFound } from './components/NotFound';
@@ -25,7 +27,7 @@ const AboutView  = lazy(() => import('./views/AboutView').then((m) => ({ default
 const AlbumStatsView = lazy(() => import('./views/AlbumStatsView').then((m) => ({ default: m.AlbumStatsView })));
 
 const Loading = () => (
-  <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-tertiary)' }}>Chargement…</div>
+  <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-tertiary)' }}>{tr('Chargement…')}</div>
 );
 
 /** Ancien format de lien ?trade=CODE → /echanges?code=CODE */
@@ -40,8 +42,10 @@ type NavTab = 'home' | 'collection' | 'trade';
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
+  const t = useT();
+  const lang = useLangStore((s) => s.lang);
   const { user, loading, init, signOut, recovery } = useAuthStore();
-  const username = user?.user_metadata?.username ?? user?.email?.split('@')[0] ?? 'Moi';
+  const username = user?.user_metadata?.username ?? user?.email?.split('@')[0] ?? t('Moi');
 
   const navActive: NavTab =
     location.pathname.startsWith('/echanges') ? 'trade'
@@ -56,6 +60,7 @@ export default function App() {
   const dismissSyncError = useCollectionStore((s) => s.dismissSyncError);
 
   useEffect(() => { init(); }, [init]);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
   const online = useOnline();
   const pendingCount = useCollectionStore((s) => Object.keys(s.pendingSync).length);
@@ -94,9 +99,9 @@ export default function App() {
   const isNavActive = (key: NavTab) => navActive === key;
 
   const navItems: Array<{ key: NavTab; icon: string; label: string }> = [
-    { key: 'home',       icon: '⚽', label: 'Albums' },
-    { key: 'collection', icon: '❤️', label: 'Collection' },
-    { key: 'trade',      icon: '🔄', label: 'Échanges' },
+    { key: 'home',       icon: '⚽', label: N_('Albums') },
+    { key: 'collection', icon: '❤️', label: N_('Collection') },
+    { key: 'trade',      icon: '🔄', label: N_('Échanges') },
   ];
 
   return (
@@ -138,7 +143,7 @@ export default function App() {
                 cursor: 'pointer', transition: 'all 0.12s',
               }}
             >
-              <span>{icon}</span>{label}
+              <span>{icon}</span>{t(label)}
             </button>
           ))}
         </nav>
@@ -174,6 +179,9 @@ export default function App() {
                     <div style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
                       <ProfileSettings onNavigate={() => setShowUserMenu(false)} />
                     </div>
+                    <div style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                      <LanguagePicker compact />
+                    </div>
                     <div style={{ padding: '8px' }}>
                       <button
                         onClick={() => { setShowUserMenu(false); navigate(paths.about()); }}
@@ -181,7 +189,7 @@ export default function App() {
                         onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
                         onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
                       >
-                        ⚙️ Compte et confidentialité
+                        {t('⚙️ Compte et confidentialité')}
                       </button>
                       <button
                         onClick={handleSignOut}
@@ -189,7 +197,7 @@ export default function App() {
                         onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(231,76,60,0.1)')}
                         onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
                       >
-                        🚪 Se déconnecter
+                        {t('🚪 Se déconnecter')}
                       </button>
                     </div>
                   </div>
@@ -197,7 +205,7 @@ export default function App() {
               </>
             ) : (
               <Button onClick={() => setShowAuth(true)} style={{ padding: '7px 14px', borderRadius: '10px', fontSize: '12px' }}>
-                Connexion
+                {t('Connexion')}
               </Button>
             )}
           </div>
@@ -237,7 +245,7 @@ export default function App() {
             style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: isNavActive(key) ? 'var(--gold)' : 'var(--text-tertiary)', transition: 'color 0.15s' }}
           >
             <span style={{ fontSize: '20px', lineHeight: 1 }}>{icon}</span>
-            <span style={{ fontSize: '10px', fontWeight: isNavActive(key) ? 700 : 400 }}>{label}</span>
+            <span style={{ fontSize: '10px', fontWeight: isNavActive(key) ? 700 : 400 }}>{t(label)}</span>
           </button>
         ))}
         {/* Compte mobile */}
@@ -246,13 +254,13 @@ export default function App() {
           style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: user ? 'var(--gold)' : 'var(--text-tertiary)', transition: 'color 0.15s' }}
         >
           <Avatar name={user ? username : null} size={24} active={!!user} />
-          <span style={{ fontSize: '10px', fontWeight: user ? 700 : 400 }}>{user ? username : 'Compte'}</span>
+          <span style={{ fontSize: '10px', fontWeight: user ? 700 : 400 }}>{user ? username : t('Compte')}</span>
         </button>
       </nav>
 
       {/* ── Mobile user sheet ── */}
       {showMobileSheet && (
-        <Overlay onClose={() => setShowMobileSheet(false)} label="Mon compte" placement="bottom" background="rgba(4,8,20,0.85)">
+        <Overlay onClose={() => setShowMobileSheet(false)} label={t('Mon compte')} placement="bottom" background="rgba(4,8,20,0.85)">
           <div style={{ background: 'var(--bg-card)', borderTop: '1px solid rgba(255,255,255,0.1)', borderRadius: '24px 24px 0 0', padding: '0 0 40px' }}>
             <div style={{ height: '2px', background: 'linear-gradient(90deg, transparent, #C9A227, transparent)', borderRadius: '24px 24px 0 0', marginBottom: '16px' }} />
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
@@ -268,12 +276,15 @@ export default function App() {
             <div style={{ margin: '0 20px 16px', borderRadius: '16px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
               <ProfileSettings onNavigate={() => setShowMobileSheet(false)} />
             </div>
+            <div style={{ margin: '0 20px 16px' }}>
+              <LanguagePicker />
+            </div>
             <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <Button variant="ghost" block onClick={() => { setShowMobileSheet(false); navigate(paths.about()); }} style={{ padding: '14px', fontSize: '14px', borderRadius: '14px' }}>
-                ⚙️ Compte et confidentialité
+                {t('⚙️ Compte et confidentialité')}
               </Button>
               <Button variant="danger" block onClick={handleSignOut} style={{ padding: '16px', fontSize: '15px', borderRadius: '14px' }}>
-                🚪 Se déconnecter
+                {t('🚪 Se déconnecter')}
               </Button>
             </div>
           </div>
@@ -283,22 +294,22 @@ export default function App() {
       {/* ── Hors ligne / nouvelle version ── */}
       {(!online || (pendingCount > 0 && !syncError)) && (
         <div role="status" style={{ position: 'fixed', left: '50%', top: '56px', transform: 'translateX(-50%)', zIndex: 150, padding: '6px 12px', borderRadius: '999px', background: 'var(--bg-elevated)', border: '1px solid var(--border-default)', color: 'var(--text-secondary)', fontSize: '11px', boxShadow: '0 4px 16px rgba(0,0,0,0.4)', whiteSpace: 'nowrap' }}>
-          {!online ? '📴 Hors ligne' : '🔄 Synchronisation…'}
-          {pendingCount > 0 && ` · ${pendingCount} modification${pendingCount > 1 ? 's' : ''} en attente`}
+          {!online ? t('📴 Hors ligne') : t('🔄 Synchronisation…')}
+          {pendingCount > 0 && ` · ${t('{n} modification en attente|{n} modifications en attente', { n: pendingCount })}`}
         </div>
       )}
       {updateReady && (
         <div role="status" style={{ position: 'fixed', left: '50%', bottom: '84px', transform: 'translateX(-50%)', zIndex: 150, display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px', borderRadius: '12px', background: 'var(--bg-elevated)', border: '1px solid var(--border-gold)', color: 'var(--text-primary)', fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
-          ✨ Nouvelle version disponible
-          <Button onClick={() => window.location.reload()} style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '8px' }}>Mettre à jour</Button>
+          {t('✨ Nouvelle version disponible')}
+          <Button onClick={() => window.location.reload()} style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '8px' }}>{t('Mettre à jour')}</Button>
         </div>
       )}
 
       {/* ── Erreur de synchronisation ── */}
       {online && syncError && (
         <div role="alert" style={{ position: 'fixed', left: '50%', bottom: '84px', transform: 'translateX(-50%)', zIndex: 150, display: 'flex', alignItems: 'center', gap: '10px', maxWidth: 'calc(100vw - 32px)', padding: '10px 14px', borderRadius: '12px', background: '#2a1215', border: '1px solid rgba(231,76,60,0.4)', color: '#ff7675', fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
-          <span>⚠️ Synchronisation impossible ({syncError}). Tes changements restent sur cet appareil et seront renvoyés automatiquement.</span>
-          <button onClick={dismissSyncError} aria-label="Fermer" style={{ background: 'none', border: 'none', color: '#ff7675', fontSize: '16px', cursor: 'pointer' }}>×</button>
+          <span>{t('⚠️ Synchronisation impossible ({error}). Tes changements restent sur cet appareil et seront renvoyés automatiquement.', { error: syncError })}</span>
+          <button onClick={dismissSyncError} aria-label={t('Fermer')} style={{ background: 'none', border: 'none', color: '#ff7675', fontSize: '16px', cursor: 'pointer' }}>×</button>
         </div>
       )}
 

@@ -5,6 +5,7 @@ import { collectionKey, parseCollectionExport, toRow } from '../lib/collection';
 import { COLLECTION_VERSION, migrateLegacyCollection, migrateLegacyKeys, migrateLegacyTradeEntries } from '../lib/legacyNumbers';
 import type { CollectionMap, CollectionEntry, AlbumFilter, StickerNumber } from '../types';
 import type { User } from '@supabase/supabase-js';
+import { t, N_ } from '../i18n';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 const key = collectionKey;
@@ -12,7 +13,7 @@ const key = collectionKey;
 const reportSyncError = (context: string, error: { message: string } | null) => {
   if (!error) return;
   console.error(`[sync] ${context}:`, error.message);
-  useCollectionStore.setState({ syncError: `${context} : ${error.message}` });
+  useCollectionStore.setState({ syncError: `${t(context)} : ${error.message}` });
 };
 
 // ─── Auth Store ───────────────────────────────────────────────────────────────
@@ -149,7 +150,7 @@ const upsertEntries = async (entries: CollectionEntry[]) => {
     .upsert(entries.map((e) => toRow(userId, e)), { onConflict: 'user_id,edition_id,sticker_number' });
   if (error) {
     markPending(keys);
-    reportSyncError('Sauvegarde', error);
+    reportSyncError(N_('Sauvegarde'), error);
   } else {
     clearPending(keys);
   }
@@ -220,7 +221,7 @@ export const migrateRemoteIfNeeded = async (userId: string): Promise<boolean> =>
   if (remoteVersion() >= COLLECTION_VERSION) return true;
   const { data, error } = await fetchAllRows(userId);
   if (error || !data) {
-    reportSyncError('Conversion des numéros', error);
+    reportSyncError(N_('Conversion des numéros'), error);
     return false;
   }
   const old = rowsToMap(data);
@@ -230,7 +231,7 @@ export const migrateRemoteIfNeeded = async (userId: string): Promise<boolean> =>
       .from('collection')
       .upsert(Object.values(map).map((e) => toRow(userId, e)), { onConflict: 'user_id,edition_id,sticker_number' });
     if (upErr) {
-      reportSyncError('Conversion des numéros', upErr);
+      reportSyncError(N_('Conversion des numéros'), upErr);
       return false;
     }
     const staleByEdition: Record<string, string[]> = {};
@@ -246,7 +247,7 @@ export const migrateRemoteIfNeeded = async (userId: string): Promise<boolean> =>
         .eq('edition_id', editionId)
         .in('sticker_number', numbers);
       if (delErr) {
-        reportSyncError('Conversion des numéros', delErr);
+        reportSyncError(N_('Conversion des numéros'), delErr);
         return false;
       }
     }
@@ -261,7 +262,7 @@ export const migrateRemoteIfNeeded = async (userId: string): Promise<boolean> =>
       })
       .eq('user_id', userId);
     if (tErr) {
-      reportSyncError('Conversion des échanges', tErr);
+      reportSyncError(N_('Conversion des échanges'), tErr);
       return false;
     }
   }
@@ -275,7 +276,7 @@ const replaceRemote = async (map: CollectionMap) => {
   const userId = currentUserId();
   if (!userId) return;
   const { error } = await supabase.from('collection').delete().eq('user_id', userId);
-  if (error) return reportSyncError('Suppression', error);
+  if (error) return reportSyncError(N_('Suppression'), error);
   await upsertEntries(Object.values(map));
 };
 
@@ -309,7 +310,7 @@ export const useCollectionStore = create<CollectionState>()(
         const { data, error } = await fetchAllRows(userId);
         if (error || !data) {
           set({ syncing: false });
-          return reportSyncError('Chargement', error);
+          return reportSyncError(N_('Chargement'), error);
         }
         // Premier login sur un compte vide : on envoie la collection locale
         // (saisie hors connexion) au lieu de l'écraser.

@@ -3,8 +3,11 @@ import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
 import { Link } from 'react-router-dom';
 import { paths, useNav } from '../hooks/useNav';
 import { useGlobalStats, useEditionStats } from '../hooks';
+import { useT, useLocale, albumName } from '../i18n';
+import { LanguagePicker } from '../components/LanguagePicker';
 
 const AlbumCard: React.FC<{ editionId: string }> = ({ editionId }) => {
+  const t = useT();
   const { goAlbum } = useNav();
   const edition = EDITIONS.find((e) => e.id === editionId)!;
   const { owned, pct, total } = useEditionStats(editionId);
@@ -43,7 +46,7 @@ const AlbumCard: React.FC<{ editionId: string }> = ({ editionId }) => {
           {edition.year}
         </span>
         <span className="relative z-10 mt-0.5" style={{ fontSize: '9px', color: 'rgba(255,255,255,0.7)', fontWeight: 500, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
-          {edition.hostCountry}
+          {t(edition.hostCountry)}
         </span>
 
         {/* Total badge */}
@@ -58,7 +61,7 @@ const AlbumCard: React.FC<{ editionId: string }> = ({ editionId }) => {
             backdropFilter: 'blur(4px)',
           }}
         >
-          {total} stickers
+          {t('{n} stickers', { n: total })}
         </div>
 
         {/* Progress bar at bottom */}
@@ -77,11 +80,11 @@ const AlbumCard: React.FC<{ editionId: string }> = ({ editionId }) => {
       {/* Info */}
       <div className="px-3 py-2.5">
         <p style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }} className="truncate">
-          {edition.label}
+          {albumName(edition.label, t)}
         </p>
         <div className="flex justify-between items-center">
           <span style={{ fontSize: '9.5px', color: 'var(--text-tertiary)' }}>
-            {catalogued > 0 ? `${owned} / ${catalogued} catalogués` : 'Données à venir'}
+            {catalogued > 0 ? t('{owned} / {total} catalogués', { owned, total: catalogued }) : t('Données à venir')}
           </span>
           {pct > 0 && (
             <span style={{ fontSize: '10px', fontWeight: 700, color: pct === 100 ? 'var(--gold)' : 'var(--green)' }}>
@@ -95,13 +98,15 @@ const AlbumCard: React.FC<{ editionId: string }> = ({ editionId }) => {
 };
 
 export const HomeView: React.FC = () => {
+  const t = useT();
+  const locale = useLocale();
   const { totalCatalogued, totalOwned, totalDupes } = useGlobalStats();
 
   const stats = [
-    { val: EDITIONS.length, lbl: 'Albums', color: 'var(--gold)' },
-    { val: totalCatalogued.toLocaleString('fr-FR'), lbl: 'Stickers catalogués', color: 'var(--text-primary)' },
-    { val: totalOwned.toLocaleString('fr-FR'), lbl: 'Dans ta collection', color: 'var(--green)' },
-    { val: totalDupes.toLocaleString('fr-FR'), lbl: 'Doublons', color: '#F39C12' },
+    { val: EDITIONS.length, lbl: t('Albums'), color: 'var(--gold)' },
+    { val: totalCatalogued.toLocaleString(locale), lbl: t('Stickers catalogués'), color: 'var(--text-primary)' },
+    { val: totalOwned.toLocaleString(locale), lbl: t('Dans ta collection'), color: 'var(--green)' },
+    { val: totalDupes.toLocaleString(locale), lbl: t('Doublons'), color: '#F39C12' },
   ];
 
   return (
@@ -127,7 +132,7 @@ export const HomeView: React.FC = () => {
             Panini<span style={{ color: 'var(--gold)' }}>Base</span>
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '28px' }}>
-            Toutes les cartes Panini Coupe du Monde · 1970 — 2026
+            {t('Toutes les cartes Panini Coupe du Monde · 1970 — 2026')}
           </p>
 
           {/* Stats */}
@@ -150,9 +155,9 @@ export const HomeView: React.FC = () => {
       <div className="p-5 pb-8">
         <div className="flex items-baseline gap-3 mb-4">
           <h2 style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '1.5px' }}>
-            Choisir un album
+            {t('Choisir un album')}
           </h2>
-          <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>{EDITIONS.length} éditions</span>
+          <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>{t('{n} éditions', { n: EDITIONS.length })}</span>
         </div>
 
         <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))' }}>
@@ -162,9 +167,12 @@ export const HomeView: React.FC = () => {
         </div>
 
         <p style={{ marginTop: '28px', textAlign: 'center', fontSize: '10.5px', color: 'var(--text-tertiary)' }}>
-          Projet de fan non officiel, sans lien avec Panini ni la FIFA ·{' '}
-          <Link to={paths.about()} style={{ color: 'var(--text-secondary)' }}>Mentions légales et confidentialité</Link>
+          {t('Projet de fan non officiel, sans lien avec Panini ni la FIFA')} ·{' '}
+          <Link to={paths.about()} style={{ color: 'var(--text-secondary)' }}>{t('Mentions légales et confidentialité')}</Link>
         </p>
+        <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'center' }}>
+          <LanguagePicker compact />
+        </div>
       </div>
     </div>
   );
