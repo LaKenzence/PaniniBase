@@ -22,18 +22,37 @@ describe('photos libres (Wikimedia Commons)', () => {
     expect(licenseUrl('Public domain')).toBe('');
   });
 
-  it('chaque photo d’album correspond à un sticker joueur', () => {
+  it('chaque photo d’album correspond à un sticker existant, jamais un écusson', () => {
     let count = 0;
     for (const [file, map] of Object.entries(FILES)) {
       const id = file.match(/\/(\w+)\.ts$/)![1];
       if (id === 'players') continue;
       const byNumber = new Map(STICKERS_BY_EDITION[id].map((s) => [String(s.number), s]));
       for (const n of Object.keys(map)) {
-        expect(byNumber.get(n)?.player?.playerKey, `${id} #${n}`).toBeTruthy();
+        const sticker = byNumber.get(n);
+        expect(sticker, `${id} #${n}`).toBeTruthy();
+        expect(sticker!.category, `${id} #${n}`).not.toBe('badge');
         count++;
       }
     }
-    expect(count).toBeGreaterThan(4000);
+    expect(count).toBeGreaterThan(5500);
+  });
+
+  it('chaque photo a une adresse, un auteur et une licence affichables', () => {
+    for (const [file, map] of Object.entries(FILES)) {
+      for (const [n, [path, author, license]] of Object.entries(map)) {
+        const at = `${file} ${n}`;
+        expect(path, at).toMatch(/^[tu]:[0-9a-f]\/[0-9a-f]{2}\/[^?]+$/);
+        expect(author.trim(), at).not.toBe('');
+        expect(license.trim(), at).not.toBe('');
+      }
+    }
+  });
+
+  it('au moins 9 joueurs sur 10 de l’album 2026 ont une photo', () => {
+    const maps = Object.fromEntries(Object.entries(FILES).map(([f, m]) => [f.match(/\/(\w+)\.ts$/)![1], m]));
+    const players = STICKERS_BY_EDITION['26'].filter((s) => s.player?.playerKey);
+    expect(players.filter((s) => findPhotoTuple(maps, s)).length / players.length).toBeGreaterThan(0.9);
   });
 
   it('les photos de joueurs connus sont reliées à leur fiche', () => {
