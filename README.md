@@ -102,6 +102,8 @@ public/
 - **Export/Import JSON et CSV**
 - Mode échange : doublons + recherches + lien token partageable
 - Support images stickers (imageUrl Supabase Storage)
+- **Quêtes à travers les albums** (`/quetes`) : carrière d'un joueur, équipes championnes du monde, écussons d'un pays
+- **Onze de légende** (`/onze`) : équipe composée avec ses stickers possédés, partage par image ou par lien
 - Dashboard stats : KPIs, bar chart, pie chart, top 5 albums
 - PWA installable (manifest + meta tags)
 - Responsive mobile : bottom nav + topbar sans nav sur petit écran
