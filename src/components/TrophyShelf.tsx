@@ -37,7 +37,7 @@ export const TrophyShelf: React.FC = () => {
               {t(b.title)}
               <span className="sr-only">{b.earned ? t(' (gagné)') : t(' (à gagner)')}</span>
             </span>
-            <span style={{ fontSize: '10px', color: 'var(--text-tertiary)', lineHeight: 1.35 }}>{t(b.description)}</span>
+            <span style={{ fontSize: '11px', color: 'var(--text-tertiary)', lineHeight: 1.35 }}>{t(b.description)}</span>
             {b.progress && (
               <div
                 role="progressbar"

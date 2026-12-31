@@ -32,7 +32,7 @@ const ProgressLine: React.FC<{ label: React.ReactNode; c: ProgressCount; onClick
     <>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '4px' }}>
         <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
-        {c.dupes > 0 && <span style={{ fontSize: '10px', color: 'var(--gold)' }}>×{c.dupes}</span>}
+        {c.dupes > 0 && <span style={{ fontSize: '11px', color: 'var(--gold)' }}>×{c.dupes}</span>}
         <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>{c.owned}/{c.total}</span>
         <span style={{ fontSize: '11px', fontWeight: 700, color: pctColor(c.pct), minWidth: '34px', textAlign: 'right' }}>{c.pct}%</span>
       </div>
@@ -108,8 +108,8 @@ export const AlbumStatsView: React.FC = () => {
           {tiles.map(({ val, lbl, color, hint }) => (
             <div key={lbl} style={{ ...card, padding: '14px', textAlign: 'center' }}>
               <div style={{ fontSize: '21px', fontWeight: 800, color, lineHeight: 1.1 }}>{val}</div>
-              <div style={{ fontSize: '9.5px', color: 'var(--text-tertiary)', marginTop: '5px', textTransform: 'uppercase', letterSpacing: '0.6px' }}>{lbl}</div>
-              {hint && <div style={{ fontSize: '10px', color: 'var(--text-tertiary)', marginTop: '2px' }}>{hint}</div>}
+              <div style={{ fontSize: '10.5px', color: 'var(--text-tertiary)', marginTop: '5px', textTransform: 'uppercase', letterSpacing: '0.6px' }}>{lbl}</div>
+              {hint && <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '2px' }}>{hint}</div>}
             </div>
           ))}
         </div>
@@ -195,7 +195,7 @@ export const AlbumStatsView: React.FC = () => {
                     <li key={String(sticker.number)}>
                       <button type="button" onClick={() => goAlbum(editionId, sticker.number)} className="stats-line"
                         style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', padding: '6px 4px', background: 'none', border: 'none', borderRadius: '8px', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
-                        <span style={{ fontSize: '10.5px', fontWeight: 700, color: 'var(--text-tertiary)', minWidth: '48px' }}>{t('n° {n}', { n: sticker.number })}</span>
+                        <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-tertiary)', minWidth: '48px' }}>{t('n° {n}', { n: sticker.number })}</span>
                         <span style={{ fontSize: '12px', color: 'var(--text-primary)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           <span aria-hidden="true">{sticker.player?.flag}</span> {playerLabel(sticker, t) ?? t(sticker.teamName ?? '')}
                         </span>

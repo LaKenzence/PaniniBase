@@ -140,6 +140,7 @@ RLS propriétaire sur `collection` et `trades`, lecture d'une annonce via la fon
 `get_trade_by_token`, création automatique du profil à l'inscription.
 `003_public_profiles.sql` : profil public opt-in (`profiles.is_public`), lecture d'une collection publique via
 `get_public_collection`, vérification de pseudo libre (`username_available`).
+`005_close_legacy_access.sql` : retire d'anciens accès qui contournaient le profil public.
 
 ---
 

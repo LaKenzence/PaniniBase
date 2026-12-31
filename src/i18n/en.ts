@@ -450,6 +450,10 @@ export const en: Record<string, string> = {
   '↺ Sync doublons': '↺ Sync duplicates',
   'Aucun sticker — clique sur « Sync doublons »': 'No stickers — click “Sync duplicates”',
   'Je recherche': 'I’m looking for',
+  'Album des manquants': 'Album for missing stickers',
+  'Coche d’abord des stickers dans un album : ses manquants apparaîtront ici.': 'Tick some stickers in an album first: its missing ones will appear here.',
+  '… et {n} autre|… et {n} autres': '… and {n} more|… and {n} more',
+  'Filtres': 'Filters',
   '↺ Sync manquants': '↺ Sync missing',
   'Aucun sticker recherché': 'No stickers wanted',
   '✓ Sauvegardé !': '✓ Saved!',
@@ -472,7 +476,6 @@ export const en: Record<string, string> = {
   '← Tu le veux !': '← You want it!',
   'Recherche ({n})': 'Looking for ({n})',
   '← Tu l\'as !': '← You have it!',
-  'Code introuvable — vérifie le code et réessaie': 'Code not found — check it and try again',
   // ── défis (quêtes, onze de légende) ──
   '🎯 Quêtes': '🎯 Quests',
   '⭐ Mon onze': '⭐ My eleven',

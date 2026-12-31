@@ -116,7 +116,7 @@ export const GlobalSearch: React.FC = () => {
             results.map(([name, items]) => (
               <div key={name}>
                 {/* Player header */}
-                <div style={{ padding: '8px 14px 4px', fontSize: '10px', color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.8px', background: 'rgba(255,255,255,0.02)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div style={{ padding: '8px 14px 4px', fontSize: '11px', color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.8px', background: 'rgba(255,255,255,0.02)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <span style={{ fontSize: '14px' }}>{items[0].flag}</span>
                   <span style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>{name}</span>
                   <span style={{ marginLeft: 'auto', color: 'var(--text-tertiary)' }}>{t('{n} album|{n} albums', { n: items.length })}</span>
@@ -139,11 +139,11 @@ export const GlobalSearch: React.FC = () => {
                       <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {item.editionLabel}
                       </div>
-                      <div style={{ fontSize: '10px', color: 'var(--text-tertiary)', marginTop: '1px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '1px' }}>
                         {t(item.team)}{item.pos ? ` · ${t(item.pos)}` : ''}
                       </div>
                     </div>
-                    <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--gold)', background: 'rgba(201,162,39,0.12)', padding: '2px 7px', borderRadius: '6px', flexShrink: 0 }}>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--gold)', background: 'rgba(201,162,39,0.12)', padding: '2px 7px', borderRadius: '6px', flexShrink: 0 }}>
                       #{item.stickerNumber}
                     </span>
                   </div>

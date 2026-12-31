@@ -98,16 +98,25 @@ export const useAuthStore = create<AuthState>((set) => ({
   deleteAccount: async () => {
     const { error } = await supabase.rpc('delete_my_account');
     if (error) return error.message;
+    // Plus rien à envoyer pour ce compte (sinon signOut mettrait ses modifications de côté)
+    useCollectionStore.setState({ pendingSync: {} });
     // Le compte n'existe plus : la déconnexion côté serveur peut échouer, on nettoie quand même
     await useAuthStore.getState().signOut().catch(() => undefined);
     return null;
   },
 
   signOut: async () => {
+    // Dernier essai d'envoi (sans bloquer la déconnexion si le réseau traîne),
+    // puis ce qui reste est mis de côté pour la prochaine connexion de ce compte.
+    await Promise.race([
+      useCollectionStore.getState().flushPending().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, SIGN_OUT_FLUSH_MS)),
+    ]);
+    parkPending(currentUserId());
     await supabase.auth.signOut();
     // La collection locale appartient au compte déconnecté : on la vide
     // pour qu'elle ne soit pas fusionnée dans le compte suivant.
-    useCollectionStore.setState({ collection: {}, syncError: null, pendingSync: {} });
+    useCollectionStore.setState({ collection: {}, syncError: null, pendingSync: {}, ownerId: null });
     useTradesStore.setState({ myTrade: null, shareToken: null });
     set({ user: null, loading: false });
   },
@@ -120,6 +129,10 @@ interface CollectionState {
   syncError: string | null;
   /** Clés modifiées localement mais pas encore envoyées à Supabase */
   pendingSync: Record<string, true>;
+  /** Compte auquel appartient la collection locale ; null = saisie sans compte */
+  ownerId: string | null;
+  /** Modifications non envoyées d'un compte déconnecté, rendues à sa prochaine connexion */
+  parked: Record<string, CollectionMap>;
   /** Renvoie les modifications en attente (au retour du réseau, au login) */
   flushPending: () => Promise<void>;
   loadFromSupabase: (userId: string) => Promise<void>;
@@ -136,10 +149,18 @@ interface CollectionState {
 
 const currentUserId = () => useAuthStore.getState().user?.id ?? null;
 
+const SIGN_OUT_FLUSH_MS = 3000;
+
 const upsertEntries = async (entries: CollectionEntry[]) => {
+  if (entries.length === 0) return;
   const userId = currentUserId();
-  if (!userId || entries.length === 0) return;
   const keys = entries.map((e) => key(e.stickerEditionId, e.stickerNumber));
+  if (!userId) {
+    // Session expirée : la collection affichée est toujours celle d'un compte, on garde
+    // la modification pour sa reconnexion. Sans compte, la fusion a lieu à la connexion.
+    if (useCollectionStore.getState().ownerId) markPending(keys);
+    return;
+  }
   // Hors ligne : on met en file d'attente sans tenter la requête
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     markPending(keys);
@@ -169,6 +190,16 @@ const clearPending = (keys: string[]) =>
     const pending = { ...s.pendingSync };
     for (const k of keys) delete pending[k];
     return { pendingSync: pending };
+  });
+
+/** Met de côté les modifications non envoyées de `userId` et vide la file d'attente. */
+const parkPending = (userId: string | null) =>
+  useCollectionStore.setState((s) => {
+    const waiting = Object.keys(s.pendingSync).filter((k) => s.collection[k]);
+    if (!userId || waiting.length === 0) return { pendingSync: {} };
+    const mine = { ...s.parked[userId] };
+    for (const k of waiting) mine[k] = s.collection[k];
+    return { pendingSync: {}, parked: { ...s.parked, [userId]: mine } };
   });
 
 type CollectionRow = { edition_id: string; sticker_number: string; owned: boolean; duplicates: number };
@@ -287,6 +318,8 @@ export const useCollectionStore = create<CollectionState>()(
       syncing: false,
       syncError: null,
       pendingSync: {},
+      ownerId: null,
+      parked: {},
 
       flushPending: async () => {
         const { pendingSync, collection } = get();
@@ -301,6 +334,12 @@ export const useCollectionStore = create<CollectionState>()(
 
       loadFromSupabase: async (userId: string) => {
         set({ syncing: true });
+        // La collection locale est celle d'un autre compte (session expirée) : on ne la mélange pas
+        const { ownerId } = get();
+        if (ownerId && ownerId !== userId) {
+          parkPending(ownerId);
+          set({ collection: {}, ownerId: null });
+        }
         // Convertit d'abord les anciens numéros, puis envoie ce qui a été modifié hors ligne
         if (!(await migrateRemoteIfNeeded(userId))) {
           set({ syncing: false });
@@ -312,20 +351,36 @@ export const useCollectionStore = create<CollectionState>()(
           set({ syncing: false });
           return reportSyncError(N_('Chargement'), error);
         }
-        // Premier login sur un compte vide : on envoie la collection locale
-        // (saisie hors connexion) au lieu de l'écraser.
-        const local = get().collection;
-        if (data.length === 0 && Object.keys(local).length > 0) {
-          await upsertEntries(Object.values(local));
+        // Déconnexion ou changement de compte pendant le chargement
+        if (currentUserId() !== userId) {
           set({ syncing: false });
           return;
         }
+        const collection = rowsToMap(data);
+        const local = get();
+        const toSend: Record<string, true> = {};
+        // Modifications laissées en attente à la dernière déconnexion
+        for (const [k, entry] of Object.entries(local.parked[userId] ?? {})) {
+          collection[k] = entry;
+          toSend[k] = true;
+        }
+        // Stickers cochés sans compte : ajoutés à la collection du compte, sans rien lui retirer
+        if (local.ownerId !== userId) {
+          for (const [k, entry] of Object.entries(local.collection)) {
+            const known = collection[k];
+            if (!entry.owned || (known?.owned && known.duplicates >= entry.duplicates)) continue;
+            collection[k] = entry;
+            toSend[k] = true;
+          }
+        }
         // Ce qui n'a pas encore pu être envoyé reste prioritaire sur la version distante :
         // sinon une sauvegarde refusée (migration SQL absente, réseau coupé) serait perdue.
-        const collection = rowsToMap(data);
-        const { collection: current, pendingSync } = get();
-        for (const k of Object.keys(pendingSync)) if (current[k]) collection[k] = current[k];
-        set({ collection, syncing: false });
+        for (const k of Object.keys(local.pendingSync)) if (local.collection[k]) collection[k] = local.collection[k];
+        const parked = { ...local.parked };
+        delete parked[userId];
+        // Tout passe par la file d'attente : si l'envoi échoue, il sera retenté
+        set({ collection, parked, ownerId: userId, pendingSync: { ...local.pendingSync, ...toSend }, syncing: false });
+        await upsertEntries(Object.keys(toSend).map((k) => collection[k]));
       },
 
       setOwned: (editionId, number, owned) => get().setManyOwned(editionId, [number], owned),
@@ -382,7 +437,7 @@ export const useCollectionStore = create<CollectionState>()(
     }),
     {
       name: 'paninibase-collection-v2',
-      partialize: (s) => ({ collection: s.collection, pendingSync: s.pendingSync }),
+      partialize: (s) => ({ collection: s.collection, pendingSync: s.pendingSync, ownerId: s.ownerId, parked: s.parked }),
       // v0 → v1 : numéros officiels Panini pour 1970–2022 (voir lib/legacyNumbers)
       version: COLLECTION_VERSION,
       migrate: (persisted, version) => {
