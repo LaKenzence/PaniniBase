@@ -102,14 +102,14 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
             {isBadge ? (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', zIndex: 1 }}>
                 <span style={{ fontSize: '28px', filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.5))' }}>{sticker.player?.flag}</span>
-                <span style={{ fontSize: '7px', color: 'rgba(255,255,255,0.6)', marginTop: '4px', letterSpacing: '0.8px', textTransform: 'uppercase' }}>{t('Écusson')}</span>
+                <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.6)', marginTop: '4px', letterSpacing: '0.8px', textTransform: 'uppercase' }}>{t('Écusson')}</span>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', zIndex: 1 }}>
                 <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(255,255,255,0.18)', border: '1.5px solid rgba(255,255,255,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', marginBottom: '4px', boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
                   {sticker.player?.flag}
                 </div>
-                <span style={{ fontSize: '8px', color: 'rgba(255,255,255,0.92)', fontWeight: 600, maxWidth: '80px', textAlign: 'center', textShadow: '0 1px 3px rgba(0,0,0,0.5)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '0 4px' }}>
+                <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.92)', fontWeight: 600, maxWidth: '80px', textAlign: 'center', textShadow: '0 1px 3px rgba(0,0,0,0.5)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '0 4px' }}>
                   {cardLabel(sticker, t)}
                 </span>
               </div>
@@ -125,7 +125,7 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
         {/* Number badge */}
         <span style={{
           position: 'absolute', top: '5px', left: '5px', zIndex: 10,
-          fontSize: '7.5px', fontWeight: 700,
+          fontSize: '10px', fontWeight: 700,
           padding: '1.5px 4px', borderRadius: '4px',
           background: 'rgba(0,0,0,0.55)', color: 'rgba(255,255,255,0.9)',
           backdropFilter: 'blur(4px)',
@@ -138,7 +138,7 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
           <span style={{
             position: 'absolute', top: '5px', right: '5px', zIndex: 10,
             width: '16px', height: '16px', borderRadius: '50%',
-            background: 'var(--gold)', fontSize: '8px', fontWeight: 800,
+            background: 'var(--gold)', fontSize: '10px', fontWeight: 800,
             color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center',
             boxShadow: '0 0 6px rgba(201,162,39,0.7)',
           }}>
@@ -148,7 +148,7 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
           <span style={{
             position: 'absolute', top: '5px', right: '5px', zIndex: 10,
             width: '16px', height: '16px', borderRadius: '50%',
-            background: 'var(--green)', fontSize: '9px',
+            background: 'var(--green)', fontSize: '10.5px',
             color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
             boxShadow: '0 0 6px rgba(46,204,113,0.6)',
           }}>
@@ -158,21 +158,21 @@ const StickerCardBase: React.FC<Props> = ({ sticker, selected, onClick }) => {
 
         {/* Shiny star */}
         {sticker.isShiny && (
-          <span style={{ position: 'absolute', bottom: '5px', right: '5px', zIndex: 10, fontSize: '10px', color: '#FFD700', textShadow: '0 0 6px rgba(255,215,0,0.8)' }}>★</span>
+          <span style={{ position: 'absolute', bottom: '5px', right: '5px', zIndex: 10, fontSize: '11px', color: '#FFD700', textShadow: '0 0 6px rgba(255,215,0,0.8)' }}>★</span>
         )}
       </div>
 
       {/* ── Info row ── */}
       <div style={{ padding: '6px 8px 7px' }}>
-        <p style={{ fontSize: '9.5px', fontWeight: 600, color: owned ? 'var(--text-primary)' : 'var(--text-tertiary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '2px' }}>
+        <p style={{ fontSize: '10.5px', fontWeight: 600, color: owned ? 'var(--text-primary)' : 'var(--text-tertiary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '2px' }}>
           {isBadge ? t(sticker.teamName ?? '') : playerLabel(sticker, t)}
         </p>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: '8px', color: 'var(--text-tertiary)' }}>
+          <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>
             {isBadge ? t('Écusson') : sticker.player?.position ? t(sticker.player.position) : ''}
           </span>
           {sticker.isShiny && (
-            <span style={{ fontSize: '7px', fontWeight: 700, color: 'var(--gold)', letterSpacing: '0.5px' }}>SHINY</span>
+            <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--gold)', letterSpacing: '0.5px' }}>SHINY</span>
           )}
         </div>
       </div>

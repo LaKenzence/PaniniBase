@@ -1,4 +1,5 @@
-import type { CollectionEntry, CollectionMap, StickerNumber } from '../types';
+import type { CollectionEntry, CollectionMap, Sticker, StickerNumber } from '../types';
+import { EDITIONS, STICKERS_BY_EDITION } from '../data/stickers';
 
 /** Clé unique d'un sticker dans la collection : `${editionId}-${code}`. */
 export const collectionKey = (editionId: string, number: StickerNumber) => `${editionId}-${number}`;
@@ -65,3 +66,15 @@ export const toRow = (userId: string, e: CollectionEntry) => ({
   owned: e.owned,
   duplicates: e.owned ? e.duplicates : 0,
 });
+
+/** Manquants des albums commencés (au moins un sticker possédé), l'album le plus rempli d'abord. */
+export function missingByAlbum(collection: CollectionMap): Array<{ editionId: string; missing: Sticker[] }> {
+  return EDITIONS.map((ed) => {
+    const stickers = STICKERS_BY_EDITION[ed.id] ?? [];
+    const missing = stickers.filter((s) => !collection[collectionKey(ed.id, s.number)]?.owned);
+    return { editionId: ed.id, missing, owned: stickers.length - missing.length };
+  })
+    .filter((a) => a.owned > 0 && a.missing.length > 0)
+    .sort((a, b) => b.owned - a.owned)
+    .map(({ editionId, missing }) => ({ editionId, missing }));
+}

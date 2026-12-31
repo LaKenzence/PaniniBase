@@ -450,6 +450,10 @@ export const es: Record<string, string> = {
   '↺ Sync doublons': '↺ Sincronizar repetidos',
   'Aucun sticker — clique sur « Sync doublons »': 'Ningún cromo — haz clic en «Sincronizar repetidos»',
   'Je recherche': 'Busco',
+  'Album des manquants': 'Álbum de los faltantes',
+  'Coche d’abord des stickers dans un album : ses manquants apparaîtront ici.': 'Marca primero cromos en un álbum: sus faltantes aparecerán aquí.',
+  '… et {n} autre|… et {n} autres': '… y {n} más|… y {n} más',
+  'Filtres': 'Filtros',
   '↺ Sync manquants': '↺ Sincronizar faltantes',
   'Aucun sticker recherché': 'Ningún cromo buscado',
   '✓ Sauvegardé !': '✓ ¡Guardado!',
@@ -472,7 +476,6 @@ export const es: Record<string, string> = {
   '← Tu le veux !': '← ¡Lo quieres!',
   'Recherche ({n})': 'Busca ({n})',
   '← Tu l\'as !': '← ¡Lo tienes!',
-  'Code introuvable — vérifie le code et réessaie': 'Código no encontrado: compruébalo y vuelve a intentarlo',
   // ── défis (quêtes, onze de légende) ──
   '🎯 Quêtes': '🎯 Misiones',
   '⭐ Mon onze': '⭐ Mi once',

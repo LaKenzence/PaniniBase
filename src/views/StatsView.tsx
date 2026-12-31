@@ -46,8 +46,8 @@ const EditionRow: React.FC<{ editionId: string }> = ({ editionId }) => {
           <div style={{ height: '100%', width: `${pct}%`, background: color, transition: 'width 0.6s ease' }} />
         </div>
         <div style={{ display: 'flex', gap: '12px', marginTop: '4px' }}>
-          <span style={{ fontSize: '9.5px', color: '#4A5A7A' }}>{t('{owned} / {total} catalogués', { owned, total: catalogued })}</span>
-          {dupes > 0 && <span style={{ fontSize: '9.5px', color: GOLD }}>{t('{n} doublon|{n} doublons', { n: dupes })}</span>}
+          <span style={{ fontSize: '10.5px', color: '#4A5A7A' }}>{t('{owned} / {total} catalogués', { owned, total: catalogued })}</span>
+          {dupes > 0 && <span style={{ fontSize: '10.5px', color: GOLD }}>{t('{n} doublon|{n} doublons', { n: dupes })}</span>}
         </div>
       </div>
       <span style={{ fontSize: '16px' }}>{edition.hostFlag}</span>
@@ -204,7 +204,7 @@ export const StatsView: React.FC = () => {
                 <div key={lbl} style={{ background: '#0D1526', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '14px', padding: '14px', textAlign: 'center' }}>
                   <div style={{ fontSize: '20px', marginBottom: '4px' }}>{icon}</div>
                   <div style={{ fontSize: '22px', fontWeight: 800, color, lineHeight: 1 }}>{val}</div>
-                  <div style={{ fontSize: '9px', color: '#4A5A7A', marginTop: '4px', textTransform: 'uppercase', letterSpacing: '0.6px' }}>{lbl}</div>
+                  <div style={{ fontSize: '10.5px', color: '#4A5A7A', marginTop: '4px', textTransform: 'uppercase', letterSpacing: '0.6px' }}>{lbl}</div>
                 </div>
               ))}
             </div>
@@ -252,8 +252,8 @@ export const StatsView: React.FC = () => {
                   {tierData.map((tier) => (
                     <div key={tier.name} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: tier.color, flexShrink: 0 }} />
-                      <span style={{ fontSize: '10px', color: '#8A9BBF' }}>{tier.name}</span>
-                      <span style={{ fontSize: '10px', color: '#F0F4FF', fontWeight: 700, marginLeft: 'auto' }}>{t('{n} album|{n} albums', { n: tier.value })}</span>
+                      <span style={{ fontSize: '11px', color: '#8A9BBF' }}>{tier.name}</span>
+                      <span style={{ fontSize: '11px', color: '#F0F4FF', fontWeight: 700, marginLeft: 'auto' }}>{t('{n} album|{n} albums', { n: tier.value })}</span>
                     </div>
                   ))}
                 </div>
@@ -263,15 +263,15 @@ export const StatsView: React.FC = () => {
                 <h3 style={{ fontSize: '11px', fontWeight: 700, color: '#8A9BBF', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '10px' }}>{t('Top albums')}</h3>
                 {top5.map((album, i) => (
                   <div key={album.name} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                    <span style={{ fontSize: '10px', fontWeight: 800, color: i === 0 ? GOLD : '#4A5A7A', width: '16px' }}>#{i + 1}</span>
+                    <span style={{ fontSize: '11px', fontWeight: 800, color: i === 0 ? GOLD : '#4A5A7A', width: '16px' }}>#{i + 1}</span>
                     <span style={{ fontSize: '12px' }}>{album.flag}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: '10px', fontWeight: 600, color: '#F0F4FF', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>{album.label}</p>
+                      <p style={{ fontSize: '11px', fontWeight: 600, color: '#F0F4FF', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>{album.label}</p>
                       <div style={{ height: '2px', background: 'rgba(255,255,255,0.06)', borderRadius: '1px', marginTop: '3px', overflow: 'hidden' }}>
                         <div style={{ height: '100%', width: `${album.pct}%`, background: TIER_COLORS[i] }} />
                       </div>
                     </div>
-                    <span style={{ fontSize: '10px', fontWeight: 700, color: GOLD }}>{album.pct}%</span>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: GOLD }}>{album.pct}%</span>
                   </div>
                 ))}
               </div>

@@ -44,3 +44,15 @@ describe('toRow', () => {
     expect(toRow('u1', { stickerEditionId: '70', stickerNumber: 12, owned: true, duplicates: 0 }).sticker_number).toBe('12');
   });
 });
+
+describe('missingByAlbum', () => {
+  it('ignore les albums non commencés et met le plus rempli en premier', async () => {
+    const { missingByAlbum } = await import('../lib/collection');
+    const own = (stickerEditionId: string, stickerNumber: string | number) => ({ stickerEditionId, stickerNumber, owned: true, duplicates: 0 });
+    const list = missingByAlbum({ '70-1': own('70', 1), '26-FRA1': own('26', 'FRA1'), '26-FRA2': own('26', 'FRA2') });
+    expect(list.map((a) => a.editionId)).toEqual(['26', '70']);
+    expect(list[0].missing).toHaveLength(978);
+    expect(list[0].missing.some((s) => s.number === 'FRA1')).toBe(false);
+    expect(missingByAlbum({})).toEqual([]);
+  });
+});

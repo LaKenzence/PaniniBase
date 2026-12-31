@@ -32,6 +32,7 @@ export const AlbumView: React.FC = () => {
   const [selected, setSelected]       = useState<Set<string>>(new Set());
   const [selectMode, setSelectMode]   = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [scanOpen, setScanOpen]       = useState(false);
 
   const editionId = routeEditionId ?? '';
@@ -126,11 +127,11 @@ export const AlbumView: React.FC = () => {
     setSelected(new Set(filtered.map((s) => s.id)));
   };
 
-  const filterBtns: Array<{ key: AlbumFilter; label: string; color: string; bg: string }> = [
-    { key: 'all',     label: t('Tous'),        color: 'var(--text-primary)', bg: 'rgba(255,255,255,0.07)' },
-    { key: 'owned',   label: t('✓ Possédés'),  color: 'var(--green)', bg: 'rgba(46,204,113,0.1)' },
-    { key: 'missing', label: t('○ Manquants'), color: 'var(--red)', bg: 'rgba(231,76,60,0.1)' },
-    { key: 'dupes',   label: t('× Doublons'),  color: 'var(--gold)', bg: 'rgba(201,162,39,0.1)' },
+  const filterBtns: Array<{ key: AlbumFilter; label: string; color: string; count: number; bg: string }> = [
+    { key: 'all',     label: t('Tous'),        color: 'var(--text-primary)', count: total, bg: 'rgba(255,255,255,0.07)' },
+    { key: 'owned',   label: t('✓ Possédés'),  color: 'var(--green)', count: owned, bg: 'rgba(46,204,113,0.1)' },
+    { key: 'missing', label: t('○ Manquants'), color: 'var(--red)', count: missing, bg: 'rgba(231,76,60,0.1)' },
+    { key: 'dupes',   label: t('× Doublons'),  color: 'var(--gold)', count: dupes, bg: 'rgba(201,162,39,0.1)' },
   ];
 
   const positions: Array<{ key: Position; label: string; icon: string }> = [
@@ -140,6 +141,10 @@ export const AlbumView: React.FC = () => {
     { key: 'Milieu',    label: t('Milieux'),    icon: '⚡' },
     { key: 'Attaquant', label: t('Attaquants'), icon: '🎯' },
   ];
+
+  // Sur téléphone, équipe et position sont repliées pour laisser la place aux stickers
+  const showFilters = !isNarrow || filtersOpen;
+  const extraFilters = (posFilter !== 'all' ? 1 : 0) + (albumTeamFilter ? 1 : 0);
 
   if (!edition) return <NotFound message={t("Cet album n'existe pas.")} />;
 
@@ -162,10 +167,10 @@ export const AlbumView: React.FC = () => {
       )}
 
       {/* ── Header ── */}
-      <div style={{ flexShrink: 0, padding: '12px 16px', background: 'var(--bg-card)', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+      <div className="album-header" style={{ flexShrink: 0, padding: isNarrow ? '8px 12px' : '12px 16px', background: 'var(--bg-card)', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
 
         {/* Title row */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: isNarrow ? '8px' : '10px', marginBottom: isNarrow ? '8px' : '12px' }}>
           <button onClick={goHome} style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 10px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-secondary)', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
             {t('← Albums')}
           </button>
@@ -220,7 +225,7 @@ export const AlbumView: React.FC = () => {
             <span style={{ fontSize: '11px', color: 'var(--gold)', fontWeight: 600 }}>
               {t('{n} sélectionné|{n} sélectionnés', { n: selected.size })}
             </span>
-            <button onClick={selectAllFiltered} style={{ padding: '3px 8px', borderRadius: '6px', fontSize: '10.5px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+            <button onClick={selectAllFiltered} style={{ padding: '3px 8px', borderRadius: '6px', fontSize: '11px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--text-secondary)', cursor: 'pointer' }}>
               {t('Tout sélectionner ({n})', { n: filtered.length })}
             </button>
             <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px' }}>
@@ -245,7 +250,8 @@ export const AlbumView: React.FC = () => {
           </div>
         )}
 
-        {/* Stats */}
+        {/* Stats (sur téléphone, les nombres sont dans les filtres) */}
+        {!isNarrow && (
         <div style={{ display: 'flex', gap: '20px', marginBottom: '10px' }}>
           {[
             { val: owned,   lbl: t('Possédés'),  color: 'var(--green)' },
@@ -255,7 +261,7 @@ export const AlbumView: React.FC = () => {
           ].map(({ val, lbl, color }) => (
             <div key={lbl} style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '16px', fontWeight: 800, color, lineHeight: 1 }}>{val}</div>
-              <div style={{ fontSize: '8px', color: 'var(--text-tertiary)', marginTop: '2px', textTransform: 'uppercase', letterSpacing: '0.6px' }}>{lbl}</div>
+              <div style={{ fontSize: '10px', color: 'var(--text-tertiary)', marginTop: '2px', textTransform: 'uppercase', letterSpacing: '0.6px' }}>{lbl}</div>
             </div>
           ))}
           <button
@@ -263,11 +269,12 @@ export const AlbumView: React.FC = () => {
             className="hide-mobile"
             onClick={openShortcutsHelp}
             title={t('Voir tous les raccourcis clavier')}
-            style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--text-tertiary)', alignSelf: 'flex-end', paddingBottom: '2px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
+            style={{ marginLeft: 'auto', fontSize: '10.5px', color: 'var(--text-tertiary)', alignSelf: 'flex-end', paddingBottom: '2px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
           >
             {t('Espace = ✓/✕ · S = sélection · Esc = fermer')} · <span style={{ textDecoration: 'underline' }}>{t('? = tous les raccourcis')}</span>
           </button>
         </div>
+        )}
 
         {/* Progress bar */}
         <div style={{ height: '3px', background: 'rgba(255,255,255,0.06)', borderRadius: '2px', overflow: 'hidden', marginBottom: '10px' }}>
@@ -275,8 +282,8 @@ export const AlbumView: React.FC = () => {
         </div>
 
         {/* Search + filters */}
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '8px' }}>
-          <div style={{ position: 'relative' }}>
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: isNarrow ? 0 : '8px' }}>
+          <div style={{ position: 'relative', flex: isNarrow ? 1 : undefined }}>
             <span style={{ position: 'absolute', left: '9px', top: '50%', transform: 'translateY(-50%)', fontSize: '11px', color: 'var(--text-tertiary)', pointerEvents: 'none' }}>🔍</span>
             <input
               type="text"
@@ -284,27 +291,39 @@ export const AlbumView: React.FC = () => {
               onChange={(e) => setAlbumSearch(e.target.value)}
               placeholder={t('Joueur ou N°...')}
               aria-label={t('Rechercher dans l’album')}
-              style={{ paddingLeft: '26px', paddingRight: '10px', paddingTop: '6px', paddingBottom: '6px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', color: 'var(--text-primary)', fontSize: '12px', outline: 'none', width: '140px' }}
+              style={{ paddingLeft: '26px', paddingRight: '10px', paddingTop: '6px', paddingBottom: '6px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', color: 'var(--text-primary)', fontSize: '12px', outline: 'none', width: isNarrow ? '100%' : '140px' }}
               onFocus={(e) => (e.currentTarget.style.borderColor = 'var(--gold)')}
               onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)')}
             />
           </div>
+          {isNarrow && (
+            <button
+              onClick={() => setFiltersOpen((v) => !v)}
+              aria-expanded={showFilters}
+              style={{ padding: '5px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: 600, background: extraFilters > 0 ? 'rgba(201,162,39,0.15)' : 'rgba(255,255,255,0.05)', border: `1px solid ${extraFilters > 0 ? 'var(--gold)' : 'rgba(255,255,255,0.08)'}`, color: extraFilters > 0 ? 'var(--gold)' : 'var(--text-secondary)', cursor: 'pointer' }}
+            >
+              {t('Filtres')}{extraFilters > 0 ? ` (${extraFilters})` : ''} {showFilters ? '▴' : '▾'}
+            </button>
+          )}
+          <div className="album-scroll-row" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', width: isNarrow ? '100%' : undefined }}>
           {filterBtns.map((fb) => {
             const active = albumFilter === fb.key;
             return (
               <button key={fb.key} onClick={() => setAlbumFilter(albumFilter === fb.key ? 'all' : fb.key)} style={{ padding: '5px 10px', borderRadius: '8px', fontSize: '11px', border: `1px solid ${active ? fb.color : 'rgba(255,255,255,0.08)'}`, background: active ? fb.bg : 'transparent', color: active ? fb.color : 'var(--text-tertiary)', fontWeight: active ? 600 : 400, cursor: 'pointer', transition: 'all 0.12s' }}>
-                {fb.label}
+                {fb.label}{isNarrow && ` ${fb.count}`}
               </button>
             );
           })}
+          </div>
         </div>
 
+        {showFilters && (<>
         {/* Position filter */}
-        <div style={{ display: 'flex', gap: '5px', marginBottom: '8px', flexWrap: 'wrap' }}>
+        <div className="album-scroll-row" style={{ display: 'flex', gap: '5px', marginBottom: '8px', marginTop: isNarrow ? '8px' : 0, flexWrap: 'wrap' }}>
           {positions.map(({ key, label, icon }) => {
             const active = posFilter === key;
             return (
-              <button key={key} onClick={() => setPosFilter(key)} style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 10px', borderRadius: '20px', fontSize: '10.5px', border: `1px solid ${active ? 'var(--gold)' : 'rgba(255,255,255,0.07)'}`, background: active ? 'rgba(201,162,39,0.1)' : 'transparent', color: active ? 'var(--gold)' : 'var(--text-tertiary)', fontWeight: active ? 600 : 400, cursor: 'pointer', transition: 'all 0.12s' }}>
+              <button key={key} onClick={() => setPosFilter(key)} style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 10px', borderRadius: '20px', fontSize: '11px', border: `1px solid ${active ? 'var(--gold)' : 'rgba(255,255,255,0.07)'}`, background: active ? 'rgba(201,162,39,0.1)' : 'transparent', color: active ? 'var(--gold)' : 'var(--text-tertiary)', fontWeight: active ? 600 : 400, cursor: 'pointer', transition: 'all 0.12s' }}>
                 <span style={{ fontSize: '11px' }}>{icon}</span> {label}
               </button>
             );
@@ -313,18 +332,19 @@ export const AlbumView: React.FC = () => {
 
         {/* Team chips */}
         <div style={{ display: 'flex', gap: '5px', overflowX: 'auto', paddingBottom: '2px', scrollbarWidth: 'none' }}>
-          <button onClick={() => setAlbumTeamFilter(null)} style={{ flexShrink: 0, padding: '3px 10px', borderRadius: '20px', fontSize: '10px', border: `1px solid ${!albumTeamFilter ? 'var(--gold)' : 'rgba(255,255,255,0.07)'}`, background: !albumTeamFilter ? 'rgba(201,162,39,0.1)' : 'transparent', color: !albumTeamFilter ? 'var(--gold)' : 'var(--text-tertiary)', fontWeight: !albumTeamFilter ? 600 : 400, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+          <button onClick={() => setAlbumTeamFilter(null)} style={{ flexShrink: 0, padding: '3px 10px', borderRadius: '20px', fontSize: '11px', border: `1px solid ${!albumTeamFilter ? 'var(--gold)' : 'rgba(255,255,255,0.07)'}`, background: !albumTeamFilter ? 'rgba(201,162,39,0.1)' : 'transparent', color: !albumTeamFilter ? 'var(--gold)' : 'var(--text-tertiary)', fontWeight: !albumTeamFilter ? 600 : 400, cursor: 'pointer', whiteSpace: 'nowrap' }}>
             {t('Toutes')}
           </button>
           {teamStats.map((tm) => {
             const active = albumTeamFilter === tm.name;
             return (
-              <button key={tm.name} onClick={() => setAlbumTeamFilter(active ? null : tm.name)} style={{ flexShrink: 0, padding: '3px 10px', borderRadius: '20px', fontSize: '10px', border: `1px solid ${active ? 'var(--gold)' : 'rgba(255,255,255,0.07)'}`, background: active ? 'rgba(201,162,39,0.1)' : 'transparent', color: active ? 'var(--gold)' : 'var(--text-tertiary)', fontWeight: active ? 600 : 400, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+              <button key={tm.name} onClick={() => setAlbumTeamFilter(active ? null : tm.name)} style={{ flexShrink: 0, padding: '3px 10px', borderRadius: '20px', fontSize: '11px', border: `1px solid ${active ? 'var(--gold)' : 'rgba(255,255,255,0.07)'}`, background: active ? 'rgba(201,162,39,0.1)' : 'transparent', color: active ? 'var(--gold)' : 'var(--text-tertiary)', fontWeight: active ? 600 : 400, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                 {tm.flag} {t(tm.name)} <span style={{ opacity: 0.4 }}>{tm.owned}/{tm.total}</span>
               </button>
             );
           })}
         </div>
+        </>)}
       </div>
 
       {/* ── Body ── */}
@@ -360,7 +380,7 @@ export const AlbumView: React.FC = () => {
                       background: selected.has(s.id) ? 'var(--gold)' : 'rgba(0,0,0,0.6)',
                       border: `2px solid ${selected.has(s.id) ? 'var(--gold)' : 'rgba(255,255,255,0.4)'}`,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: '10px', color: '#000', fontWeight: 800,
+                      fontSize: '11px', color: '#000', fontWeight: 800,
                       transition: 'all 0.12s', pointerEvents: 'none',
                     }} aria-hidden="true">
                       {selected.has(s.id) ? '✓' : ''}
@@ -387,7 +407,7 @@ export const AlbumView: React.FC = () => {
                     style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 14px', borderRadius: '12px', cursor: 'pointer', background: isSelected ? 'rgba(201,162,39,0.08)' : ownedSticker ? 'rgba(46,204,113,0.04)' : 'rgba(255,255,255,0.02)', border: `1px solid ${isSelected ? 'rgba(201,162,39,0.3)' : ownedSticker ? 'rgba(46,204,113,0.15)' : 'rgba(255,255,255,0.05)'}`, transition: 'all 0.12s' }}
                   >
                     {selectMode && (
-                      <div style={{ width: '18px', height: '18px', borderRadius: '5px', flexShrink: 0, background: selected.has(s.id) ? 'var(--gold)' : 'transparent', border: `2px solid ${selected.has(s.id) ? 'var(--gold)' : 'rgba(255,255,255,0.2)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: '#000', fontWeight: 800 }}>
+                      <div style={{ width: '18px', height: '18px', borderRadius: '5px', flexShrink: 0, background: selected.has(s.id) ? 'var(--gold)' : 'transparent', border: `2px solid ${selected.has(s.id) ? 'var(--gold)' : 'rgba(255,255,255,0.2)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', color: '#000', fontWeight: 800 }}>
                         {selected.has(s.id) ? '✓' : ''}
                       </div>
                     )}
@@ -399,14 +419,14 @@ export const AlbumView: React.FC = () => {
                       <p style={{ fontSize: '13px', fontWeight: 600, color: ownedSticker ? 'var(--text-primary)' : 'var(--text-secondary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {isBadge ? t('Écusson {team}', { team: t(s.teamName ?? '') }) : playerLabel(s, t)}
                       </p>
-                      <p style={{ fontSize: '10.5px', color: 'var(--text-tertiary)', margin: '1px 0 0' }}>
+                      <p style={{ fontSize: '11px', color: 'var(--text-tertiary)', margin: '1px 0 0' }}>
                         {isBadge ? t('Écusson') : [t(s.player?.position ?? 'Spécial'), s.player?.club].filter(Boolean).join(' · ')}
                       </p>
                     </div>
                     {s.isShiny && (
-                      <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--gold)', background: 'rgba(201,162,39,0.12)', padding: '2px 7px', borderRadius: '6px', flexShrink: 0 }}>★ SHINY</span>
+                      <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--gold)', background: 'rgba(201,162,39,0.12)', padding: '2px 7px', borderRadius: '6px', flexShrink: 0 }}>★ SHINY</span>
                     )}
-                    <div style={{ flexShrink: 0, width: '20px', height: '20px', borderRadius: '50%', background: ownedSticker ? 'rgba(46,204,113,0.2)' : 'transparent', border: `1.5px solid ${ownedSticker ? 'var(--green)' : 'rgba(255,255,255,0.1)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: 'var(--green)' }}>
+                    <div style={{ flexShrink: 0, width: '20px', height: '20px', borderRadius: '50%', background: ownedSticker ? 'rgba(46,204,113,0.2)' : 'transparent', border: `1.5px solid ${ownedSticker ? 'var(--green)' : 'rgba(255,255,255,0.1)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', color: 'var(--green)' }}>
                       {ownedSticker ? '✓' : ''}
                     </div>
                   </div>

@@ -32,7 +32,7 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
       <div style={{ width: '200px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '24px', background: 'var(--bg-card)', borderLeft: '1px solid rgba(255,255,255,0.07)' }}>
         <div style={{ fontSize: '36px', opacity: 0.1, marginBottom: '10px' }}>👆</div>
         <p style={{ fontSize: '11px', color: 'var(--text-tertiary)', lineHeight: 1.5 }}>{t('Clique sur un sticker')}<br />{t('pour voir ses détails')}</p>
-        <p style={{ fontSize: '9px', color: 'var(--text-tertiary)', marginTop: '8px', opacity: 0.6 }}>{t('Espace = ✓/✕')}</p>
+        <p style={{ fontSize: '10.5px', color: 'var(--text-tertiary)', marginTop: '8px', opacity: 0.6 }}>{t('Espace = ✓/✕')}</p>
       </div>
     );
   }
@@ -58,7 +58,7 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
       <div style={{ width: '210px', flexShrink: 0, overflowY: 'auto', background: 'var(--bg-card)', borderLeft: '1px solid rgba(255,255,255,0.07)' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-          <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '1px' }}>{t('Détail')}</span>
+          <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '1px' }}>{t('Détail')}</span>
           <button onClick={onClose} aria-label={t('Fermer le détail')} style={{ width: '24px', height: '24px', borderRadius: '6px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-tertiary)', fontSize: '16px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
         </div>
 
@@ -84,7 +84,7 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
               <>
                 <img src={image} onError={() => markImageBroken(image)} alt={sticker.player?.name ?? ''} style={{ width: '100%', height: '100%', objectFit: 'cover', filter: owned ? 'none' : 'grayscale(50%) brightness(0.6)' }} />
                 {/* Zoom hint */}
-                <div style={{ position: 'absolute', bottom: '4px', right: '4px', background: 'rgba(0,0,0,0.5)', borderRadius: '4px', padding: '2px 4px', fontSize: '9px', color: 'rgba(255,255,255,0.7)' }}>🔍</div>
+                <div style={{ position: 'absolute', bottom: '4px', right: '4px', background: 'rgba(0,0,0,0.5)', borderRadius: '4px', padding: '2px 4px', fontSize: '10.5px', color: 'rgba(255,255,255,0.7)' }}>🔍</div>
               </>
             ) : (
               <>
@@ -93,18 +93,18 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
                   ? <span style={{ fontSize: '36px', position: 'relative', zIndex: 1 }}>{sticker.player?.flag}</span>
                   : <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', zIndex: 1 }}>
                       <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: 'rgba(255,255,255,0.18)', border: '1.5px solid rgba(255,255,255,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', marginBottom: '6px' }}>{sticker.player?.flag}</div>
-                      <span style={{ fontSize: '9px', color: 'rgba(255,255,255,0.9)', fontWeight: 600, textAlign: 'center', padding: '0 8px' }}>{playerLabel(sticker, t)}</span>
+                      <span style={{ fontSize: '10.5px', color: 'rgba(255,255,255,0.9)', fontWeight: 600, textAlign: 'center', padding: '0 8px' }}>{playerLabel(sticker, t)}</span>
                     </div>
                 }
                 {!owned && <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)' }} />}
               </>
             )}
-            <span style={{ position: 'absolute', top: '5px', left: '6px', zIndex: 10, fontSize: '9px', fontWeight: 700, color: 'rgba(255,255,255,0.9)', background: 'rgba(0,0,0,0.5)', padding: '1px 5px', borderRadius: '4px' }}>#{sticker.number}</span>
+            <span style={{ position: 'absolute', top: '5px', left: '6px', zIndex: 10, fontSize: '10.5px', fontWeight: 700, color: 'rgba(255,255,255,0.9)', background: 'rgba(0,0,0,0.5)', padding: '1px 5px', borderRadius: '4px' }}>#{sticker.number}</span>
             {sticker.isShiny && <span style={{ position: 'absolute', top: '5px', right: '6px', zIndex: 10, fontSize: '11px', color: '#FFD700', textShadow: '0 0 6px rgba(255,215,0,0.8)' }}>★</span>}
           </div>
 
           {credit && (
-            <p style={{ fontSize: '8.5px', color: 'var(--text-tertiary)', textAlign: 'center', margin: '-8px 0 12px', lineHeight: 1.4 }}>
+            <p style={{ fontSize: '10px', color: 'var(--text-tertiary)', textAlign: 'center', margin: '-8px 0 12px', lineHeight: 1.4 }}>
               📷 <a href={credit.source} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-secondary)' }}>{credit.author}</a>
               {' · '}
               {credit.licenseUrl
@@ -126,8 +126,8 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
               [t('Type'), t(sticker.isShiny ? '⭐ Brillant' : TYPE_LABEL[sticker.category] ?? 'Spécial')],
             ].map(([label, value]) => (
               <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>{label}</span>
-                <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-secondary)' }}>{value}</span>
+                <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>{label}</span>
+                <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)' }}>{value}</span>
               </div>
             ))}
           </div>
@@ -143,7 +143,7 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
           {/* Duplicates */}
           {owned && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px' }}>
-              <span style={{ fontSize: '10px', color: 'var(--text-tertiary)', flex: 1 }}>{t('Doublons')}</span>
+              <span style={{ fontSize: '11px', color: 'var(--text-tertiary)', flex: 1 }}>{t('Doublons')}</span>
               <button onClick={() => setDuplicates(editionId, sticker.number, -1)} aria-label={t('Retirer un doublon')} style={{ width: '26px', height: '26px', borderRadius: '7px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)', color: 'var(--text-primary)', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>−</button>
               <span style={{ fontSize: '13px', fontWeight: 700, color: dupes > 0 ? 'var(--gold)' : 'var(--text-tertiary)', minWidth: '20px', textAlign: 'center' }}>{dupes}</span>
               <button onClick={() => setDuplicates(editionId, sticker.number, 1)} aria-label={t('Ajouter un doublon')} style={{ width: '26px', height: '26px', borderRadius: '7px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)', color: 'var(--text-primary)', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
@@ -153,7 +153,7 @@ export const DetailPanel: React.FC<Props> = ({ editionId, sticker, onClose }) =>
           {/* Neighbors */}
           {neighbors.length > 0 && (
             <div style={{ marginTop: '16px' }}>
-              <p style={{ fontSize: '9px', color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '8px' }}>{t('Stickers voisins')}</p>
+              <p style={{ fontSize: '10.5px', color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '8px' }}>{t('Stickers voisins')}</p>
               <div style={{ display: 'flex', gap: '5px', overflowX: 'auto', paddingBottom: '4px', scrollbarWidth: 'none' }}>
                 {neighbors.map((nb) => {
                   const nbBg = BG[nb.player?.colKey ?? ''] ?? 'linear-gradient(135deg,#0d1a3a,#1a2f6b)';

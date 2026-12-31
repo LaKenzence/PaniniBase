@@ -6,6 +6,9 @@ import { useGlobalStats, useEditionStats } from '../hooks';
 import { useT, useLocale, albumName } from '../i18n';
 import { LanguagePicker } from '../components/LanguagePicker';
 
+// L'album du moment en premier : c'est celui qu'on remplit
+const NEWEST_FIRST = [...EDITIONS].reverse();
+
 const AlbumCard: React.FC<{ editionId: string }> = ({ editionId }) => {
   const t = useT();
   const { goAlbum } = useNav();
@@ -45,7 +48,7 @@ const AlbumCard: React.FC<{ editionId: string }> = ({ editionId }) => {
         <span className="relative z-10" style={{ fontSize: '26px', fontWeight: 800, color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.5)', letterSpacing: '-0.5px' }}>
           {edition.year}
         </span>
-        <span className="relative z-10 mt-0.5" style={{ fontSize: '9px', color: 'rgba(255,255,255,0.7)', fontWeight: 500, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+        <span className="relative z-10 mt-0.5" style={{ fontSize: '10.5px', color: 'rgba(255,255,255,0.7)', fontWeight: 500, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
           {t(edition.hostCountry)}
         </span>
 
@@ -53,7 +56,7 @@ const AlbumCard: React.FC<{ editionId: string }> = ({ editionId }) => {
         <div
           className="absolute top-2 right-2 z-10"
           style={{
-            fontSize: '8px',
+            fontSize: '10px',
             padding: '2px 6px',
             borderRadius: '6px',
             background: 'rgba(0,0,0,0.4)',
@@ -83,11 +86,11 @@ const AlbumCard: React.FC<{ editionId: string }> = ({ editionId }) => {
           {albumName(edition.label, t)}
         </p>
         <div className="flex justify-between items-center">
-          <span style={{ fontSize: '9.5px', color: 'var(--text-tertiary)' }}>
+          <span style={{ fontSize: '10.5px', color: 'var(--text-tertiary)' }}>
             {catalogued > 0 ? t('{owned} / {total} catalogués', { owned, total: catalogued }) : t('Données à venir')}
           </span>
           {pct > 0 && (
-            <span style={{ fontSize: '10px', fontWeight: 700, color: pct === 100 ? 'var(--gold)' : 'var(--green)' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: pct === 100 ? 'var(--gold)' : 'var(--green)' }}>
               {pct}%
             </span>
           )}
@@ -136,13 +139,13 @@ export const HomeView: React.FC = () => {
           </p>
 
           {/* Stats */}
-          <div className="flex justify-center gap-8 flex-wrap">
+          <div className="flex justify-center gap-x-5 gap-y-4 sm:gap-8 flex-wrap">
             {stats.map(({ val, lbl, color }) => (
               <div key={lbl} className="text-center">
                 <div style={{ fontSize: '22px', fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>
                   {val}
                 </div>
-                <div style={{ fontSize: '9px', color: 'var(--text-tertiary)', marginTop: '3px', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
+                <div style={{ fontSize: '10.5px', color: 'var(--text-tertiary)', marginTop: '3px', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
                   {lbl}
                 </div>
               </div>
@@ -157,16 +160,16 @@ export const HomeView: React.FC = () => {
           <h2 style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '1.5px' }}>
             {t('Choisir un album')}
           </h2>
-          <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>{t('{n} éditions', { n: EDITIONS.length })}</span>
+          <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>{t('{n} éditions', { n: EDITIONS.length })}</span>
         </div>
 
         <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))' }}>
-          {EDITIONS.map((ed) => (
+          {NEWEST_FIRST.map((ed) => (
             <AlbumCard key={ed.id} editionId={ed.id} />
           ))}
         </div>
 
-        <p style={{ marginTop: '28px', textAlign: 'center', fontSize: '10.5px', color: 'var(--text-tertiary)' }}>
+        <p style={{ marginTop: '28px', textAlign: 'center', fontSize: '11px', color: 'var(--text-tertiary)' }}>
           {t('Projet de fan non officiel, sans lien avec Panini ni la FIFA')} ·{' '}
           <Link to={paths.about()} style={{ color: 'var(--text-secondary)' }}>{t('Mentions légales et confidentialité')}</Link>
         </p>

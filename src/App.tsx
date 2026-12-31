@@ -111,7 +111,7 @@ export default function App() {
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', fontSize: '13px', fontFamily: 'var(--font-sans)', background: 'var(--bg-base)', color: 'var(--text-primary)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', fontSize: '13px', fontFamily: 'var(--font-sans)', background: 'var(--bg-base)', color: 'var(--text-primary)' }}>
 
       {/* ── Topbar ── */}
       <header style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: '12px', padding: '0 16px', height: '48px', background: 'var(--bg-card)', borderBottom: '1px solid rgba(255,255,255,0.07)', boxShadow: '0 1px 0 rgba(0,0,0,0.4)', zIndex: 20, position: 'relative' }}>
@@ -122,7 +122,7 @@ export default function App() {
           <span style={{ fontSize: '15px', fontWeight: 800, letterSpacing: '-0.3px', color: 'var(--text-primary)' }}>
             Panini<span style={{ color: 'var(--gold)' }}>Base</span>
           </span>
-          <span style={{ fontSize: '8px', fontWeight: 700, padding: '2px 5px', borderRadius: '4px', background: 'rgba(201,162,39,0.15)', border: '1px solid rgba(201,162,39,0.3)', color: 'var(--gold)', letterSpacing: '0.8px' }}>
+          <span style={{ fontSize: '10px', fontWeight: 700, padding: '2px 5px', borderRadius: '4px', background: 'rgba(201,162,39,0.15)', border: '1px solid rgba(201,162,39,0.3)', color: 'var(--gold)', letterSpacing: '0.8px' }}>
             BETA
           </span>
         </button>
@@ -167,7 +167,7 @@ export default function App() {
                 >
                   <Avatar name={username} size={22} />
                   <span style={{ fontSize: '12px', color: 'var(--text-secondary)', maxWidth: '100px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{username}</span>
-                  <span style={{ fontSize: '9px', color: 'var(--text-tertiary)', display: 'inline-block', transform: showUserMenu ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }}>▼</span>
+                  <span style={{ fontSize: '10.5px', color: 'var(--text-tertiary)', display: 'inline-block', transform: showUserMenu ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }}>▼</span>
                 </button>
 
                 {showUserMenu && (
@@ -254,7 +254,7 @@ export default function App() {
             style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: isNavActive(key) ? 'var(--gold)' : 'var(--text-tertiary)', transition: 'color 0.15s' }}
           >
             <span style={{ fontSize: '20px', lineHeight: 1 }}>{icon}</span>
-            <span style={{ fontSize: '10px', fontWeight: isNavActive(key) ? 700 : 400 }}>{t(label)}</span>
+            <span style={{ fontSize: '11px', fontWeight: isNavActive(key) ? 700 : 400 }}>{t(label)}</span>
           </button>
         ))}
         {/* Compte mobile */}
@@ -263,7 +263,7 @@ export default function App() {
           style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', padding: '10px 0', background: 'none', border: 'none', cursor: 'pointer', color: user ? 'var(--gold)' : 'var(--text-tertiary)', transition: 'color 0.15s' }}
         >
           <Avatar name={user ? username : null} size={24} active={!!user} />
-          <span style={{ fontSize: '10px', fontWeight: user ? 700 : 400 }}>{user ? username : t('Compte')}</span>
+          <span style={{ fontSize: '11px', fontWeight: user ? 700 : 400 }}>{user ? username : t('Compte')}</span>
         </button>
       </nav>
 

@@ -4,8 +4,8 @@ import { useNav, paths } from '../hooks/useNav';
 import { useSearchParams } from 'react-router-dom';
 import type { TradeEntry } from '../store/index';
 import { getSticker } from '../lib/stickerIndex';
-import { collectionKey } from '../lib/collection';
-import { STICKERS_BY_EDITION, EDITIONS, BG } from '../data/stickers';
+import { collectionKey, missingByAlbum } from '../lib/collection';
+import { EDITIONS, BG } from '../data/stickers';
 import type { Sticker } from '../types';
 import { markImageBroken, useStickerImage } from '../lib/photos';
 import { TradeMatches } from '../components/TradeMatches';
@@ -31,12 +31,12 @@ const StickerChip: React.FC<{ sticker: Sticker; tag?: string; tagColor?: string;
         <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {playerLabel(sticker, t) ?? t(sticker.teamName ?? '')}
         </p>
-        <p style={{ fontSize: '10px', color: 'var(--text-tertiary)', margin: '2px 0 0' }}>
+        <p style={{ fontSize: '11px', color: 'var(--text-tertiary)', margin: '2px 0 0' }}>
           {edition?.year} · #{sticker.number}
         </p>
       </div>
       {tag && (
-        <span style={{ fontSize: '9px', fontWeight: 700, color: tagColor ?? 'var(--gold)', background: `${tagColor ?? '#C9A227'}18`, padding: '2px 7px', borderRadius: '6px', flexShrink: 0, whiteSpace: 'nowrap' }}>
+        <span style={{ fontSize: '10.5px', fontWeight: 700, color: tagColor ?? 'var(--gold)', background: `${tagColor ?? '#C9A227'}18`, padding: '2px 7px', borderRadius: '6px', flexShrink: 0, whiteSpace: 'nowrap' }}>
           {tag}
         </span>
       )}
@@ -45,6 +45,14 @@ const StickerChip: React.FC<{ sticker: Sticker; tag?: string; tagColor?: string;
       )}
     </div>
   );
+};
+
+/** Un album presque vide a des centaines de manquants : on n'en affiche qu'une partie. */
+const MAX_SHOWN = 100;
+const MoreCount: React.FC<{ hidden: number }> = ({ hidden }) => {
+  const t = useT();
+  if (hidden <= 0) return null;
+  return <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', textAlign: 'center', margin: '6px 0' }}>{t('… et {n} autre|… et {n} autres', { n: hidden })}</p>;
 };
 
 export const TradeView: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) => {
@@ -72,16 +80,13 @@ export const TradeView: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) => {
       return s ? [s] : [];
     }), [collection]);
 
-  const missingStickers = useMemo(() => {
-    const out: Sticker[] = [];
-    for (const ed of EDITIONS) {
-      for (const s of STICKERS_BY_EDITION[ed.id] ?? []) {
-        if (!collection[collectionKey(ed.id, s.number)]?.owned) out.push(s);
-        if (out.length >= 50) return out;
-      }
-    }
-    return out;
-  }, [collection]);
+  // Seulement les albums commencés, le plus rempli d'abord : chercher les manquants
+  // d'un album que l'on ne collectionne pas n'a pas de sens.
+  const wantedAlbums = useMemo(() => missingByAlbum(collection), [collection]);
+  const missingCount = wantedAlbums.reduce((sum, a) => sum + a.missing.length, 0);
+  const missingKeys = useMemo(() => new Set(wantedAlbums.flatMap((a) => a.missing.map((s) => collectionKey(s.editionId, s.number)))), [wantedAlbums]);
+  const [pickedAlbum, setPickedAlbum] = useState<string | null>(null);
+  const wantAlbum = wantedAlbums.find((a) => a.editionId === pickedAlbum) ?? wantedAlbums[0];
 
   const [haveList, setHaveList] = useState<TradeEntry[]>([]);
   const [wantList, setWantList] = useState<TradeEntry[]>([]);
@@ -175,7 +180,7 @@ export const TradeView: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) => {
           <div style={{ marginLeft: 'auto', display: 'flex', gap: '8px', fontSize: '11px', color: 'var(--text-tertiary)' }}>
             <span style={{ color: 'var(--green)', fontWeight: 600 }}>{t('{n} doublon|{n} doublons', { n: dupStickers.length })}</span>
             <span>·</span>
-            <span style={{ color: 'var(--red)', fontWeight: 600 }}>{t('{n} manquant|{n} manquants', { n: missingStickers.length })}</span>
+            <span style={{ color: 'var(--red)', fontWeight: 600 }}>{t('{n} manquant|{n} manquants', { n: missingCount })}</span>
           </div>
         </div>
         {/* Tabs */}
@@ -208,7 +213,7 @@ export const TradeView: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) => {
                 </div>
                 <button
                   onClick={() => setHaveList(dupStickers.map((s) => ({ editionId: s.editionId, number: s.number })))}
-                  style={{ fontSize: '10px', color: 'var(--text-tertiary)', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer' }}
+                  style={{ fontSize: '11px', color: 'var(--text-tertiary)', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer' }}
                 >
                   {t('↺ Sync doublons')}
                 </button>
@@ -232,21 +237,41 @@ export const TradeView: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) => {
                   <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--red)' }}>{t('Je recherche')}</span>
                   <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>({wantList.length})</span>
                 </div>
-                <button
-                  onClick={() => setWantList(missingStickers.slice(0, 20).map((s) => ({ editionId: s.editionId, number: s.number })))}
-                  style={{ fontSize: '10px', color: 'var(--text-tertiary)', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer' }}
-                >
-                  {t('↺ Sync manquants')}
-                </button>
+{wantAlbum && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    {wantedAlbums.length > 1 && (
+                      <select
+                        value={wantAlbum.editionId}
+                        onChange={(e) => setPickedAlbum(e.target.value)}
+                        aria-label={t('Album des manquants')}
+                        style={{ fontSize: '12px', color: 'var(--text-secondary)', background: 'var(--bg-elevated)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', padding: '5px 6px', fontFamily: 'inherit' }}
+                      >
+                        {wantedAlbums.map((a) => (
+                          <option key={a.editionId} value={a.editionId}>{EDITIONS.find((e) => e.id === a.editionId)?.year} ({a.missing.length})</option>
+                        ))}
+                      </select>
+                    )}
+                    <button
+                      onClick={() => setWantList((l) => [
+                        ...l.filter((e) => e.editionId !== wantAlbum.editionId),
+                        ...wantAlbum.missing.map((s) => ({ editionId: s.editionId, number: s.number })),
+                      ])}
+                      style={{ fontSize: '11px', color: 'var(--text-secondary)', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '6px', padding: '6px 8px', cursor: 'pointer' }}
+                    >
+                      {t('↺ Sync manquants')}
+                    </button>
+                  </div>
+                )}
               </div>
               <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '200px', overflowY: 'auto' }}>
                 {wantList.length === 0 ? (
-                  <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', fontStyle: 'italic', textAlign: 'center', padding: '12px 0' }}>{t('Aucun sticker recherché')}</p>
-                ) : wantList.map((entry) => {
+                  <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', fontStyle: 'italic', textAlign: 'center', padding: '12px 0' }}>{wantAlbum ? t('Aucun sticker recherché') : t('Coche d’abord des stickers dans un album : ses manquants apparaîtront ici.')}</p>
+                ) : wantList.slice(0, MAX_SHOWN).map((entry) => {
                   const s = getStickerFromEntry(entry);
                   if (!s) return null;
                   return <StickerChip key={`${entry.editionId}-${entry.number}`} sticker={s} onRemove={() => setWantList((l) => l.filter((e) => !(e.editionId === entry.editionId && String(e.number) === String(entry.number))))} />;
                 })}
+                <MoreCount hidden={wantList.length - MAX_SHOWN} />
               </div>
             </div>
 
@@ -360,12 +385,13 @@ export const TradeView: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) => {
                     <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--green)' }}>{t('Propose ({n})', { n: fetchedTrade.have.length })}</span>
                   </div>
                   <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '200px', overflowY: 'auto' }}>
-                    {fetchedTrade.have.map((entry) => {
+                    {fetchedTrade.have.slice(0, MAX_SHOWN).map((entry) => {
                       const s = getStickerFromEntry(entry);
                       if (!s) return null;
-                      const iWant = wantList.some((e) => e.editionId === entry.editionId && String(e.number) === String(entry.number));
+                      const iWant = missingKeys.has(collectionKey(entry.editionId, entry.number)) || wantList.some((e) => e.editionId === entry.editionId && String(e.number) === String(entry.number));
                       return <StickerChip key={`${entry.editionId}-${entry.number}`} sticker={s} tag={iWant ? t('← Tu le veux !') : undefined} tagColor="#2ECC71" />;
                     })}
+                    <MoreCount hidden={fetchedTrade.have.length - MAX_SHOWN} />
                   </div>
                 </div>
 
@@ -376,20 +402,15 @@ export const TradeView: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) => {
                     <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--red)' }}>{t('Recherche ({n})', { n: fetchedTrade.want.length })}</span>
                   </div>
                   <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '200px', overflowY: 'auto' }}>
-                    {fetchedTrade.want.map((entry) => {
+                    {fetchedTrade.want.slice(0, MAX_SHOWN).map((entry) => {
                       const s = getStickerFromEntry(entry);
                       if (!s) return null;
-                      const iHave = haveList.some((e) => e.editionId === entry.editionId && String(e.number) === String(entry.number));
+                      const iHave = (collection[collectionKey(entry.editionId, entry.number)]?.duplicates ?? 0) > 0 || haveList.some((e) => e.editionId === entry.editionId && String(e.number) === String(entry.number));
                       return <StickerChip key={`${entry.editionId}-${entry.number}`} sticker={s} tag={iHave ? t("← Tu l'as !") : undefined} tagColor="#C9A227" />;
                     })}
+                    <MoreCount hidden={fetchedTrade.want.length - MAX_SHOWN} />
                   </div>
                 </div>
-              </div>
-            )}
-
-            {fetchedTrade === null && tokenInput && !fetching && (
-              <div style={{ padding: '16px', borderRadius: '12px', background: 'rgba(231,76,60,0.08)', border: '1px solid rgba(231,76,60,0.2)', textAlign: 'center', fontSize: '13px', color: 'var(--red)' }}>
-                {t('Code introuvable — vérifie le code et réessaie')}
               </div>
             )}
           </div>

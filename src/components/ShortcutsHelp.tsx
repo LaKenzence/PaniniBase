@@ -96,7 +96,7 @@ export const ShortcutsHelp: React.FC = () => {
         </div>
         {SHORTCUT_GROUPS.map((group) => (
           <section key={group.title} style={{ marginBottom: '14px' }}>
-            <h3 style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--gold)', margin: '0 0 6px' }}>{t(group.title)}</h3>
+            <h3 style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--gold)', margin: '0 0 6px' }}>{t(group.title)}</h3>
             <dl style={{ margin: 0 }}>
               {group.items.map((item) => (
                 <div key={item.keys.join('+') + item.label} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '5px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
