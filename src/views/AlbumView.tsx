@@ -291,7 +291,7 @@ export const AlbumView: React.FC = () => {
               onChange={(e) => setAlbumSearch(e.target.value)}
               placeholder={t('Joueur ou N°...')}
               aria-label={t('Rechercher dans l’album')}
-              style={{ width: isNarrow ? '100%' : undefined, paddingLeft: '26px', paddingRight: '10px', paddingTop: '6px', paddingBottom: '6px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', color: 'var(--text-primary)', fontSize: '12px', outline: 'none', width: '140px' }}
+              style={{ paddingLeft: '26px', paddingRight: '10px', paddingTop: '6px', paddingBottom: '6px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', color: 'var(--text-primary)', fontSize: '12px', outline: 'none', width: isNarrow ? '100%' : '140px' }}
               onFocus={(e) => (e.currentTarget.style.borderColor = 'var(--gold)')}
               onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)')}
             />
